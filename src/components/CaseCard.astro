@@ -1,4 +1,5 @@
 ---
+import Icon from '@/components/Icon.astro';
 import Photo from './Photo.astro';
 import Mark from './Mark.astro';
 import { getUi } from '@/lib/content';
@@ -26,7 +27,7 @@ const Wrap = marked ? Mark : Fragment;
     {d.tags.length > 0 && <p class="case__tags mono">{d.tags.join(' · ')}</p>}
     <p class="case__tr">
       <span>{d.task}</span>
-      <span class="case__arrow" aria-hidden="true">→</span>
+      <Icon name="arrow-right" class="case__arrow" />
       <span>{d.result}</span>
     </p>
   </a>

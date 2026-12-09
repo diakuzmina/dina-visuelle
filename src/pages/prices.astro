@@ -1,4 +1,5 @@
 ---
+import Icon from '@/components/Icon.astro';
 import Base from '@/layouts/Base.astro';
 import Beam from '@/components/Beam.astro';
 import Mark from '@/components/Mark.astro';
@@ -83,7 +84,7 @@ const services = await getServices();
   <aside class="strip">
     <div class="container strip__inner">
       <p class="strip__text">{p.brandsStrip.text}</p>
-      <a class="btn btn--ghost" href={p.brandsStrip.cta.href} data-track="brief_cta_click" data-track-label="prices_strip">{p.brandsStrip.cta.label} →</a>
+      <a class="btn btn--ghost" href={p.brandsStrip.cta.href} data-track="brief_cta_click" data-track-label="prices_strip">{p.brandsStrip.cta.label} <Icon name="arrow-right" /></a>
     </div>
   </aside>
 </Base>

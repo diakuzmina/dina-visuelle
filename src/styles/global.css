@@ -416,3 +416,12 @@ p {
     clip-path: none;
   }
 }
+
+/* SVG-іконки (компонент Icon) */
+.icon {
+  display: inline-block;
+  flex: none;
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.14em;
+}

@@ -1,4 +1,5 @@
 ---
+import Icon from '@/components/Icon.astro';
 import Base from '@/layouts/Base.astro';
 import Beam from '@/components/Beam.astro';
 import Photo from '@/components/Photo.astro';
@@ -93,7 +94,7 @@ const groups = p.groups
   }
 
   <dialog class="vmodal" data-vmodal>
-    <button class="vmodal__close" type="button" data-vclose aria-label={ui.video.close}>✕</button>
+    <button class="vmodal__close" type="button" data-vclose aria-label={ui.video.close}><Icon name="close" /></button>
     <div class="vmodal__stage" data-vstage></div>
   </dialog>
 </Base>

@@ -1,4 +1,5 @@
 ---
+import Icon from '@/components/Icon.astro';
 import Photo from '@/components/Photo.astro';
 import { getUi } from '@/lib/content';
 const ui = await getUi();
@@ -17,7 +18,7 @@ const { about, roles } = Astro.props as { about: any; roles: string[] };
       <ul class="roles">
         {roles.map((r) => <li class="pill">{r}</li>)}
       </ul>
-      <a class="teaser__link mono" href={about.link.href}>{about.link.label} <span aria-hidden="true">→</span></a>
+      <a class="teaser__link mono" href={about.link.href}>{about.link.label} <Icon name="arrow-right" /></a>
     </div>
   </div>
 </section>

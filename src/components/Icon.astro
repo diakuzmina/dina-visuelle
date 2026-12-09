@@ -1,0 +1,56 @@
+---
+/**
+ * Тонкі лінійні SVG-іконки замість символів-стрілок (iPhone малює ↗ ← → як емодзі).
+ * Колір — currentColor, розмір — 1em (керується font-size батька або класом).
+ */
+export type IconName =
+  | 'arrow-right'
+  | 'arrow-left'
+  | 'arrow-up-right'
+  | 'close'
+  | 'refresh'
+  | 'check'
+  | 'telegram'
+  | 'instagram'
+  | 'phone'
+  | 'mail'
+  | 'link';
+
+interface Props {
+  name: IconName;
+  class?: string;
+  label?: string;
+}
+const { name, class: cls, label } = Astro.props;
+
+const paths: Record<IconName, string> = {
+  'arrow-right': '<path d="M4 12h15M13 6l6 6-6 6"/>',
+  'arrow-left': '<path d="M20 12H5M11 6l-6 6 6 6"/>',
+  'arrow-up-right': '<path d="M7 17 17 7M8 7h9v9"/>',
+  close: '<path d="M6 6l12 12M18 6 6 18"/>',
+  refresh: '<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>',
+  check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+  telegram: '<path d="M21.5 4.5 2.8 11.7c-.8.3-.8 1.4 0 1.7l4.6 1.6 1.8 5.6c.2.7 1.1.9 1.6.4l2.6-2.5 4.8 3.5c.6.4 1.4.1 1.6-.6l3.1-15.6c.2-.9-.6-1.6-1.4-1.3Z"/><path d="m7.4 15 10.1-7.3-7.6 8.6"/>',
+  instagram: '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="0.9" fill="currentColor" stroke="none"/>',
+  phone: '<path d="M5 3.5h3.2l1.6 4.3-2.1 1.4a11.5 11.5 0 0 0 7.1 7.1l1.4-2.1 4.3 1.6V19a1.8 1.8 0 0 1-1.9 1.8A16.5 16.5 0 0 1 3.2 5.4 1.8 1.8 0 0 1 5 3.5Z"/>',
+  mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/>',
+  link: '<path d="M10 14a4.5 4.5 0 0 0 6.4 0l3.2-3.2a4.5 4.5 0 0 0-6.4-6.4L12 5.6"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3.2 3.2a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2"/>',
+};
+---
+
+<svg
+  class:list={['icon', cls]}
+  viewBox="0 0 24 24"
+  width="1em"
+  height="1em"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.6"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  role={label ? 'img' : undefined}
+  aria-label={label}
+  aria-hidden={label ? undefined : 'true'}
+  focusable="false"
+  set:html={paths[name]}
+/>

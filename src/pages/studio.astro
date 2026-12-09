@@ -1,4 +1,5 @@
 ---
+import Icon from '@/components/Icon.astro';
 // Приватна адмінка бронювань. Вхід — посилання на пошту (Supabase Auth), доступ лише для ADMIN_EMAIL.
 import Base from '@/layouts/Base.astro';
 import { getPage, getUi } from '@/lib/content';
@@ -49,7 +50,7 @@ const boot = { t, currency: ui.price.currency };
               </button>
             ))
           }
-          <button type="button" class="st-chip st-chip--icon" data-refresh aria-label={t.refresh}>↻</button>
+          <button type="button" class="st-chip st-chip--icon" data-refresh aria-label={t.refresh}><Icon name="refresh" /></button>
         </div>
         <ul class="st-list" data-bookings></ul>
       </div>

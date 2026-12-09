@@ -1,4 +1,5 @@
 ---
+import Icon from '@/components/Icon.astro';
 import Base from '@/layouts/Base.astro';
 import Beam from '@/components/Beam.astro';
 import { getPage, getUi, getContacts, telegramLink, formatPrice } from '@/lib/content';
@@ -88,7 +89,7 @@ const boot = {
             </div>
           </div>
           <div class="panel__nav">
-            <button type="button" class="btn btn--chrome" data-next="1" disabled>{p.labels.next} →</button>
+            <button type="button" class="btn btn--chrome" data-next="1" disabled>{p.labels.next} <Icon name="arrow-right" /></button>
           </div>
         </div>
 
@@ -96,9 +97,9 @@ const boot = {
         <div class="panel" data-panel="2" hidden>
           <div class="cal" data-cal>
             <div class="cal__head">
-              <button type="button" class="cal__nav" data-month-prev aria-label={p.labels.prevMonth}>←</button>
+              <button type="button" class="cal__nav" data-month-prev aria-label={p.labels.prevMonth}><Icon name="arrow-left" /></button>
               <p class="cal__title" data-month-title aria-live="polite"></p>
-              <button type="button" class="cal__nav" data-month-next aria-label={p.labels.nextMonth}>→</button>
+              <button type="button" class="cal__nav" data-month-next aria-label={p.labels.nextMonth}><Icon name="arrow-right" /></button>
             </div>
             <div class="cal__grid cal__week" aria-hidden="true">
               {p.labels.weekdays.map((d) => <span class="mono">{d}</span>)}
@@ -111,8 +112,8 @@ const boot = {
             <div class="times__list" data-times-list></div>
           </div>
           <div class="panel__nav">
-            <button type="button" class="btn btn--ghost" data-back="2">← {p.labels.back}</button>
-            <button type="button" class="btn btn--chrome" data-next="2" disabled>{p.labels.next} →</button>
+            <button type="button" class="btn btn--ghost" data-back="2"><Icon name="arrow-left" /> {p.labels.back}</button>
+            <button type="button" class="btn btn--chrome" data-next="2" disabled>{p.labels.next} <Icon name="arrow-right" /></button>
           </div>
         </div>
 
@@ -143,11 +144,11 @@ const boot = {
           </label>
           <label class="consent">
             <input type="checkbox" name="consent" required />
-            <span>{p.form.consent} <a href="/privacy">↗︎</a></span>
+            <span>{p.form.consent} <a href="/privacy" aria-label={p.form.consent}><Icon name="arrow-up-right" /></a></span>
           </label>
           <p class="form__error" role="alert" data-book-error hidden></p>
           <div class="panel__nav">
-            <button type="button" class="btn btn--ghost" data-back="3">← {p.labels.back}</button>
+            <button type="button" class="btn btn--ghost" data-back="3"><Icon name="arrow-left" /> {p.labels.back}</button>
             <button type="submit" class="btn btn--chrome" data-submit>{p.form.submit}</button>
           </div>
         </form>
@@ -159,7 +160,7 @@ const boot = {
           <p class="done__when" data-done-when></p>
           <p class="done__text" data-done-text></p>
           <a class="btn btn--chrome" data-done-tg target="_blank" rel="noopener" data-track="telegram_click" data-track-label="book_success"
-            >{p.success.cta} ↗︎</a
+            >{p.success.cta} <Icon name="arrow-up-right" /></a
           >
         </div>
       </div>

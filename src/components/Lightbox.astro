@@ -1,4 +1,5 @@
 ---
+import Icon from '@/components/Icon.astro';
 /** Один лайтбокс на сторінку. Галереї: елемент [data-lb-group] з <script type="application/json" data-lb-data>
  *  і кнопками [data-lb-index]. Стрілки, клавіатура, свайп — у межах групи (серії). */
 import { getUi } from '@/lib/content';
@@ -6,13 +7,13 @@ const ui = await getUi();
 ---
 
 <dialog class="lb" data-lb aria-label={ui.gallery.frame}>
-  <button class="lb__close" type="button" data-lb-close aria-label={ui.gallery.lightboxClose}>✕</button>
-  <button class="lb__nav lb__nav--prev" type="button" data-lb-prev aria-label={ui.gallery.lightboxPrev}>←</button>
+  <button class="lb__close" type="button" data-lb-close aria-label={ui.gallery.lightboxClose}><Icon name="close" /></button>
+  <button class="lb__nav lb__nav--prev" type="button" data-lb-prev aria-label={ui.gallery.lightboxPrev}><Icon name="arrow-left" /></button>
   <figure class="lb__fig">
     <img class="lb__img" alt="" data-lb-img />
     <figcaption class="mono lb__cap" data-lb-cap></figcaption>
   </figure>
-  <button class="lb__nav lb__nav--next" type="button" data-lb-next aria-label={ui.gallery.lightboxNext}>→</button>
+  <button class="lb__nav lb__nav--next" type="button" data-lb-next aria-label={ui.gallery.lightboxNext}><Icon name="arrow-right" /></button>
 </dialog>
 
 <script>

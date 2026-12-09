@@ -1,4 +1,5 @@
 ---
+import Icon from '@/components/Icon.astro';
 const { entries } = Astro.props as { entries: any };
 const items = [
   { ...entries.people, kind: 'people', track: 'book_click' },
@@ -14,7 +15,7 @@ const items = [
         <span class="entry__title trail">{e.title}</span>
         <span class="entry__text">{e.text}</span>
         <span class="entry__cta mono">
-          {e.cta.label} <span aria-hidden="true">→</span>
+          {e.cta.label} <Icon name="arrow-right" />
         </span>
       </a>
     ))

@@ -1,5 +1,6 @@
 ---
-import { getUi, getContacts } from '@/lib/content';
+import Icon from '@/components/Icon.astro';
+import { getUi, getContacts, contactIcon } from '@/lib/content';
 const ui = await getUi();
 const contacts = await getContacts();
 ---
@@ -17,8 +18,17 @@ const contacts = await getContacts();
       {
         contacts.items.map((c) => (
           <li>
-            <a href={c.url} target={c.url.startsWith('http') ? '_blank' : undefined} rel={c.url.startsWith('http') ? 'noopener' : undefined} data-track="contact_click" data-track-label={c.label}>
-              {c.value}
+            <a
+              class="ficon"
+              href={c.url}
+              target={c.url.startsWith('http') ? '_blank' : undefined}
+              rel={c.url.startsWith('http') ? 'noopener' : undefined}
+              aria-label={`${c.label}: ${c.value}`}
+              title={`${c.label}: ${c.value}`}
+              data-track="contact_click"
+              data-track-label={c.label}
+            >
+              <Icon name={contactIcon(c.url)} />
             </a>
           </li>
         ))
@@ -51,18 +61,25 @@ const contacts = await getContacts();
     padding: 0;
     display: flex;
     flex-wrap: wrap;
-    gap: 0.25rem 1.5rem;
+    gap: 0.75rem;
   }
-  .footer__contacts a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    font-size: 0.9rem;
+  .ficon {
+    display: inline-grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    font-size: 1.25rem;
     color: var(--muted-2);
-    transition: color 0.4s var(--ease);
+    transition: color 0.4s var(--ease), border-color 0.4s var(--ease), box-shadow 0.4s var(--ease), transform 0.4s var(--ease);
   }
-  .footer__contacts a:hover {
+  .ficon:hover,
+  .ficon:focus-visible {
     color: var(--ice);
+    border-color: var(--ice);
+    box-shadow: 0 0 22px rgba(205, 222, 244, 0.18);
+    transform: translateY(-2px);
   }
   .footer__privacy {
     color: var(--muted);

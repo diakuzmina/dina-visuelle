@@ -1,4 +1,5 @@
 ---
+import Icon from '@/components/Icon.astro';
 import { getImage } from 'astro:assets';
 import Base from '@/layouts/Base.astro';
 import Beam from '@/components/Beam.astro';
@@ -108,7 +109,7 @@ const og = d.cover ? (await getImage({ src: d.cover, width: 1200, format: 'jpg' 
         {next && next.id !== item.id && (
           <a class="cnext__link" href={`/cases/${next.id}/`} data-track="case_click" data-track-label={`next_${next.id}`}>
             <span class="mono">{L.next} · {next.data.frame}</span>
-            <span class="cnext__title">{next.data.title} →</span>
+            <span class="cnext__title">{next.data.title} <Icon name="arrow-right" /></span>
           </a>
         )}
         <a class="btn btn--chrome" href={L.cta.href} data-track="brief_cta_click" data-track-label={`case_${item.id}`}>{L.cta.label}</a>

@@ -1,4 +1,5 @@
 ---
+import Icon from '@/components/Icon.astro';
 import { getImage } from 'astro:assets';
 import Base from '@/layouts/Base.astro';
 import Beam from '@/components/Beam.astro';
@@ -129,7 +130,7 @@ const prepared = await Promise.all(
                   data-track={s.data.ctaTarget === 'brief' ? 'brief_cta_click' : s.data.ctaTarget === 'telegram' ? 'telegram_click' : 'prices_click'}
                   data-track-label={`series_${s.id}`}
                 >
-                  {s.data.ctaText} <span aria-hidden="true">→</span> {s.data.ctaTarget === 'prices' ? ui.actions.prices.label : s.data.ctaTarget === 'brief' ? ui.actions.brief.label : 'Telegram'}
+                  {s.data.ctaText} <Icon name="arrow-right" /> {s.data.ctaTarget === 'prices' ? ui.actions.prices.label : s.data.ctaTarget === 'brief' ? ui.actions.brief.label : 'Telegram'}
                 </a>
               )}
             </div>

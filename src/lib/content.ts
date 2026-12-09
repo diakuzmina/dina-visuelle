@@ -55,3 +55,12 @@ export function telegramLink(username: string, text?: string) {
 /** Ціна у форматі «3 000 ₴» */
 export const formatPrice = (n: number, currency = '₴') =>
   `${new Intl.NumberFormat('uk-UA').format(n).replace(/ /g, ' ')} ${currency}`;
+
+/** Яку іконку показати біля контакту — визначається за самим посиланням. */
+export function contactIcon(url: string): 'telegram' | 'instagram' | 'phone' | 'mail' | 'link' {
+  if (/t\.me|telegram/i.test(url)) return 'telegram';
+  if (/instagram\.com/i.test(url)) return 'instagram';
+  if (url.startsWith('tel:')) return 'phone';
+  if (url.startsWith('mailto:')) return 'mail';
+  return 'link';
+}
