@@ -2,9 +2,9 @@
 title: "Choose life"
 group: reels
 cover: "./cover.jpg"
-file: ""
-url: "https://www.instagram.com/reel/DfvBo9RMyXr/"
-duration: ""
+file: "/video-files/choose-life.mp4"
+url: ""
+duration: "0:13"
 visible: true
 order: 1
 ---
