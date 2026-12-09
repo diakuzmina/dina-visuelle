@@ -1,0 +1,25 @@
+---
+interface Props {
+  label?: string;
+  title?: string;
+  as?: 'h1' | 'h2';
+}
+const { label, title, as: H = 'h2' } = Astro.props;
+---
+
+<div class="shead" data-reveal>
+  {label && <p class="mono shead__label">{label}</p>}
+  {title && <H class="h2 trail shead__title">{title}</H>}
+  <slot />
+</div>
+
+<style>
+  .shead {
+    display: grid;
+    gap: 1rem;
+    margin-bottom: clamp(2rem, 5vw, 3.5rem);
+  }
+  .shead__label {
+    color: var(--ice);
+  }
+</style>

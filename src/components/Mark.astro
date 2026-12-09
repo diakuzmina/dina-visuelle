@@ -23,7 +23,7 @@ const paths = {
 <Tag class:list={['mark', `mark--${type}`, cls]} data-reveal-mark>
   <slot />
   <svg class="mark__svg" viewBox={type === 'arrow' ? '0 0 136 56' : type === 'underline' ? '0 0 200 30' : '0 0 200 100'} preserveAspectRatio="none" aria-hidden="true">
-    <path d={paths[type]} pathLength="1" vector-effect="non-scaling-stroke" />
+    <path d={paths[type]} vector-effect="non-scaling-stroke" />
   </svg>
 </Tag>
 

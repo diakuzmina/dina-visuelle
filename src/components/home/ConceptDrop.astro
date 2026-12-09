@@ -1,0 +1,116 @@
+---
+import SectionHead from '@/components/SectionHead.astro';
+import Beam from '@/components/Beam.astro';
+const { cd } = Astro.props as { cd: any };
+---
+
+<section class="section concept">
+  <Beam x="15%" y="60%" size="50vmax" duration={16} alpha={0.11} />
+  <div class="container concept__grid">
+    <div>
+      <SectionHead label={cd.label} title={cd.title} />
+      <ol class="steps">
+        {
+          cd.steps.map((s: any, i: number) => (
+            <li class="step" data-reveal>
+              <span class="mono step__num">{String(i + 1).padStart(2, '0')}</span>
+              <div>
+                <h3 class="step__title">{s.title}</h3>
+                <p class="muted">{s.text}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+    <aside class="package" data-reveal>
+      <p class="mono package__title">{cd.packageTitle}</p>
+      <ul class="package__list">
+        {cd.packageItems.map((it: string) => <li>{it}</li>)}
+      </ul>
+      <p class="package__price">{cd.price}</p>
+      {cd.priceNote && <p class="mono package__note">{cd.priceNote}</p>}
+      <a class="btn btn--chrome" href={cd.cta.href} data-track="brief_cta_click" data-track-label="concept_drop">{cd.cta.label}</a>
+    </aside>
+  </div>
+</section>
+
+<style>
+  .concept__grid {
+    display: grid;
+    gap: 3rem;
+  }
+  .steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+  }
+  .step {
+    display: grid;
+    grid-template-columns: 3rem 1fr;
+    gap: 1rem;
+    padding-block: 1.4rem;
+    border-top: 1px solid var(--line);
+  }
+  .step__num {
+    color: var(--ice);
+    padding-top: 0.4rem;
+  }
+  .step__title {
+    font-size: 1.6rem;
+    font-weight: 500;
+    margin-bottom: 0.3rem;
+  }
+  .package {
+    align-self: start;
+    display: grid;
+    gap: 1.2rem;
+    padding: clamp(1.5rem, 4vw, 2.5rem);
+    border: 1px solid rgba(220, 230, 242, 0.35);
+    background: var(--bg-2);
+    box-shadow: 0 0 60px rgba(205, 222, 244, 0.06);
+  }
+  .package__title {
+    color: var(--ice);
+  }
+  .package__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 0.6rem;
+  }
+  .package__list li {
+    padding-left: 1.2rem;
+    position: relative;
+    color: var(--muted-2);
+  }
+  .package__list li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.7em;
+    width: 0.55rem;
+    height: 1px;
+    background: var(--ice);
+  }
+  .package__price {
+    font-family: var(--f-head);
+    font-weight: 700;
+    font-size: clamp(2rem, 4vw, 3rem);
+    line-height: 1;
+    text-shadow: var(--trail);
+  }
+  .package__note {
+    margin-top: -0.6rem;
+    color: var(--muted);
+    font-size: 0.68rem;
+  }
+  @media (min-width: 1024px) {
+    .concept__grid {
+      grid-template-columns: 1.4fr 1fr;
+      gap: 5rem;
+    }
+  }
+</style>

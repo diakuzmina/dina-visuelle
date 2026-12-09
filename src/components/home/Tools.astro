@@ -1,0 +1,65 @@
+---
+import SectionHead from '@/components/SectionHead.astro';
+const { tools } = Astro.props as { tools: any };
+---
+
+<section class="section tools">
+  <div class="container">
+    <SectionHead label={tools.label} title={tools.title} />
+    <ol class="index">
+      {
+        tools.items.map((t: any, i: number) => (
+          <li class="row" data-reveal>
+            <span class="mono row__num">{String(i + 1).padStart(2, '0')}</span>
+            <h3 class="row__name">{t.name}</h3>
+            <p class="row__text muted">{t.text}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<style>
+  .index {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--line);
+  }
+  .row {
+    display: grid;
+    grid-template-columns: 2.5rem 1fr;
+    gap: 0.4rem 1rem;
+    align-items: baseline;
+    padding-block: 1.4rem;
+    border-bottom: 1px solid var(--line);
+    transition: transform 0.6s var(--ease);
+  }
+  .row:hover {
+    transform: translateX(8px);
+  }
+  .row:hover .row__name {
+    color: var(--ice);
+  }
+  .row__num {
+    color: var(--muted);
+  }
+  .row__name {
+    font-size: clamp(1.8rem, 4.5vw, 3.4rem);
+    font-weight: 500;
+    transition: color 0.5s var(--ease);
+  }
+  .row__text {
+    grid-column: 2;
+    max-width: 52ch;
+  }
+  @media (min-width: 1024px) {
+    .row {
+      grid-template-columns: 4rem 1.1fr 1fr;
+    }
+    .row__text {
+      grid-column: 3;
+    }
+  }
+</style>

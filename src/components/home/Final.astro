@@ -1,0 +1,48 @@
+---
+import Mark from '@/components/Mark.astro';
+import Beam from '@/components/Beam.astro';
+import BookCta from '@/components/BookCta.astro';
+import { getContacts } from '@/lib/content';
+const contacts = await getContacts();
+const { final } = Astro.props as { final: any };
+---
+
+<section class="section section--alt final">
+  <Beam x="50%" y="40%" size="70vmax" duration={18} />
+  <div class="container final__inner">
+    <h2 class="final__title trail" data-reveal>
+      {final.before} <Mark type="underline">{final.marked}</Mark>
+    </h2>
+    <div class="final__actions" data-reveal>
+      <BookCta label={final.primaryCta.label} href={final.primaryCta.href} place="final" center />
+      <a class="btn btn--ghost" href={final.secondaryCta.href} data-track="brief_cta_click" data-track-label="final">{final.secondaryCta.label}</a>
+    </div>
+    <a class="final__ig mono" href={contacts.instagram.href} target="_blank" rel="noopener" data-track="contact_click" data-track-label="instagram_final">{contacts.instagram.label}</a>
+  </div>
+</section>
+
+<style>
+  .final__inner {
+    display: grid;
+    justify-items: center;
+    text-align: center;
+    gap: 2.5rem;
+    padding-block: clamp(2rem, 6vw, 4rem);
+  }
+  .final__title {
+    font-size: clamp(3rem, 10vw, 9rem);
+    line-height: 0.95;
+  }
+  .final__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 0.75rem 1rem;
+  }
+  .final__ig {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+</style>

@@ -1,0 +1,231 @@
+---
+import SectionHead from '@/components/SectionHead.astro';
+import Beam from '@/components/Beam.astro';
+const { brief } = Astro.props as { brief: any };
+const num = (i: number) => String(i + 1).padStart(2, '0');
+---
+
+<section class="section section--alt-2 brief" id="brief">
+  <Beam x="78%" y="18%" size="65vmax" duration={17} />
+  <Beam x="10%" y="85%" size="40vmax" duration={15} delay={4} alpha={0.09} />
+  <div class="container brief__grid">
+    <div class="brief__intro">
+      <SectionHead label={brief.label} title={brief.title}>
+        {brief.intro && <p class="muted brief__lead">{brief.intro}</p>}
+      </SectionHead>
+      <p class="brief__aside" data-reveal>
+        <span class="muted">{brief.asideText}</span>
+        <a href={brief.asideLink.href} class="mono" data-track="prices_click" data-track-label="brief_aside">{brief.asideLink.label}</a>
+      </p>
+    </div>
+
+    <form
+      class="form"
+      name="brief"
+      method="POST"
+      action="/thanks/"
+      data-netlify="true"
+      netlify-honeypot="company_website"
+      data-brief-form
+    >
+      <input type="hidden" name="form-name" value="brief" />
+      <p class="visually-hidden" aria-hidden="true">
+        <label>Не заповнюйте <input name="company_website" tabindex="-1" autocomplete="off" /></label>
+      </p>
+
+      {
+        brief.fields.map((f: any, i: number) => (
+          <div class="field" data-reveal>
+            {f.kind === 'radio' || f.kind === 'checkbox' ? (
+              <fieldset class="field__set">
+                <legend class="field__label">
+                  <span class="mono field__num">{num(i)}</span>
+                  {f.label}
+                  {f.required && <span aria-hidden="true">*</span>}
+                </legend>
+                <div class="chips">
+                  {f.options.map((o: string, j: number) => (
+                    <label class="chip">
+                      <input
+                        type={f.kind}
+                        name={f.kind === 'checkbox' ? `${f.name}[]` : f.name}
+                        value={o}
+                        required={f.kind === 'radio' && f.required && j === 0}
+                      />
+                      <span>{o}</span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+            ) : (
+              <label class="field__wrap">
+                <span class="field__label">
+                  <span class="mono field__num">{num(i)}</span>
+                  {f.label}
+                  {f.required && <span aria-hidden="true">*</span>}
+                </span>
+                {f.kind === 'textarea' ? (
+                  <textarea name={f.name} rows="3" placeholder={f.placeholder} required={f.required} />
+                ) : (
+                  <input type="text" name={f.name} placeholder={f.placeholder} required={f.required} />
+                )}
+              </label>
+            )}
+          </div>
+        ))
+      }
+
+      <div class="form__foot" data-reveal>
+        <button class="btn btn--chrome" type="submit" data-track="brief_submit">{brief.submit}</button>
+        {brief.consent && <p class="mono form__consent">{brief.consent}</p>}
+      </div>
+    </form>
+  </div>
+</section>
+
+<style>
+  .brief__grid {
+    display: grid;
+    gap: 2.5rem;
+  }
+  .brief__lead {
+    max-width: 40ch;
+  }
+  .brief__aside {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.75rem;
+  }
+  .brief__aside a {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+  .form {
+    display: grid;
+    gap: 0;
+    border-top: 1px solid var(--line);
+  }
+  .field {
+    padding-block: 1.4rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .field__set {
+    border: 0;
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+  }
+  .field__wrap {
+    display: grid;
+    gap: 0.75rem;
+  }
+  .field__label {
+    display: flex;
+    align-items: baseline;
+    gap: 0.8rem;
+    padding: 0;
+    margin-bottom: 0.9rem;
+    font-family: var(--f-head);
+    font-weight: 500;
+    font-size: 1.3rem;
+    text-transform: uppercase;
+    color: var(--text);
+  }
+  .field__wrap .field__label {
+    margin-bottom: 0;
+  }
+  .field__num {
+    color: var(--ice);
+    font-size: 0.7rem;
+  }
+  input[type='text'],
+  textarea {
+    width: 100%;
+    min-height: 48px;
+    padding: 0.75rem 0;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid rgba(220, 230, 242, 0.3);
+    color: var(--text);
+    font: inherit;
+    font-size: 1.05rem;
+    border-radius: 0;
+    transition: border-color 0.4s var(--ease);
+    resize: vertical;
+  }
+  input[type='text']::placeholder,
+  textarea::placeholder {
+    color: #6f7c8f;
+  }
+  input[type='text']:focus,
+  textarea:focus {
+    outline: none;
+    border-bottom-color: var(--ice);
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .chip {
+    position: relative;
+    cursor: pointer;
+  }
+  .chip input {
+    position: absolute;
+    opacity: 0;
+    inset: 0;
+    margin: 0;
+    cursor: pointer;
+  }
+  .chip span {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0.5rem 1.1rem;
+    border: 1px solid rgba(220, 230, 242, 0.3);
+    border-radius: 999px;
+    font-family: var(--f-mono);
+    font-size: 0.78rem;
+    letter-spacing: 0.03em;
+    color: var(--muted-2);
+    transition: all 0.4s var(--ease);
+  }
+  .chip:hover span {
+    border-color: var(--ice);
+    color: var(--text);
+  }
+  .chip input:checked + span {
+    background: var(--chrome);
+    border-color: var(--chrome);
+    color: var(--bg);
+  }
+  .chip input:focus-visible + span {
+    outline: 2px solid var(--ice);
+    outline-offset: 3px;
+  }
+  .form__foot {
+    display: grid;
+    gap: 1rem;
+    justify-items: start;
+    padding-top: 2rem;
+  }
+  .form__consent {
+    font-size: 0.64rem;
+    text-transform: none;
+    color: var(--muted);
+  }
+  @media (min-width: 1024px) {
+    .brief__grid {
+      grid-template-columns: 1fr 1.5fr;
+      gap: 5rem;
+    }
+    .brief__intro {
+      position: sticky;
+      top: calc(var(--header-h) + 2rem);
+      align-self: start;
+    }
+  }
+</style>

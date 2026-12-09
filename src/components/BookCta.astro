@@ -1,0 +1,53 @@
+---
+/** Головна дія для людей: «Записатися на зйомку» + дрібно «або напиши в Telegram». */
+import { getUi, getContacts, telegramLink } from '@/lib/content';
+interface Props {
+  label?: string;
+  href?: string;
+  place: string;
+  center?: boolean;
+}
+const ui = await getUi();
+const contacts = await getContacts();
+const { label = ui.actions.book.label, href = ui.actions.book.href, place, center = false } = Astro.props;
+---
+
+<div class:list={['bookcta', center && 'bookcta--center']}>
+  <a class="btn btn--chrome" href={href} data-track="book_click" data-track-label={place}>{label}</a>
+  <a
+    class="bookcta__tg mono"
+    href={telegramLink(contacts.telegramUsername, contacts.telegramBookingText)}
+    target="_blank"
+    rel="noopener"
+    data-track="telegram_click"
+    data-track-label={place}>{ui.actions.telegramHint}</a
+  >
+</div>
+
+<style>
+  .bookcta {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.15rem;
+  }
+  .bookcta--center {
+    align-items: center;
+  }
+  .bookcta__tg {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding-inline: 0.4rem;
+    font-size: 0.68rem;
+    color: var(--muted-2);
+    text-transform: none;
+    letter-spacing: 0.04em;
+    text-decoration: underline;
+    text-decoration-color: var(--line);
+    text-underline-offset: 4px;
+  }
+  .bookcta__tg:hover {
+    color: var(--ice);
+  }
+</style>

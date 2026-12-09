@@ -1,0 +1,115 @@
+---
+import { getContacts, shootLine } from '@/lib/content';
+interface Props {
+  label: string;
+  title: string;
+}
+const { label, title } = Astro.props;
+const c = await getContacts();
+---
+
+<section class="section contacts" id="contacts">
+  <div class="container">
+    <div class="contacts__head" data-reveal>
+      <p class="mono contacts__label">{label}</p>
+      <h2 class="contacts__title trail">{title}</h2>
+      <p class="mono contacts__from">{c.fromLine} · {shootLine(c)}</p>
+    </div>
+    <ul class="clist">
+      {
+        c.items.map((it, i) => {
+          const ext = it.url.startsWith('http');
+          return (
+            <li data-reveal>
+              <a class="crow" href={it.url} target={ext ? '_blank' : undefined} rel={ext ? 'noopener' : undefined} data-track="contact_click" data-track-label={it.label}>
+                <span class="crow__meta">
+                  <span class="mono crow__label">{String(i + 1).padStart(2, '0')} · {it.label}</span>
+                  <span class="crow__note">{it.note}</span>
+                </span>
+                <span class="crow__value">{it.value}</span>
+                <span class="crow__arrow" aria-hidden="true">↗</span>
+              </a>
+            </li>
+          );
+        })
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .contacts__head {
+    display: grid;
+    gap: 1rem;
+    margin-bottom: clamp(2rem, 5vw, 3.5rem);
+  }
+  .contacts__label {
+    color: var(--ice);
+  }
+  .contacts__title {
+    font-size: clamp(3rem, 10vw, 8rem);
+  }
+  .contacts__from {
+    text-transform: none;
+    color: var(--muted-2);
+  }
+  .clist {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--line);
+  }
+  .crow {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.4rem 1rem;
+    align-items: center;
+    min-height: 72px;
+    padding-block: 1.2rem;
+    border-bottom: 1px solid var(--line);
+    color: var(--text);
+    transition: transform 0.6s var(--ease), color 0.6s var(--ease);
+  }
+  .crow:hover {
+    transform: translateX(12px);
+    color: var(--ice);
+  }
+  .crow__meta {
+    display: grid;
+    gap: 0.15rem;
+    grid-column: 1 / -1;
+  }
+  .crow__label {
+    color: var(--muted-2);
+  }
+  .crow__note {
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+  .crow__value {
+    font-family: var(--f-head);
+    font-weight: 500;
+    font-size: clamp(1.4rem, 4vw, 2.8rem);
+    text-transform: none;
+    line-height: 1.1;
+    overflow-wrap: anywhere;
+  }
+  .crow__arrow {
+    font-size: 1.6rem;
+    transition: transform 0.6s var(--ease);
+  }
+  .crow:hover .crow__arrow {
+    transform: translate(4px, -4px);
+  }
+  .crow:hover .crow__label {
+    color: var(--ice);
+  }
+  @media (min-width: 1024px) {
+    .crow {
+      grid-template-columns: 18rem 1fr auto;
+    }
+    .crow__meta {
+      grid-column: auto;
+    }
+  }
+</style>

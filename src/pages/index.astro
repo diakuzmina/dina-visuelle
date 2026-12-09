@@ -1,77 +1,32 @@
 ---
-/* ЕТАП 1: каркас головної без контенту. Блоки наповнимо на етапі 3. */
 import Base from '@/layouts/Base.astro';
-import Beam from '@/components/Beam.astro';
-import Placeholder from '@/components/Placeholder.astro';
-import { getUi } from '@/lib/content';
-const ui = await getUi();
+import Hero from '@/components/home/Hero.astro';
+import Entries from '@/components/home/Entries.astro';
+import Manifesto from '@/components/home/Manifesto.astro';
+import Cases from '@/components/home/Cases.astro';
+import ConceptDrop from '@/components/home/ConceptDrop.astro';
+import Brief from '@/components/home/Brief.astro';
+import Tools from '@/components/home/Tools.astro';
+import AboutTeaser from '@/components/home/AboutTeaser.astro';
+import Faq from '@/components/home/Faq.astro';
+import Final from '@/components/home/Final.astro';
+import Contacts from '@/components/Contacts.astro';
+import { getPage } from '@/lib/content';
 
-const blocks = [
-  ['02', 'alt'], ['03', ''], ['04', 'alt'], ['05', ''], ['06', 'alt-2'],
-  ['07', ''], ['08', 'alt'], ['09', ''], ['10', 'alt'], ['11', ''],
-];
+const { data: d } = await getPage('Home');
+const { data: about } = await getPage('About');
 ---
 
-<Base>
-  <section class="hero">
-    <Placeholder class="hero__photo" label="[етап 1 · hero: Ч/Б фото на весь екран]" />
-    <div class="hero__veil" aria-hidden="true"></div>
-    <Beam x="62%" y="38%" size="70vmax" duration={17} />
-    <Beam x="20%" y="70%" size="45vmax" duration={14} delay={5} alpha={0.1} />
-    <p class="hero__word wordmark" aria-hidden="true">{ui.brand.wordmark}</p>
-  </section>
-
-  {
-    blocks.map(([n, bg], i) => (
-      <section class:list={['section', 'stub', bg && `section--${bg}`]}>
-        {i % 3 === 0 && <Beam x={i % 2 ? '20%' : '80%'} y="40%" size="50vmax" duration={15 + (i % 4)} />}
-        <div class="container" data-reveal>
-          <p class="mono">[{n} · блок головної — етап 3]</p>
-          <hr class="rule" />
-        </div>
-      </section>
-    ))
-  }
+<Base title={d.seoTitle || undefined} description={d.seoDescription || undefined}>
+  <Hero hero={d.hero} />
+  <Entries entries={d.entries} />
+  <Manifesto manifesto={d.manifesto} />
+  <Cases cases={d.cases} />
+  <ConceptDrop cd={d.conceptDrop} />
+  <Brief brief={d.brief} />
+  <Tools tools={d.tools} />
+  <AboutTeaser about={d.aboutTeaser} roles={about.roles} />
+  <Faq faq={d.faq} />
+  <Final final={d.final} />
+  <Contacts label={d.contactsBlock.label} title={d.contactsBlock.title} />
 </Base>
-
-<style>
-  .hero {
-    position: relative;
-    height: 100svh;
-    min-height: 560px;
-    overflow: hidden;
-    isolation: isolate;
-  }
-  .hero :global(.hero__photo) {
-    position: absolute;
-    inset: 0;
-    z-index: -3;
-    align-items: flex-start;
-    padding-top: var(--header-h);
-  }
-  .hero__veil {
-    position: absolute;
-    inset: 0;
-    z-index: -2;
-    background: rgba(5, 7, 11, 0.3);
-  }
-  .hero :global(.beam) {
-    z-index: -1;
-  }
-  .hero__word {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0.04em;
-    margin: 0;
-    padding-inline: var(--pad);
-    font-size: 15vw;
-    text-align: center;
-  }
-  .stub {
-    padding-block: 4rem;
-  }
-  .stub .mono {
-    margin-bottom: 1rem;
-  }
-</style>

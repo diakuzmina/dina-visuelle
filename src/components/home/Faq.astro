@@ -1,0 +1,92 @@
+---
+import SectionHead from '@/components/SectionHead.astro';
+const { faq } = Astro.props as { faq: any };
+---
+
+<section class="section faq">
+  <div class="container faq__grid">
+    <SectionHead label={faq.label} title={faq.title} />
+    <div class="faq__list">
+      {
+        faq.items.map((it: any, i: number) => (
+          <details class="qa" data-reveal>
+            <summary class="qa__q">
+              <span class="mono qa__num">{String(i + 1).padStart(2, '0')}</span>
+              <span class="qa__text">{it.q}</span>
+              <span class="qa__icon" aria-hidden="true" />
+            </summary>
+            <div class="qa__a muted">
+              <p>{it.a}</p>
+            </div>
+          </details>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .faq__list {
+    border-top: 1px solid var(--line);
+  }
+  .qa {
+    border-bottom: 1px solid var(--line);
+  }
+  .qa__q {
+    list-style: none;
+    display: grid;
+    grid-template-columns: 2.5rem 1fr 1.5rem;
+    align-items: center;
+    gap: 1rem;
+    min-height: 64px;
+    padding-block: 1rem;
+    cursor: pointer;
+    font-family: var(--f-head);
+    font-weight: 500;
+    font-size: clamp(1.25rem, 2.6vw, 1.8rem);
+    text-transform: uppercase;
+    transition: color 0.4s var(--ease);
+  }
+  .qa__q::-webkit-details-marker {
+    display: none;
+  }
+  .qa__q:hover {
+    color: var(--ice);
+  }
+  .qa__num {
+    color: var(--muted);
+  }
+  .qa__icon {
+    position: relative;
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+  .qa__icon::before,
+  .qa__icon::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 1.5px;
+    background: currentColor;
+    transition: transform 0.4s var(--ease);
+  }
+  .qa__icon::after {
+    transform: rotate(90deg);
+  }
+  .qa[open] .qa__icon::after {
+    transform: rotate(0deg);
+  }
+  .qa__a {
+    padding: 0 0 1.5rem 3.5rem;
+    max-width: 62ch;
+  }
+  @media (min-width: 1024px) {
+    .faq__grid {
+      display: grid;
+      grid-template-columns: 1fr 1.5fr;
+      gap: 5rem;
+    }
+  }
+</style>

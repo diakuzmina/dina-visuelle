@@ -1,0 +1,99 @@
+---
+import Photo from './Photo.astro';
+import Mark from './Mark.astro';
+import { getUi } from '@/lib/content';
+import type { CollectionEntry } from 'astro:content';
+interface Props {
+  item: CollectionEntry<'cases'>;
+  marked?: boolean;
+}
+const ui = await getUi();
+const { item, marked = false } = Astro.props;
+const d = item.data;
+const Wrap = marked ? Mark : Fragment;
+---
+
+<Wrap {...(marked ? { type: 'circle', as: 'div', class: 'case-mark' } : {})}>
+  <a class="case" href={`/cases/${item.id}/`} data-track="case_click" data-track-label={item.id}>
+    <div class="case__cover">
+      <Photo src={d.cover} alt={d.title} placeholder={ui.placeholders.caseCover} sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" />
+    </div>
+    <div class="case__meta mono">
+      <span class="case__frame">{d.frame}</span>
+      <span>{d.client}</span>
+    </div>
+    <h3 class="case__title">{d.title}</h3>
+    {d.tags.length > 0 && <p class="case__tags mono">{d.tags.join(' · ')}</p>}
+    <p class="case__tr">
+      <span>{d.task}</span>
+      <span class="case__arrow" aria-hidden="true">→</span>
+      <span>{d.result}</span>
+    </p>
+  </a>
+</Wrap>
+
+<style>
+  .case {
+    display: grid;
+    gap: 0.7rem;
+    padding: 0.75rem 0.75rem 1.25rem;
+    color: var(--text);
+    border: 1px solid var(--line);
+    background: rgba(10, 14, 21, 0.6);
+    transition: border-color 0.6s var(--ease), transform 0.6s var(--ease);
+    height: 100%;
+  }
+  .case:hover {
+    color: var(--text);
+    border-color: rgba(220, 230, 242, 0.45);
+    transform: translateX(6px);
+  }
+  .case__cover {
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    background: var(--ph);
+  }
+  .case__cover :global(img) {
+    transition: transform 0.7s var(--ease), filter 0.7s var(--ease);
+  }
+  .case:hover .case__cover :global(img) {
+    transform: translateX(6px) scale(1.02);
+    filter: blur(0.6px);
+  }
+  .case__meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    font-size: 0.68rem;
+  }
+  .case__frame {
+    color: var(--ice);
+  }
+  .case__title {
+    font-size: 1.5rem;
+    font-weight: 500;
+  }
+  .case__tags {
+    font-size: 0.64rem;
+    color: var(--muted);
+  }
+  .case__tr {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    font-size: 0.86rem;
+    color: var(--muted-2);
+  }
+  .case__arrow {
+    color: var(--ice);
+  }
+  :global(.case-mark) {
+    display: block;
+    white-space: normal;
+  }
+  :global(.case-mark > .mark__svg) {
+    inset: -4% -9% !important;
+    width: 118% !important;
+    height: 108% !important;
+  }
+</style>

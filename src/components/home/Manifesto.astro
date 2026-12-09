@@ -1,0 +1,68 @@
+---
+import Beam from '@/components/Beam.astro';
+import Mark from '@/components/Mark.astro';
+const { manifesto } = Astro.props as { manifesto: any };
+---
+
+<section class="section manifesto">
+  <Beam x="85%" y="20%" size="55vmax" duration={18} alpha={0.12} />
+  <div class="container">
+    <p class="mono manifesto__label" data-reveal>{manifesto.label}</p>
+    <h2 class="manifesto__text trail" data-reveal>
+      {manifesto.before} <Mark type="strike">{manifesto.struck}</Mark>. <br />
+      <span class="manifesto__after">{manifesto.after}</span>
+    </h2>
+    <ol class="theses">
+      {
+        manifesto.theses.map((t: any, i: number) => (
+          <li class="thesis" data-reveal>
+            <span class="mono thesis__num">{String(i + 1).padStart(2, '0')}</span>
+            <h3 class="thesis__title">{t.title}</h3>
+            <p class="muted">{t.text}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<style>
+  .manifesto__label {
+    color: var(--ice);
+    margin-bottom: 1.5rem;
+  }
+  .manifesto__text {
+    font-size: clamp(2.2rem, 6.4vw, 5.6rem);
+    line-height: 1.02;
+    max-width: 18ch;
+  }
+  .manifesto__after {
+    color: var(--muted-2);
+  }
+  .theses {
+    list-style: none;
+    margin: clamp(3rem, 7vw, 5rem) 0 0;
+    padding: 0;
+    display: grid;
+    gap: 2rem;
+  }
+  .thesis {
+    display: grid;
+    gap: 0.6rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line);
+  }
+  .thesis__num {
+    color: var(--muted);
+  }
+  .thesis__title {
+    font-size: 1.6rem;
+    font-weight: 500;
+  }
+  @media (min-width: 768px) {
+    .theses {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2.5rem;
+    }
+  }
+</style>

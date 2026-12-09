@@ -1,0 +1,69 @@
+---
+import Photo from '@/components/Photo.astro';
+import { getUi } from '@/lib/content';
+const ui = await getUi();
+const { about, roles } = Astro.props as { about: any; roles: string[] };
+---
+
+<section class="section section--alt teaser">
+  <div class="container teaser__grid">
+    <div class="teaser__photo" data-reveal>
+      <Photo src={about.photo} alt={about.photoAlt} placeholder={ui.placeholders.portrait} sizes="(min-width: 1024px) 40vw, 100vw" />
+    </div>
+    <div class="teaser__body" data-reveal>
+      <p class="mono teaser__label">{about.label}</p>
+      <h2 class="h2 trail">{about.name}<br /><span class="teaser__tag">{about.tagline}</span></h2>
+      <p class="teaser__text">{about.text}</p>
+      <ul class="roles">
+        {roles.map((r) => <li class="pill">{r}</li>)}
+      </ul>
+      <a class="teaser__link mono" href={about.link.href}>{about.link.label} <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .teaser__grid {
+    display: grid;
+    gap: 2.5rem;
+    align-items: center;
+  }
+  .teaser__photo {
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+  }
+  .teaser__body {
+    display: grid;
+    gap: 1.4rem;
+  }
+  .teaser__label {
+    color: var(--ice);
+  }
+  .teaser__tag {
+    color: var(--muted-2);
+  }
+  .teaser__text {
+    max-width: 46ch;
+    color: var(--muted-2);
+  }
+  .roles {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .teaser__link {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-self: start;
+  }
+  @media (min-width: 1024px) {
+    .teaser__grid {
+      grid-template-columns: 0.9fr 1.1fr;
+      gap: 5rem;
+    }
+  }
+</style>
