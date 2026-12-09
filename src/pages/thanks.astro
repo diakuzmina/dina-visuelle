@@ -1,7 +1,6 @@
 ---
 import Base from '@/layouts/Base.astro';
 import Beam from '@/components/Beam.astro';
-import Mark from '@/components/Mark.astro';
 import { getPage, getContacts, telegramLink } from '@/lib/content';
 const { data: p } = await getPage('Thanks');
 const contacts = await getContacts();
@@ -12,7 +11,7 @@ const contacts = await getContacts();
   <section class="section page-head thanks">
     <Beam x="50%" y="40%" size="70vmax" duration={17} />
     <div class="container thanks__inner">
-      <h1 class="display trail" data-reveal><Mark type="underline">{p.title}</Mark></h1>
+      <h1 class="display trail thanks__title" data-reveal>{p.title}</h1>
       <p class="muted thanks__text" data-reveal>{p.text}</p>
       <div class="thanks__actions" data-reveal>
         <a class="btn btn--chrome" href={telegramLink(contacts.telegramUsername)} target="_blank" rel="noopener" data-track="telegram_click" data-track-label="thanks">{p.telegram} ↗</a>
@@ -32,8 +31,8 @@ const contacts = await getContacts();
     display: grid;
     gap: 2rem;
   }
-  .thanks__inner :global(.mark) {
-    white-space: normal;
+  .thanks__title {
+    max-width: 16ch;
   }
   .thanks__text {
     max-width: 46ch;
