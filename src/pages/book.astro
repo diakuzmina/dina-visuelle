@@ -1,7 +1,7 @@
 ---
 import Base from '@/layouts/Base.astro';
 import Beam from '@/components/Beam.astro';
-import { getPage, getUi, getContacts, telegramLink } from '@/lib/content';
+import { getPage, getUi, getContacts, telegramLink, formatPrice } from '@/lib/content';
 import { getServices, fallbackDepositPercent } from '@/lib/services';
 
 const { data: p } = await getPage('Book');
@@ -62,7 +62,22 @@ const boot = {
         <div class="panel" data-panel="1">
           <fieldset class="svc">
             <legend class="sr-only">{p.steps[0]}</legend>
-            <div class="svc__list" data-svc-list></div>
+            <div class="svc__list" data-svc-list>
+              {
+                services.map((s) => (
+                  <label class="svc__item" for={`svc-${s.slug}`}>
+                    <input type="radio" name="service" id={`svc-${s.slug}`} value={s.slug} />
+                    <span class="svc__name">{s.name}</span>
+                    <span class="svc__price">
+                      {`${s.isFrom ? ui.price.from + ' ' : ''}${formatPrice(s.priceFirstHour, ui.price.currency)}${s.hourly ? ' ' + p.labels.perHour : ''}`}
+                    </span>
+                    <span class="mono svc__meta">
+                      {!s.bookable ? `${s.durationLabel} · ${p.labels.requestOnly}` : s.hourly ? s.durationLabel : `${p.labels.fixed} · ${s.durationLabel}`}
+                    </span>
+                  </label>
+                ))
+              }
+            </div>
           </fieldset>
           <div class="hours" data-hours hidden>
             <span class="mono hours__label">{p.labels.duration}</span>
@@ -88,7 +103,7 @@ const boot = {
             <div class="cal__grid cal__week" aria-hidden="true">
               {p.labels.weekdays.map((d) => <span class="mono">{d}</span>)}
             </div>
-            <div class="cal__grid" data-days role="grid"></div>
+            <div class="cal__grid" data-days></div>
             <p class="mono cal__status" data-cal-status aria-live="polite"></p>
           </div>
           <div class="times" data-times hidden>
@@ -212,7 +227,7 @@ const boot = {
     for (const s of services) {
       const id = `svc-${s.slug}`;
       const price = `${s.is_from ? B.fromWord + ' ' : ''}${money(s.price_first_hour)}`;
-      const meta = !s.bookable ? L.requestOnly : s.hourly ? `${L.perHour} · ${s.duration_label}` : `${L.fixed} · ${s.duration_label}`;
+      const meta = !s.bookable ? `${s.duration_label} · ${L.requestOnly}` : s.hourly ? s.duration_label : `${L.fixed} · ${s.duration_label}`;
       const label = document.createElement('label');
       label.className = 'svc__item';
       label.htmlFor = id;
@@ -223,8 +238,7 @@ const boot = {
         <span class="mono svc__meta"></span>`;
       label.querySelector('.svc__name')!.textContent = s.name;
       label.querySelector('.svc__price')!.textContent = s.hourly ? `${price} ${L.perHour}` : price;
-      label.querySelector('.svc__meta')!.textContent = s.hourly ? s.duration_label : meta;
-      if (!s.bookable) label.querySelector('.svc__meta')!.textContent = `${s.duration_label} · ${L.requestOnly}`;
+      label.querySelector('.svc__meta')!.textContent = meta;
       if (st.svc?.slug === s.slug) label.querySelector('input')!.checked = true;
       list.append(label);
     }
@@ -485,17 +499,18 @@ const boot = {
     done.focus();
   }
 
-  // ---------- старт: свіжий прайс з бази (якщо підключена) ----------
-  renderServices();
+  // ---------- старт: список уже є в HTML (зі збірки); свіжий прайс з бази підміняє його, якщо змінився ----------
   const pre = new URLSearchParams(location.search).get('service');
   fetch('/api/services')
     .then((r) => (r.ok ? r.json() : Promise.reject()))
     .then((d) => {
       if (Array.isArray(d.services) && d.services.length) {
+        const changed = JSON.stringify(d.services.map((x: Svc) => [x.slug, x.name, x.price_first_hour, x.duration_label, x.is_from, x.hourly, x.bookable])) !==
+          JSON.stringify(services.map((x) => [x.slug, x.name, x.price_first_hour, x.duration_label, x.is_from, x.hourly, x.bookable]));
         services = d.services;
         depositPercent = d.depositPercent ?? depositPercent;
         if (st.svc) st.svc = services.find((s) => s.slug === st.svc!.slug) ?? null;
-        renderServices();
+        if (changed) renderServices();
         renderSummary();
       }
     })

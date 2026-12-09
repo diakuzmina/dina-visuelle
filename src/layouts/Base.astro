@@ -1,5 +1,6 @@
 ---
 import '@/styles/global.css';
+import { Font } from 'astro:assets';
 import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
 import Analytics from '@/components/Analytics.astro';
@@ -38,8 +39,6 @@ const jsonLd = contacts && {
   areaServed: contacts.cities.map((c) => ({ '@type': 'City', name: c.name })),
   sameAs: contacts.items.map((i) => i.url).filter((u) => u.startsWith('https://')),
 };
-const fonts =
-  'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Oswald:wght@500;700&family=Unbounded:wght@800&display=swap';
 ---
 
 <!doctype html>
@@ -63,11 +62,10 @@ const fonts =
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="preload" as="style" href={fonts} />
-    <link rel="stylesheet" href={fonts} media="print" onload="this.media='all'" />
-    <noscript><link rel="stylesheet" href={fonts} /></noscript>
+    <Font cssVariable="--font-oswald" preload={[{ weight: 700 }]} />
+    <Font cssVariable="--font-inter" preload={[{ weight: 400 }]} />
+    <Font cssVariable="--font-mono" />
+    <Font cssVariable="--font-unbounded" preload />
     <script is:inline>
       document.documentElement.classList.replace('no-js', 'js');
       // запрошення в адмінку (Netlify Identity) веде на головну — перекидаємо в /admin

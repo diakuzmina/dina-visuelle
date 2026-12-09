@@ -15,6 +15,10 @@
     "postgres": "^4.3.0"
   },
   "devDependencies": {
+    "@fontsource/inter": "^5.3.1",
+    "@fontsource/jetbrains-mono": "^5.3.1",
+    "@fontsource/oswald": "^5.3.1",
+    "@fontsource/unbounded": "^5.3.1",
     "sharp": "^0.35.6"
   }
 }

@@ -22,7 +22,7 @@ const lb = gallery.map((f, i) => ({ src: big[i].src, alt: f.alt, cap: `${d.frame
 const og = d.cover ? (await getImage({ src: d.cover, width: 1200, format: 'jpg' })).src : undefined;
 ---
 
-<Base title={`${d.client} — ${d.title}`} description={d.task} image={og}>
+<Base title={`${d.client} — ${d.title}`} description={`${d.client} — ${d.title}. ${d.task}`} image={og}>
   <article>
     <header class="section page-head chead">
       <Beam x="78%" y="30%" size="60vmax" duration={17} />

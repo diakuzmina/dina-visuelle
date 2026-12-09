@@ -49,8 +49,9 @@ export async function getServices(): Promise<Service[]> {
       const res = await fetch(`${url}/rest/v1/services?select=*&active=eq.true&order=sort_order`, {
         headers: { apikey: key, Authorization: `Bearer ${key}` },
       });
-      if (res.ok) {
-        cache = ((await res.json()) as Row[]).map(fromRow);
+      const rows = res.ok ? await res.json() : null;
+      if (Array.isArray(rows) && rows.length) {
+        cache = (rows as Row[]).map(fromRow);
         return cache;
       }
       console.warn(`[services] Supabase відповів ${res.status}, беру резервний прайс`);

@@ -1,7 +1,7 @@
 ---
 title: "Відео"
 seoTitle: "Відео — Reels, AI-відео, бренди"
-seoDescription: "Reels, AI-фільми та відео для брендів."
+seoDescription: "Reels, AI-фільми та відео для брендів від DINA VISUELLE. Монтаж, концепція й AI-генерація — Київ та Івано-Франківськ."
 subtitle: ""
 groups:
   - { key: "reels", title: "Reels" }

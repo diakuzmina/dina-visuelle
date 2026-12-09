@@ -28,10 +28,10 @@
     -56px 0 48px rgba(220, 230, 242, 0.1);
 
   /* шрифти */
-  --f-mark: 'Unbounded', system-ui, sans-serif;
-  --f-head: 'Oswald', 'Arial Narrow', sans-serif;
-  --f-mono: 'JetBrains Mono', ui-monospace, monospace;
-  --f-body: 'Inter', system-ui, sans-serif;
+  --f-mark: var(--font-unbounded);
+  --f-head: var(--font-oswald);
+  --f-mono: var(--font-mono);
+  --f-body: var(--font-inter);
 
   /* ритм */
   --pad: clamp(1.25rem, 4vw, 3rem);
