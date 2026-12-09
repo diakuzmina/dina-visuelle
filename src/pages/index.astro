@@ -25,7 +25,7 @@ const { data: about } = await getPage('About');
   {d.conceptDrop.enabled && <ConceptDrop cd={d.conceptDrop} />}
   <Brief brief={d.brief} />
   <Tools tools={d.tools} />
-  <AboutTeaser about={d.aboutTeaser} roles={about.roles} />
+  <AboutTeaser about={{ ...d.aboutTeaser, photo: d.aboutTeaser.photo || about.portrait, photoAlt: d.aboutTeaser.photo ? d.aboutTeaser.photoAlt : about.portraitAlt }} roles={about.roles} />
   <Faq faq={d.faq} />
   <Final final={d.final} />
   <Contacts label={d.contactsBlock.label} title={d.contactsBlock.title} />
