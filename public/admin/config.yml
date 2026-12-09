@@ -1,0 +1,1490 @@
+# ЗГЕНЕРОВАНО з cms/config.src.yml (npm run cms). Не редагувати вручну.
+backend:
+  name: git-gateway
+  branch: main
+  commit_messages:
+    create: "Адмінка: створено {{collection}} «{{slug}}»"
+    update: "Адмінка: оновлено {{collection}} «{{slug}}»"
+    delete: "Адмінка: видалено {{collection}} «{{slug}}»"
+    uploadMedia: "Адмінка: завантажено {{path}}"
+    deleteMedia: "Адмінка: видалено {{path}}"
+local_backend: true
+locale: uk
+site_url: https://dina-visuelle.netlify.app
+logo_url: /favicon.svg
+media_folder: public/uploads
+public_folder: /uploads
+slug:
+  encoding: unicode
+  clean_accents: false
+  sanitize_replacement: "-"
+collections:
+  - name: series
+    label: Фото · серії
+    label_singular: серію
+    description: Кожна серія — окрема фотоісторія на сторінці /photo. Серія без жодного фото на сайті не показується.
+    folder: src/content/series
+    path: "{{slug}}/index"
+    media_folder: ""
+    public_folder: ""
+    create: true
+    delete: true
+    slug: "{{slug}}"
+    summary: "{{order}} · {{title}} · {{code}}"
+    sortable_fields:
+      - field: order
+        label: Порядок
+        default_sort: true
+      - title
+    fields:
+      - label: Назва серії
+        name: title
+        widget: string
+      - label: Код кадру
+        name: code
+        widget: string
+        hint: Наприклад FR.S
+      - label: Короткий опис
+        name: description
+        widget: string
+        required: false
+        hint: Студія · жіночий портрет · метал…
+      - label: Показувати на сайті
+        name: visible
+        widget: boolean
+        default: true
+        hint: Вимкни, щоб сховати серію, не видаляючи її
+      - label: Порядок
+        name: order
+        widget: number
+        value_type: int
+        default: 10
+        hint: Менше число — вище на сторінці
+      - label: Текст кнопки під серією
+        name: ctaText
+        widget: string
+        required: false
+        hint: Наприклад «Хочу так само»
+      - label: Куди веде кнопка
+        name: ctaTarget
+        widget: select
+        default: prices
+        options:
+          - label: Ціни
+            value: prices
+          - label: Бриф
+            value: brief
+          - label: Telegram
+            value: telegram
+      - label: Кадри
+        name: frames
+        widget: list
+        label_singular: кадр
+        allow_add: true
+        collapsed: true
+        minimize_collapsed: false
+        summary: "{{fields.alt}}"
+        hint: Перші 4 кадри видно одразу, решта — під кнопкою «Ще кадри» (кількість змінюється в Налаштування → Галерея). Перший кадр — обкладинка, його обведе світне коло. Перетягуй кадри за ручку, щоб змінити порядок; хрестик — видалити.
+        fields:
+          - label: Фото
+            name: photo
+            widget: image
+            choose_url: false
+            hint: Будь-який розмір — сайт сам стисне фото
+          - label: Опис для незрячих (alt)
+            name: alt
+            widget: string
+            required: false
+            hint: Необов'язково. Якщо порожньо — буде «Назва серії, кадр N»
+      - label: Обкладинка в списку адмінки
+        name: cover
+        widget: image
+        required: false
+        choose_url: false
+        hint: Заповнюється сама першим кадром під час збереження — нічого робити не треба
+  - name: videos
+    label: Відео
+    label_singular: відео
+    description: Сторінка /video. Обкладинка 9:16 + файл відео або посилання на Instagram / YouTube.
+    folder: src/content/videos
+    path: "{{slug}}/index"
+    media_folder: ""
+    public_folder: ""
+    create: true
+    delete: true
+    summary: "{{group}} · {{order}} · {{title}}"
+    sortable_fields:
+      - field: order
+        label: Порядок
+        default_sort: true
+      - title
+      - group
+    view_groups:
+      - label: Група
+        field: group
+    fields:
+      - label: Назва
+        name: title
+        widget: string
+      - label: Група
+        name: group
+        widget: select
+        options:
+          - label: Reels
+            value: reels
+          - label: AI-відео
+            value: ai
+          - label: Бренди
+            value: brands
+      - label: Обкладинка (вертикальна 9:16)
+        name: cover
+        widget: image
+        required: false
+        choose_url: false
+      - label: Файл відео (mp4)
+        name: file
+        widget: file
+        required: false
+        choose_url: false
+        media_folder: /public/video-files
+        public_folder: /video-files
+        hint: Або завантаж файл, або встав посилання нижче. Великі файли краще тримати в Instagram/YouTube.
+      - label: Посилання (Instagram / YouTube)
+        name: url
+        widget: string
+        required: false
+      - label: Тривалість
+        name: duration
+        widget: string
+        required: false
+        hint: Наприклад 0:45
+      - label: Показувати на сайті
+        name: visible
+        widget: boolean
+        default: true
+      - label: Порядок
+        name: order
+        widget: number
+        value_type: int
+        default: 10
+  - name: cases
+    label: Кейси
+    label_singular: кейс
+    description: Блок MARKED на головній + окрема сторінка /cases/<адреса>.
+    folder: src/content/cases
+    path: "{{slug}}/index"
+    media_folder: ""
+    public_folder: ""
+    create: true
+    delete: true
+    summary: "{{order}} · {{frame}} · {{client}} — {{title}}"
+    sortable_fields:
+      - field: order
+        label: Порядок
+        default_sort: true
+      - title
+    fields:
+      - label: Назва кейсу
+        name: title
+        widget: string
+      - label: Номер кадру
+        name: frame
+        widget: string
+        hint: Наприклад FR.07
+      - label: Клієнт
+        name: client
+        widget: string
+      - label: Теги
+        name: tags
+        widget: list
+        required: false
+        hint: Через кому
+      - label: Обкладинка (4:5)
+        name: cover
+        widget: image
+        required: false
+        choose_url: false
+      - label: Задача
+        name: task
+        widget: text
+        required: false
+      - label: Інсайт
+        name: insight
+        widget: text
+        required: false
+      - label: Ідея
+        name: idea
+        widget: text
+        required: false
+      - label: Результат
+        name: result
+        widget: text
+        required: false
+      - label: Галерея (контактний аркуш)
+        name: gallery
+        widget: list
+        label_singular: кадр
+        collapsed: true
+        summary: "{{fields.alt}}"
+        fields:
+          - label: Фото
+            name: photo
+            widget: image
+            choose_url: false
+          - label: Опис (alt)
+            name: alt
+            widget: string
+            required: false
+      - label: Який кадр галереї обвести колом
+        name: markedFrame
+        widget: number
+        value_type: int
+        default: 1
+        min: 1
+      - label: Показувати на сайті
+        name: visible
+        widget: boolean
+        default: true
+      - label: Порядок
+        name: order
+        widget: number
+        value_type: int
+        default: 10
+        hint: Перші 4 за порядком — на головній
+  - name: experience
+    label: Досвід
+    label_singular: місце роботи
+    folder: src/content/experience/uk
+    create: true
+    delete: true
+    slug: "{{company}}"
+    identifier_field: company
+    summary: "{{order}} · {{company}} — {{role}} ({{period}})"
+    sortable_fields:
+      - field: order
+        label: Порядок
+        default_sort: true
+      - company
+    fields:
+      - label: Компанія
+        name: company
+        widget: string
+      - label: Роль
+        name: role
+        widget: string
+      - label: Період
+        name: period
+        widget: string
+        hint: Наприклад 2024 — зараз
+      - label: Примітка
+        name: note
+        widget: string
+        required: false
+        hint: фриланс, власна агенція…
+      - label: Поточне місце
+        name: current
+        widget: boolean
+        default: false
+      - label: Порядок
+        name: order
+        widget: number
+        value_type: int
+        default: 10
+  - name: courses
+    label: Курси
+    label_singular: групу курсів
+    description: Кожен запис — група (наприклад «Фото і світло») зі списком курсів.
+    folder: src/content/courses/uk
+    create: true
+    delete: true
+    slug: "{{group}}"
+    identifier_field: group
+    summary: "{{order}} · {{group}}"
+    sortable_fields:
+      - field: order
+        label: Порядок
+        default_sort: true
+      - group
+    fields:
+      - label: Назва групи
+        name: group
+        widget: string
+      - label: Порядок
+        name: order
+        widget: number
+        value_type: int
+        default: 10
+      - label: Курси
+        name: items
+        widget: list
+        label_singular: курс
+        summary: "{{fields.name}} — {{fields.author}}"
+        fields:
+          - label: Курс
+            name: name
+            widget: string
+          - label: Автор / школа
+            name: author
+            widget: string
+            required: false
+  - name: pages
+    label: Сторінки
+    delete: false
+    files:
+      - name: home
+        label: Головна
+        file: src/content/pages/uk/home.md
+        fields:
+          - label: Заголовок сторінки
+            name: title
+            widget: string
+          - label: SEO-заголовок
+            name: seoTitle
+            widget: string
+            required: false
+          - label: SEO-опис
+            name: seoDescription
+            widget: text
+            required: false
+          - label: 1 · Перший екран
+            name: hero
+            widget: object
+            fields:
+              - label: Фото на весь екран (Ч/Б)
+                name: photo
+                widget: image
+                required: false
+                choose_url: false
+                media_folder: /src/assets/pages
+                public_folder: ../../../assets/pages
+              - label: Опис фото (alt)
+                name: photoAlt
+                widget: string
+                required: false
+              - label: Моно-підпис
+                name: caption
+                widget: string
+              - label: Заголовок — початок
+                name: titleBefore
+                widget: string
+              - label: Заголовок — слово в колі
+                name: titleMarked
+                widget: string
+              - label: Заголовок — кінець
+                name: titleAfter
+                widget: string
+              - label: Підзаголовок
+                name: subtitle
+                widget: text
+              - label: Головна кнопка
+                name: primaryCta
+                widget: object
+                collapsed: false
+                fields:
+                  - label: Текст
+                    name: label
+                    widget: string
+                  - label: Посилання
+                    name: href
+                    widget: string
+                    hint: "/prices, /book, #brief, /#brief або повна адреса https://…"
+              - label: Друга кнопка
+                name: secondaryCta
+                widget: object
+                collapsed: false
+                fields:
+                  - label: Текст
+                    name: label
+                    widget: string
+                  - label: Посилання
+                    name: href
+                    widget: string
+                    hint: "/prices, /book, #brief, /#brief або повна адреса https://…"
+          - label: 2 · Два входи
+            name: entries
+            widget: object
+            fields:
+              - label: Для людей
+                name: people
+                widget: object
+                fields:
+                  - label: Мітка
+                    name: label
+                    widget: string
+                  - label: Заголовок
+                    name: title
+                    widget: string
+                  - label: Текст
+                    name: text
+                    widget: text
+                  - label: Кнопка
+                    name: cta
+                    widget: object
+                    collapsed: false
+                    fields:
+                      - label: Текст
+                        name: label
+                        widget: string
+                      - label: Посилання
+                        name: href
+                        widget: string
+                        hint: "/prices, /book, #brief, /#brief або повна адреса https://…"
+              - label: Для брендів
+                name: brands
+                widget: object
+                fields:
+                  - label: Мітка
+                    name: label
+                    widget: string
+                  - label: Заголовок
+                    name: title
+                    widget: string
+                  - label: Текст
+                    name: text
+                    widget: text
+                  - label: Кнопка
+                    name: cta
+                    widget: object
+                    collapsed: false
+                    fields:
+                      - label: Текст
+                        name: label
+                        widget: string
+                      - label: Посилання
+                        name: href
+                        widget: string
+                        hint: "/prices, /book, #brief, /#brief або повна адреса https://…"
+          - label: 3 · Маніфест
+            name: manifesto
+            widget: object
+            fields:
+              - label: Мітка
+                name: label
+                widget: string
+              - label: Початок фрази
+                name: before
+                widget: string
+              - label: Закреслене слово
+                name: struck
+                widget: string
+              - label: Кінець фрази
+                name: after
+                widget: string
+              - label: Три тези
+                name: theses
+                widget: list
+                label_singular: тезу
+                summary: "{{fields.title}}"
+                fields:
+                  - label: Теза
+                    name: title
+                    widget: string
+                  - label: Пояснення
+                    name: text
+                    widget: text
+          - label: 4 · Кейси (MARKED)
+            name: cases
+            widget: object
+            hint: Самі кейси — у розділі «Кейси»
+            fields:
+              - label: Мітка
+                name: label
+                widget: string
+              - label: Заголовок
+                name: title
+                widget: string
+              - label: Скільки кейсів показати
+                name: limit
+                widget: number
+                value_type: int
+                default: 4
+          - label: 5 · Concept Drop
+            name: conceptDrop
+            widget: object
+            fields:
+              - label: Мітка
+                name: label
+                widget: string
+              - label: Заголовок
+                name: title
+                widget: string
+              - label: Кроки
+                name: steps
+                widget: list
+                label_singular: крок
+                summary: "{{fields.title}}"
+                fields:
+                  - label: Крок
+                    name: title
+                    widget: string
+                  - label: Опис
+                    name: text
+                    widget: text
+              - label: Заголовок рамки
+                name: packageTitle
+                widget: string
+              - label: Що в пакеті
+                name: packageItems
+                widget: list
+                field:
+                  label: Пункт
+                  name: item
+                  widget: string
+              - label: Ціна
+                name: price
+                widget: string
+              - label: Підпис під ціною
+                name: priceNote
+                widget: string
+                required: false
+              - label: Кнопка
+                name: cta
+                widget: object
+                collapsed: false
+                fields:
+                  - label: Текст
+                    name: label
+                    widget: string
+                  - label: Посилання
+                    name: href
+                    widget: string
+                    hint: "/prices, /book, #brief, /#brief або повна адреса https://…"
+          - label: 6 · Бриф для брендів
+            name: brief
+            widget: object
+            fields:
+              - label: Мітка
+                name: label
+                widget: string
+              - label: Заголовок
+                name: title
+                widget: string
+              - label: Вступ
+                name: intro
+                widget: text
+                required: false
+              - label: Поля форми
+                name: fields
+                widget: list
+                label_singular: поле
+                summary: "{{fields.label}}"
+                fields:
+                  - label: Технічна назва (латиницею, не змінюй без потреби)
+                    name: name
+                    widget: string
+                  - label: Підпис
+                    name: label
+                    widget: string
+                  - label: Тип
+                    name: kind
+                    widget: select
+                    options:
+                      - label: Рядок
+                        value: text
+                      - label: Великий текст
+                        value: textarea
+                      - label: Один варіант
+                        value: radio
+                      - label: Кілька варіантів (пігулки)
+                        value: checkbox
+                  - label: Підказка в полі
+                    name: placeholder
+                    widget: string
+                    required: false
+                  - label: Обов'язкове
+                    name: required
+                    widget: boolean
+                    default: false
+                  - label: Варіанти
+                    name: options
+                    widget: list
+                    required: false
+                    field:
+                      label: Варіант
+                      name: option
+                      widget: string
+              - label: Кнопка
+                name: submit
+                widget: string
+              - label: Текст згоди
+                name: consent
+                widget: string
+                required: false
+              - label: Текст поруч
+                name: asideText
+                widget: string
+              - label: Посилання поруч
+                name: asideLink
+                widget: object
+                collapsed: false
+                fields:
+                  - label: Текст
+                    name: label
+                    widget: string
+                  - label: Посилання
+                    name: href
+                    widget: string
+                    hint: "/prices, /book, #brief, /#brief або повна адреса https://…"
+          - label: 7 · Інструменти
+            name: tools
+            widget: object
+            fields:
+              - label: Мітка
+                name: label
+                widget: string
+              - label: Заголовок
+                name: title
+                widget: string
+              - label: Рядки
+                name: items
+                widget: list
+                label_singular: інструмент
+                summary: "{{fields.name}}"
+                fields:
+                  - label: Назва
+                    name: name
+                    widget: string
+                  - label: Одне речення
+                    name: text
+                    widget: string
+          - label: 8 · Про мене (анонс)
+            name: aboutTeaser
+            widget: object
+            hint: Пігулки ролей беруться зі сторінки «Про мене»
+            fields:
+              - label: Мітка
+                name: label
+                widget: string
+              - label: Портрет
+                name: photo
+                widget: image
+                required: false
+                choose_url: false
+                media_folder: /src/assets/pages
+                public_folder: ../../../assets/pages
+              - label: Опис фото (alt)
+                name: photoAlt
+                widget: string
+                required: false
+              - label: Ім'я
+                name: name
+                widget: string
+              - label: Підзаголовок
+                name: tagline
+                widget: string
+              - label: Текст (2 речення)
+                name: text
+                widget: text
+              - label: Посилання
+                name: link
+                widget: object
+                collapsed: false
+                fields:
+                  - label: Текст
+                    name: label
+                    widget: string
+                  - label: Посилання
+                    name: href
+                    widget: string
+                    hint: "/prices, /book, #brief, /#brief або повна адреса https://…"
+          - label: 9 · Перш ніж написати (FAQ)
+            name: faq
+            widget: object
+            fields:
+              - label: Мітка
+                name: label
+                widget: string
+              - label: Заголовок
+                name: title
+                widget: string
+              - label: Питання
+                name: items
+                widget: list
+                label_singular: питання
+                summary: "{{fields.q}}"
+                fields:
+                  - label: Питання
+                    name: q
+                    widget: string
+                  - label: Відповідь
+                    name: a
+                    widget: text
+          - label: 10 · Фінал
+            name: final
+            widget: object
+            fields:
+              - label: Початок фрази
+                name: before
+                widget: string
+              - label: Підкреслене слово
+                name: marked
+                widget: string
+              - label: Головна кнопка
+                name: primaryCta
+                widget: object
+                collapsed: false
+                fields:
+                  - label: Текст
+                    name: label
+                    widget: string
+                  - label: Посилання
+                    name: href
+                    widget: string
+                    hint: "/prices, /book, #brief, /#brief або повна адреса https://…"
+              - label: Друга кнопка
+                name: secondaryCta
+                widget: object
+                collapsed: false
+                fields:
+                  - label: Текст
+                    name: label
+                    widget: string
+                  - label: Посилання
+                    name: href
+                    widget: string
+                    hint: "/prices, /book, #brief, /#brief або повна адреса https://…"
+          - label: 11 · Контакти
+            name: contactsBlock
+            widget: object
+            hint: Самі контакти — у Налаштування → Контакти
+            fields:
+              - label: Мітка
+                name: label
+                widget: string
+              - label: Заголовок
+                name: title
+                widget: string
+      - name: prices
+        label: Ціни (тексти)
+        file: src/content/pages/uk/prices.md
+        fields:
+          - label: Заголовок сторінки
+            name: title
+            widget: string
+          - label: SEO-заголовок
+            name: seoTitle
+            widget: string
+            required: false
+          - label: SEO-опис
+            name: seoDescription
+            widget: text
+            required: false
+          - label: Підпис під заголовком
+            name: subtitle
+            widget: string
+          - label: Примітка під прайсом
+            name: durationNote
+            widget: text
+            hint: Самі ціни змінюються в /studio → Послуги, щоб на сайті і в бронюванні вони були однакові
+          - label: Блок «Ти отримуєш»
+            name: included
+            widget: object
+            fields:
+              - label: Заголовок
+                name: title
+                widget: string
+              - label: Текст
+                name: text
+                widget: text
+          - label: Заголовок умов
+            name: conditionsTitle
+            widget: string
+          - label: Умови
+            name: conditions
+            widget: list
+            field:
+              label: Умова
+              name: item
+              widget: string
+          - label: Як записатися
+            name: howTo
+            widget: object
+            fields:
+              - label: Заголовок
+                name: title
+                widget: string
+              - label: Кроки
+                name: steps
+                widget: list
+                field:
+                  label: Крок
+                  name: step
+                  widget: string
+              - label: Кнопка
+                name: cta
+                widget: object
+                collapsed: false
+                fields:
+                  - label: Текст
+                    name: label
+                    widget: string
+                  - label: Посилання
+                    name: href
+                    widget: string
+                    hint: "/prices, /book, #brief, /#brief або повна адреса https://…"
+          - label: Смуга для брендів
+            name: brandsStrip
+            widget: object
+            fields:
+              - label: Текст
+                name: text
+                widget: string
+              - label: Кнопка
+                name: cta
+                widget: object
+                collapsed: false
+                fields:
+                  - label: Текст
+                    name: label
+                    widget: string
+                  - label: Посилання
+                    name: href
+                    widget: string
+                    hint: "/prices, /book, #brief, /#brief або повна адреса https://…"
+      - name: photo
+        label: Фото (тексти сторінки)
+        file: src/content/pages/uk/photo.md
+        fields:
+          - label: Заголовок сторінки
+            name: title
+            widget: string
+          - label: SEO-заголовок
+            name: seoTitle
+            widget: string
+            required: false
+          - label: SEO-опис
+            name: seoDescription
+            widget: text
+            required: false
+          - label: Підпис під заголовком
+            name: subtitle
+            widget: text
+      - name: video
+        label: Відео (тексти сторінки)
+        file: src/content/pages/uk/video.md
+        fields:
+          - label: Заголовок сторінки
+            name: title
+            widget: string
+          - label: SEO-заголовок
+            name: seoTitle
+            widget: string
+            required: false
+          - label: SEO-опис
+            name: seoDescription
+            widget: text
+            required: false
+          - label: Підпис під заголовком
+            name: subtitle
+            widget: text
+            required: false
+          - label: Групи
+            name: groups
+            widget: list
+            allow_add: false
+            summary: "{{fields.title}}"
+            fields:
+              - label: Ключ (не змінювати)
+                name: key
+                widget: select
+                options:
+                  - reels
+                  - ai
+                  - brands
+              - label: Назва групи
+                name: title
+                widget: string
+          - label: Текст, якщо в групі ще немає відео
+            name: empty
+            widget: string
+      - name: about
+        label: Про мене
+        file: src/content/pages/uk/about.md
+        fields:
+          - label: Заголовок сторінки
+            name: title
+            widget: string
+          - label: SEO-заголовок
+            name: seoTitle
+            widget: string
+            required: false
+          - label: SEO-опис
+            name: seoDescription
+            widget: text
+            required: false
+          - label: Портрет
+            name: portrait
+            widget: image
+            required: false
+            choose_url: false
+            media_folder: /src/assets/pages
+            public_folder: ../../../assets/pages
+          - label: Опис портрета (alt)
+            name: portraitAlt
+            widget: string
+            required: false
+          - label: Ім'я
+            name: firstName
+            widget: string
+          - label: Прізвище (підкреслене)
+            name: lastName
+            widget: string
+          - label: Перший абзац
+            name: lead
+            widget: text
+            hint: Під ним автоматично рядок з містами з Налаштування → Контакти
+          - label: Ролі (пігулки)
+            name: roles
+            widget: list
+            field:
+              label: Роль
+              name: role
+              widget: string
+          - label: Що я вмію
+            name: skills
+            widget: object
+            fields:
+              - label: Заголовок
+                name: title
+                widget: string
+              - label: Пункти
+                name: items
+                widget: list
+                summary: "{{fields.title}}"
+                fields:
+                  - label: Назва
+                    name: title
+                    widget: string
+                  - label: Опис
+                    name: text
+                    widget: text
+          - label: Досвід
+            name: experience
+            widget: object
+            hint: Самі місця роботи — у розділі «Досвід»
+            fields:
+              - label: Заголовок
+                name: title
+                widget: string
+              - label: Позначка поточного місця
+                name: currentLabel
+                widget: string
+              - label: Підпис індустрій
+                name: industriesLabel
+                widget: string
+              - label: Індустрії
+                name: industries
+                widget: text
+          - label: Освіта
+            name: education
+            widget: object
+            fields:
+              - label: Заголовок
+                name: title
+                widget: string
+              - label: Заклади
+                name: items
+                widget: list
+                summary: "{{fields.school}}"
+                fields:
+                  - label: Заклад
+                    name: school
+                    widget: string
+                  - label: Спеціальність
+                    name: field
+                    widget: string
+                  - label: Роки
+                    name: years
+                    widget: string
+          - label: Курси
+            name: courses
+            widget: object
+            hint: Самі курси — у розділі «Курси»
+            fields:
+              - label: Заголовок
+                name: title
+                widget: string
+              - label: Рядок внизу
+                name: footer
+                widget: string
+          - label: Як модель
+            name: model
+            widget: object
+            fields:
+              - label: Фото
+                name: photo
+                widget: image
+                required: false
+                choose_url: false
+                media_folder: /src/assets/pages
+                public_folder: ../../../assets/pages
+              - label: Опис фото (alt)
+                name: photoAlt
+                widget: string
+                required: false
+              - label: Рядок з вірша
+                name: poemLine
+                widget: text
+              - label: Головна кнопка
+                name: primaryCta
+                widget: object
+                collapsed: false
+                fields:
+                  - label: Текст
+                    name: label
+                    widget: string
+                  - label: Посилання
+                    name: href
+                    widget: string
+                    hint: "/prices, /book, #brief, /#brief або повна адреса https://…"
+              - label: Друга кнопка
+                name: secondaryCta
+                widget: object
+                collapsed: false
+                fields:
+                  - label: Текст
+                    name: label
+                    widget: string
+                  - label: Посилання
+                    name: href
+                    widget: string
+                    hint: "/prices, /book, #brief, /#brief або повна адреса https://…"
+      - name: book
+        label: Бронювання (тексти)
+        file: src/content/pages/uk/book.md
+        fields:
+          - label: Заголовок сторінки
+            name: title
+            widget: string
+          - label: SEO-заголовок
+            name: seoTitle
+            widget: string
+            required: false
+          - label: SEO-опис
+            name: seoDescription
+            widget: text
+            required: false
+          - label: Підпис
+            name: subtitle
+            widget: string
+            required: false
+          - label: Назви кроків
+            name: steps
+            widget: list
+            allow_add: false
+            field:
+              label: Крок
+              name: step
+              widget: string
+          - label: Умови під кроками
+            name: conditions
+            widget: list
+            field:
+              label: Умова
+              name: item
+              widget: string
+          - label: Екран після бронювання
+            name: success
+            widget: object
+            fields:
+              - label: Заголовок
+                name: title
+                widget: string
+              - label: Текст
+                name: text
+                widget: text
+                hint: "{amount} — підставиться сума передоплати"
+              - label: Кнопка Telegram
+                name: cta
+                widget: string
+      - name: thanks
+        label: Дякую (після брифу)
+        file: src/content/pages/uk/thanks.md
+        fields:
+          - label: Заголовок сторінки
+            name: title
+            widget: string
+          - label: SEO-заголовок
+            name: seoTitle
+            widget: string
+            required: false
+          - label: SEO-опис
+            name: seoDescription
+            widget: text
+            required: false
+          - label: Текст
+            name: text
+            widget: text
+          - label: Кнопка Telegram
+            name: telegram
+            widget: string
+          - label: Посилання назад
+            name: back
+            widget: object
+            collapsed: false
+            fields:
+              - label: Текст
+                name: label
+                widget: string
+              - label: Посилання
+                name: href
+                widget: string
+                hint: "/prices, /book, #brief, /#brief або повна адреса https://…"
+      - name: privacy
+        label: Політика конфіденційності
+        file: src/content/pages/uk/privacy.md
+        fields:
+          - label: Заголовок сторінки
+            name: title
+            widget: string
+          - label: SEO-заголовок
+            name: seoTitle
+            widget: string
+            required: false
+          - label: SEO-опис
+            name: seoDescription
+            widget: text
+            required: false
+          - label: Текст
+            name: body
+            widget: markdown
+  - name: settings
+    label: Налаштування
+    delete: false
+    files:
+      - name: contacts
+        label: Контакти
+        file: src/content/settings/contacts.json
+        description: Звідси беруть дані футер, блок «Контакти», кнопки «Записатися» і бриф.
+        fields:
+          - label: Звідки я
+            name: fromLine
+            widget: string
+            hint: Я з Києва
+          - label: Початок рядка про міста
+            name: shootPrefix
+            widget: string
+            hint: знімаю в
+          - label: Міста зйомок
+            name: cities
+            widget: list
+            label_singular: місто
+            summary: "{{fields.name}}"
+            hint: Рядок «знімаю в Києві та Івано-Франківську» складеться сам
+            fields:
+              - label: Місто
+                name: name
+                widget: string
+                hint: Київ
+              - label: Де? (місцевий відмінок)
+                name: locative
+                widget: string
+                hint: Києві
+          - label: Telegram (без @)
+            name: telegramUsername
+            widget: string
+          - label: Текст першого повідомлення в Telegram
+            name: telegramBookingText
+            widget: string
+            hint: Підставиться в посилання «або напиши в Telegram»
+          - label: Email
+            name: email
+            widget: string
+          - label: Телефон
+            name: phone
+            widget: string
+          - label: Instagram для фіналу
+            name: instagram
+            widget: object
+            collapsed: false
+            fields:
+              - label: Текст
+                name: label
+                widget: string
+              - label: Посилання
+                name: href
+                widget: string
+                hint: "/prices, /book, #brief, /#brief або повна адреса https://…"
+          - label: Рядки блоку «Контакти»
+            name: items
+            widget: list
+            label_singular: контакт
+            summary: "{{fields.label}} — {{fields.value}}"
+            fields:
+              - label: Мітка
+                name: label
+                widget: string
+              - label: Підпис
+                name: note
+                widget: string
+              - label: Що показати
+                name: value
+                widget: string
+              - label: Посилання
+                name: url
+                widget: string
+                hint: https://…, tel:+380…, mailto:…
+      - name: site
+        label: Сайт, SEO і аналітика
+        file: src/content/settings/site.json
+        fields:
+          - label: Заголовок сайту
+            name: title
+            widget: string
+          - label: Опис сайту (для Google)
+            name: description
+            widget: text
+          - label: Картинка для соцмереж (1200×630)
+            name: ogImage
+            widget: image
+            required: false
+            choose_url: false
+          - label: Google Analytics 4 ID
+            name: ga4Id
+            widget: string
+            required: false
+            hint: G-XXXXXXX. Порожньо — аналітика вимкнена
+          - label: Meta Pixel ID
+            name: metaPixelId
+            widget: string
+            required: false
+            hint: Лише цифри. Порожньо — піксель вимкнений
+      - name: gallery
+        label: Галерея
+        file: src/content/settings/gallery.json
+        fields:
+          - label: Скільки кадрів серії видно одразу
+            name: visibleFrames
+            widget: number
+            value_type: int
+            default: 4
+            min: 1
+      - name: ui
+        label: Тексти інтерфейсу (меню, кнопки)
+        file: src/content/ui/uk.json
+        fields:
+          - label: Мова
+            name: lang
+            widget: hidden
+            default: uk
+          - label: Бренд
+            name: brand
+            widget: object
+            fields:
+              - label: Логотип у меню
+                name: logo
+                widget: string
+              - label: Вордмарк на першому екрані
+                name: wordmark
+                widget: string
+              - label: Назва бренду
+                name: name
+                widget: string
+          - label: Меню
+            name: nav
+            widget: object
+            fields:
+              - label: Пункти меню
+                name: items
+                widget: list
+                label_singular: пункт
+                summary: "{{fields.label}}"
+                fields:
+                  - label: Текст
+                    name: label
+                    widget: string
+                  - label: Посилання
+                    name: href
+                    widget: string
+              - label: Кнопка в меню
+                name: cta
+                widget: object
+                collapsed: false
+                fields:
+                  - label: Текст
+                    name: label
+                    widget: string
+                  - label: Посилання
+                    name: href
+                    widget: string
+                    hint: "/prices, /book, #brief, /#brief або повна адреса https://…"
+              - label: Кнопка «Меню» (телефон)
+                name: menuOpen
+                widget: string
+              - label: Кнопка «Закрити» (телефон)
+                name: menuClose
+                widget: string
+              - label: Пропустити меню (для екранних читалок)
+                name: skipToContent
+                widget: string
+          - label: Футер
+            name: footer
+            widget: object
+            fields:
+              - label: Копірайт
+                name: copyright
+                widget: string
+              - label: Звідки
+                name: from
+                widget: string
+              - label: Політика конфіденційності
+                name: privacy
+                widget: object
+                collapsed: false
+                fields:
+                  - label: Текст
+                    name: label
+                    widget: string
+                  - label: Посилання
+                    name: href
+                    widget: string
+                    hint: "/prices, /book, #brief, /#brief або повна адреса https://…"
+          - label: Спільні кнопки
+            name: actions
+            widget: object
+            fields:
+              - label: Записатися на зйомку
+                name: book
+                widget: object
+                collapsed: false
+                fields:
+                  - label: Текст
+                    name: label
+                    widget: string
+                  - label: Посилання
+                    name: href
+                    widget: string
+                    hint: "/prices, /book, #brief, /#brief або повна адреса https://…"
+              - label: Заповнити бриф
+                name: brief
+                widget: object
+                collapsed: false
+                fields:
+                  - label: Текст
+                    name: label
+                    widget: string
+                  - label: Посилання
+                    name: href
+                    widget: string
+                    hint: "/prices, /book, #brief, /#brief або повна адреса https://…"
+              - label: Підпис під кнопкою запису
+                name: telegramHint
+                widget: string
+              - label: Ціни
+                name: prices
+                widget: object
+                collapsed: false
+                fields:
+                  - label: Текст
+                    name: label
+                    widget: string
+                  - label: Посилання
+                    name: href
+                    widget: string
+                    hint: "/prices, /book, #brief, /#brief або повна адреса https://…"
+          - label: Галерея
+            name: gallery
+            widget: object
+            fields:
+              - label: Кнопка «Ще кадри»
+                name: more
+                widget: string
+                hint: "{n} — кількість прихованих кадрів"
+              - label: Кнопка «Згорнути»
+                name: less
+                widget: string
+              - label: Слово «кадр»
+                name: frame
+                widget: string
+              - label: "Лайтбокс: закрити"
+                name: lightboxClose
+                widget: string
+              - label: "Лайтбокс: попередній"
+                name: lightboxPrev
+                widget: string
+              - label: "Лайтбокс: наступний"
+                name: lightboxNext
+                widget: string
+          - label: Відео
+            name: video
+            widget: object
+            fields:
+              - label: Кнопка play
+                name: play
+                widget: string
+              - label: Закрити відео
+                name: close
+                widget: string
+          - label: Сторінка кейсу
+            name: caseLabels
+            widget: object
+            fields:
+              - label: Клієнт
+                name: client
+                widget: string
+              - label: Задача
+                name: task
+                widget: string
+              - label: Інсайт
+                name: insight
+                widget: string
+              - label: Ідея
+                name: idea
+                widget: string
+              - label: Галерея
+                name: gallery
+                widget: string
+              - label: Результат
+                name: result
+                widget: string
+              - label: Наступний кейс
+                name: next
+                widget: string
+              - label: Кнопка внизу
+                name: cta
+                widget: object
+                collapsed: false
+                fields:
+                  - label: Текст
+                    name: label
+                    widget: string
+                  - label: Посилання
+                    name: href
+                    widget: string
+                    hint: "/prices, /book, #brief, /#brief або повна адреса https://…"
+          - label: Підписи заглушок (поки немає фото)
+            name: placeholders
+            widget: object
+            collapsed: true
+            fields:
+              - label: Перший екран
+                name: hero
+                widget: string
+              - label: Портрет
+                name: portrait
+                widget: string
+              - label: Фото як модель
+                name: model
+                widget: string
+              - label: Обкладинка кейсу
+                name: caseCover
+                widget: string
+              - label: Кадр кейсу
+                name: caseFrame
+                widget: string
+              - label: Обкладинка відео
+                name: videoCover
+                widget: string
+          - label: Ціни
+            name: price
+            widget: object
+            fields:
+              - label: Слово «від»
+                name: from
+                widget: string
+              - label: Валюта
+                name: currency
+                widget: string
+              - label: Скорочення «год»
+                name: hourShort
+                widget: string

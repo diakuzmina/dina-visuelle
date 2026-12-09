@@ -1,0 +1,10 @@
+{
+  "_note": "Резервна копія прайсу. Головне джерело цін — таблиця services у Supabase (редагується в /studio). Цей файл використовується, лише поки база не підключена, і як стартові дані для неї.",
+  "services": [
+    { "slug": "individual", "name": "Індивідуальна", "durationLabel": "1 година", "priceFirstHour": 3000, "priceNextHour": 3000, "minHours": 1, "maxHours": 4, "step": 1, "isFrom": false, "hourly": true, "bookable": true, "active": true, "order": 1 },
+    { "slug": "couple", "name": "Парна", "durationLabel": "1 година", "priceFirstHour": 3500, "priceNextHour": 3500, "minHours": 1, "maxHours": 4, "step": 1, "isFrom": false, "hourly": true, "bookable": true, "active": true, "order": 2 },
+    { "slug": "event", "name": "Event", "durationLabel": "1 година", "priceFirstHour": 3000, "priceNextHour": 3000, "minHours": 1, "maxHours": 8, "step": 1, "isFrom": true, "hourly": true, "bookable": true, "active": true, "order": 3 },
+    { "slug": "reels", "name": "Reels", "durationLabel": "до 1 хв", "priceFirstHour": 2000, "priceNextHour": 0, "minHours": 1, "maxHours": 1, "step": 1, "isFrom": false, "hourly": false, "bookable": true, "active": true, "order": 4 },
+    { "slug": "ai-video", "name": "AI-відео", "durationLabel": "до 1 хв", "priceFirstHour": 2000, "priceNextHour": 0, "minHours": 0, "maxHours": 0, "step": 1, "isFrom": true, "hourly": false, "bookable": false, "active": true, "order": 5 }
+  ]
+}

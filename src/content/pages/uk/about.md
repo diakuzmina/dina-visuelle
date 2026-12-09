@@ -1,0 +1,39 @@
+---
+title: "Про мене"
+seoTitle: "Про мене — Діна Кузьміна"
+seoDescription: "Креативниця зі стратегічним ядром: SMM, фото, відео, AI, вайбкодинг."
+portrait: ""
+portraitAlt: "Портрет Діни Кузьміної"
+firstName: "Діна"
+lastName: "Кузьміна"
+lead: "Креативниця зі стратегічним ядром. Будую бренди, розповідаю історії — швидко, але з глибиною."
+roles: ["Head of SMM", "AI Creative Lead", "Фотографка", "Модель", "Арт-директорка", "Поетка", "Vibe coder"]
+skills:
+  title: "Що я вмію"
+  items:
+    - { title: "SMM", text: "[коротко]" }
+    - { title: "Відеопродакшн", text: "[коротко]" }
+    - { title: "Генеративний AI", text: "[коротко]" }
+    - { title: "Фото", text: "[коротко]" }
+    - { title: "По той бік камери", text: "Модель і акторський досвід." }
+    - { title: "Слово", text: "Авторка пісень і власних поетичних збірок." }
+    - { title: "Вайбкодинг", text: "Сайти й вебзастосунки з AI — від лендінгу під кампанію до застосунку для бронювань." }
+experience:
+  title: "Досвід"
+  currentLabel: "зараз"
+  industriesLabel: "Індустрії"
+  industries: "iGaming, health & beauty, travel-стартапи, курси для експертів"
+education:
+  title: "Освіта"
+  items:
+    - { school: "КПІ", field: "Реклама і PR", years: "2018–2022" }
+courses:
+  title: "Курси"
+  footer: "та інші — постійно вчуся"
+model:
+  photo: ""
+  photoAlt: "Діна як модель"
+  poemLine: "[Рядок з вірша]"
+  primaryCta: { label: "Записатися на зйомку", href: "/book" }
+  secondaryCta: { label: "Бриф для бренду", href: "/#brief" }
+---

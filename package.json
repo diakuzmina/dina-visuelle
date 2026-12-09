@@ -4,8 +4,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "astro dev",
-    "build": "astro build",
+    "dev": "npm run cms && astro dev",
+    "cms": "node scripts/build-cms-config.mjs",
+    "build": "npm run cms && astro build",
     "preview": "astro preview"
   },
   "dependencies": {

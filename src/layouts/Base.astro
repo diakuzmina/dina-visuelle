@@ -42,6 +42,10 @@ const fonts =
     <link rel="stylesheet" href={fonts} />
     <script is:inline>
       document.documentElement.classList.replace('no-js', 'js');
+      // запрошення в адмінку (Netlify Identity) веде на головну — перекидаємо в /admin
+      if (/(invite|recovery|confirmation|email_change)_token=/.test(location.hash)) {
+        location.replace('/admin/' + location.hash);
+      }
     </script>
     <slot name="head" />
   </head>

@@ -11,7 +11,7 @@ const contacts = await getContacts();
       <span aria-hidden="true">·</span>
       <span>{ui.footer.from}</span>
       <span aria-hidden="true">·</span>
-      <span>{contacts.cities.join(', ')}</span>
+      <span>{contacts.cities.map((c) => c.name).join(', ')}</span>
     </p>
     <ul class="footer__contacts">
       {

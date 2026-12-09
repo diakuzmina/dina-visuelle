@@ -23,5 +23,46 @@
     "copyright": "© 2026 DINA VISUELLE",
     "from": "з Києва",
     "privacy": { "label": "Політика конфіденційності", "href": "/privacy" }
+  },
+  "actions": {
+    "book": { "label": "Записатися на зйомку", "href": "/book" },
+    "brief": { "label": "Заповнити бриф", "href": "/#brief" },
+    "telegramHint": "або напиши в Telegram",
+    "prices": { "label": "Ціни", "href": "/prices" }
+  },
+  "gallery": {
+    "more": "Ще кадри · +{n}",
+    "less": "Згорнути",
+    "frame": "кадр",
+    "lightboxClose": "Закрити",
+    "lightboxPrev": "Попередній кадр",
+    "lightboxNext": "Наступний кадр"
+  },
+  "video": {
+    "play": "Дивитися",
+    "close": "Закрити відео"
+  },
+  "caseLabels": {
+    "client": "Клієнт",
+    "task": "Задача",
+    "insight": "Інсайт",
+    "idea": "Ідея",
+    "gallery": "Контактний аркуш",
+    "result": "Результат",
+    "next": "Наступний кейс",
+    "cta": { "label": "Хочу так само", "href": "/#brief" }
+  },
+  "placeholders": {
+    "hero": "[ФОТО: hero — Ч/Б кадр на весь екран]",
+    "portrait": "[ФОТО: портрет Діни]",
+    "model": "[ФОТО: Діна як модель]",
+    "caseCover": "[ФОТО: обкладинка кейсу 4:5]",
+    "caseFrame": "[ФОТО: кадр кейсу]",
+    "videoCover": "[ОБКЛАДИНКА ВІДЕО 9:16]"
+  },
+  "price": {
+    "from": "від",
+    "currency": "₴",
+    "hourShort": "год"
   }
 }

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Адмінка · DINA VISUELLE</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
+  </head>
+  <body>
+    <script src="https://unpkg.com/decap-cms@^3.19.0/dist/decap-cms.js"></script>
+    <script>
+      // Серія: обкладинка в списку адмінки = перший кадр (заповнюється сама при збереженні)
+      CMS.registerEventListener({
+        name: 'preSave',
+        handler: ({ entry }) => {
+          if (entry.get('collection') !== 'series') return;
+          const data = entry.get('data');
+          const frames = data.get('frames');
+          const first = frames && frames.size ? frames.first().get('photo') : '';
+          return data.set('cover', first || '');
+        },
+      });
+      // Попередній перегляд у темних кольорах сайту
+      CMS.registerPreviewStyle(
+        'body{background:#05070B;color:#E8EEF5;font-family:Inter,system-ui,sans-serif} img{max-width:100%}',
+        { raw: true },
+      );
+    </script>
+  </body>
+</html>
