@@ -337,6 +337,8 @@ collections:
                   - { label: "Обов'язкове", name: required, widget: boolean, default: false }
                   - { label: "Варіанти", name: options, widget: list, required: false, field: { label: "Варіант", name: option, widget: string } }
               - { label: "Кнопка", name: submit, widget: string }
+              - { label: "Кнопка під час надсилання", name: sending, widget: string }
+              - { label: "Текст помилки", name: error, widget: string }
               - { label: "Текст згоди", name: consent, widget: string, required: false }
               - { label: "Текст поруч", name: asideText, widget: string }
               - { label: "Посилання поруч", name: asideLink, <<: *link }
@@ -545,6 +547,7 @@ collections:
       # ---------------- ДЯКУЮ ----------------
       - name: thanks
         label: "Дякую (після брифу)"
+        description: "Цей текст видно одразу після надсилання брифу на головній і на окремій сторінці /thanks"
         file: src/content/pages/uk/thanks.md
         fields:
           - *seo_title

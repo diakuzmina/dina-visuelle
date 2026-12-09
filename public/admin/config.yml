@@ -606,6 +606,12 @@ collections:
               - label: Кнопка
                 name: submit
                 widget: string
+              - label: Кнопка під час надсилання
+                name: sending
+                widget: string
+              - label: Текст помилки
+                name: error
+                widget: string
               - label: Текст згоди
                 name: consent
                 widget: string
@@ -1102,6 +1108,7 @@ collections:
                 widget: string
       - name: thanks
         label: Дякую (після брифу)
+        description: Цей текст видно одразу після надсилання брифу на головній і на окремій сторінці /thanks
         file: src/content/pages/uk/thanks.md
         fields:
           - label: Заголовок сторінки

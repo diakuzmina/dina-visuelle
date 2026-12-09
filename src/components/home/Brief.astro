@@ -1,7 +1,11 @@
 ---
 import SectionHead from '@/components/SectionHead.astro';
 import Beam from '@/components/Beam.astro';
+import { getPage, getContacts, telegramLink } from '@/lib/content';
 const { brief } = Astro.props as { brief: any };
+const { data: thanks } = await getPage('Thanks');
+const contacts = await getContacts();
+const tg = telegramLink(contacts.telegramUsername);
 const num = (i: number) => String(i + 1).padStart(2, '0');
 ---
 
@@ -19,6 +23,7 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
       </p>
     </div>
 
+    <div class="brief__side">
     <form
       class="form"
       name="brief"
@@ -27,6 +32,7 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
       data-netlify="true"
       netlify-honeypot="company_website"
       data-brief-form
+      data-sending={brief.sending}
     >
       <input type="hidden" name="form-name" value="brief" />
       <p class="visually-hidden" aria-hidden="true">
@@ -48,7 +54,7 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
                     <label class="chip">
                       <input
                         type={f.kind}
-                        name={f.kind === 'checkbox' ? `${f.name}[]` : f.name}
+                        name={f.name}
                         value={o}
                         required={f.kind === 'radio' && f.required && j === 0}
                       />
@@ -76,14 +82,81 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
       }
 
       <div class="form__foot" data-reveal>
-        <button class="btn btn--chrome" type="submit" data-track="brief_submit">{brief.submit}</button>
+        <button class="btn btn--chrome" type="submit">{brief.submit}</button>
+        <p class="form__error" role="alert" hidden data-brief-error>{brief.error}</p>
         {brief.consent && <p class="mono form__consent">{brief.consent}</p>}
       </div>
     </form>
+
+    <div class="done" hidden data-brief-done tabindex="-1">
+      <p class="mono done__label">{brief.label}</p>
+      <h3 class="done__title trail">{thanks.title}</h3>
+      <p class="muted">{thanks.text}</p>
+      <a class="btn btn--ghost" href={tg} target="_blank" rel="noopener" data-track="telegram_click" data-track-label="brief_done">{thanks.telegram} ↗</a>
+    </div>
+    </div>
   </div>
 </section>
 
+<script>
+  import { track } from '@/lib/track';
+  const form = document.querySelector<HTMLFormElement>('[data-brief-form]');
+  const done = document.querySelector<HTMLElement>('[data-brief-done]');
+  const err = document.querySelector<HTMLElement>('[data-brief-error]');
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
+    const label = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = form.dataset.sending ?? label;
+    if (err) err.hidden = true;
+    // кілька пігулок з однаковою назвою → одне поле через кому
+    const fd = new FormData(form);
+    const body = new URLSearchParams();
+    for (const key of new Set(fd.keys())) body.append(key, fd.getAll(key).map(String).join(', '));
+    try {
+      const res = await fetch('/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: body.toString(),
+      });
+      if (!res.ok) throw new Error(String(res.status));
+      track('brief_submit', { budget: String(fd.get('budget') ?? ''), launch: String(fd.get('launch') ?? '') }, 'Lead');
+      form.hidden = true;
+      if (done) {
+        done.hidden = false;
+        done.focus();
+      }
+    } catch {
+      if (err) err.hidden = false;
+      btn.disabled = false;
+      btn.textContent = label;
+    }
+  });
+</script>
+
 <style>
+  .done {
+    display: grid;
+    gap: 1.25rem;
+    justify-items: start;
+    align-self: start;
+    padding: clamp(1.5rem, 4vw, 3rem);
+    border: 1px solid rgba(220, 230, 242, 0.35);
+    background: var(--bg-2);
+    outline: none;
+  }
+  .done__label {
+    color: var(--ice);
+  }
+  .done__title {
+    font-size: clamp(2rem, 5vw, 3.6rem);
+  }
+  .form__error {
+    color: var(--ice);
+    border-left: 2px solid var(--ice);
+    padding-left: 0.8rem;
+  }
   .brief__grid {
     display: grid;
     gap: 2.5rem;

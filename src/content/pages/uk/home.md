@@ -72,6 +72,8 @@ brief:
     - { name: "name", label: "Ім'я", kind: "text", placeholder: "", required: true, options: [] }
     - { name: "contact", label: "Telegram або email", kind: "text", placeholder: "@username або пошта", required: true, options: [] }
   submit: "Надіслати бриф"
+  sending: "Надсилаю…"
+  error: "Не вдалося надіслати. Спробуйте ще раз або напишіть мені в Telegram."
   consent: "Надсилаючи бриф, ви погоджуєтеся з політикою конфіденційності."
   asideText: "Хочете фотосесію для себе?"
   asideLink: { label: "Вам сюди → Ціни", href: "/prices" }

@@ -1,0 +1,47 @@
+---
+/** GA4 і Meta Pixel. ID беруться з Налаштування → Сайт, SEO і аналітика. Порожні — скрипти не вантажаться. */
+import { getSite } from '@/lib/content';
+const { ga4Id, metaPixelId } = await getSite();
+const ga = ga4Id.trim();
+const px = metaPixelId.trim();
+---
+
+{
+  ga && (
+    <>
+      <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${ga}`} />
+      <script is:inline define:vars={{ ga }}>
+        window.dataLayer = window.dataLayer || [];
+        window.gtag = function () {
+          window.dataLayer.push(arguments);
+        };
+        window.gtag('js', new Date());
+        window.gtag('config', ga);
+      </script>
+    </>
+  )
+}
+{
+  px && (
+    <script is:inline define:vars={{ px }}>
+      !(function (f, b, e, v, n, t, s) {
+        if (f.fbq) return;
+        n = f.fbq = function () {
+          n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments);
+        };
+        if (!f._fbq) f._fbq = n;
+        n.push = n;
+        n.loaded = !0;
+        n.version = '2.0';
+        n.queue = [];
+        t = b.createElement(e);
+        t.async = !0;
+        t.src = v;
+        s = b.getElementsByTagName(e)[0];
+        s.parentNode.insertBefore(t, s);
+      })(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
+      window.fbq('init', px);
+      window.fbq('track', 'PageView');
+    </script>
+  )
+}

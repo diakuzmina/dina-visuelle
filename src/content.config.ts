@@ -237,6 +237,8 @@ const pageHome = page('home', ({ image }) => ({
       }),
     ),
     submit: z.string(),
+    sending: z.string(),
+    error: z.string(),
     consent: text,
     asideText: z.string(),
     asideLink: link,

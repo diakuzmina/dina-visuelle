@@ -1,0 +1,47 @@
+---
+import Base from '@/layouts/Base.astro';
+import Beam from '@/components/Beam.astro';
+import Mark from '@/components/Mark.astro';
+import { getPage, getContacts, telegramLink } from '@/lib/content';
+const { data: p } = await getPage('Thanks');
+const contacts = await getContacts();
+---
+
+<Base title={p.seoTitle || p.title}>
+  <meta slot="head" name="robots" content="noindex" />
+  <section class="section page-head thanks">
+    <Beam x="50%" y="40%" size="70vmax" duration={17} />
+    <div class="container thanks__inner">
+      <h1 class="display trail" data-reveal><Mark type="underline">{p.title}</Mark></h1>
+      <p class="muted thanks__text" data-reveal>{p.text}</p>
+      <div class="thanks__actions" data-reveal>
+        <a class="btn btn--chrome" href={telegramLink(contacts.telegramUsername)} target="_blank" rel="noopener" data-track="telegram_click" data-track-label="thanks">{p.telegram} ↗</a>
+        <a class="btn btn--ghost" href={p.back.href}>{p.back.label}</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .thanks {
+    min-height: 80svh;
+    display: flex;
+    align-items: center;
+  }
+  .thanks__inner {
+    display: grid;
+    gap: 2rem;
+  }
+  .thanks__inner :global(.mark) {
+    white-space: normal;
+  }
+  .thanks__text {
+    max-width: 46ch;
+    font-size: 1.15rem;
+  }
+  .thanks__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
+  }
+</style>
