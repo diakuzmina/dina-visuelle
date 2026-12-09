@@ -1,7 +1,7 @@
 ---
 title: "Choose life"
 group: reels
-cover: ""
+cover: "./cover.jpg"
 file: ""
 url: "https://www.instagram.com/reel/DfvBo9RMyXr/"
 duration: ""

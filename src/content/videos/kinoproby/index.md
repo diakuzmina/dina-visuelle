@@ -1,7 +1,7 @@
 ---
 title: "Кінопроби"
 group: reels
-cover: ""
+cover: "./cover.jpg"
 file: ""
 url: "https://www.instagram.com/reel/Df-G4y_Ow9T/"
 duration: ""
