@@ -9,8 +9,13 @@ interface Props {
   title?: string;
   description?: string;
   image?: string;
+  /** приватні сторінки: не індексувати, без меню й аналітики */
+  plain?: boolean;
+  noindex?: boolean;
 }
 
+const { plain = false } = Astro.props;
+const noindex = Astro.props.noindex || plain;
 const site = await getSite();
 const ui = await getUi();
 const title = Astro.props.title ? `${Astro.props.title} — ${ui.brand.name}` : site.title;
@@ -29,7 +34,7 @@ const fonts =
     <meta name="color-scheme" content="dark" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
+    {noindex ? <meta name="robots" content="noindex, nofollow" /> : <link rel="canonical" href={canonical} />}
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
@@ -48,15 +53,15 @@ const fonts =
         location.replace('/admin/' + location.hash);
       }
     </script>
-    <Analytics />
+    {!plain && <Analytics />}
     <slot name="head" />
   </head>
   <body>
-    <Header />
+    {!plain && <Header />}
     <main id="main">
       <slot />
     </main>
-    <Footer />
+    {!plain && <Footer />}
     <div class="grain" aria-hidden="true"></div>
 
     <script>

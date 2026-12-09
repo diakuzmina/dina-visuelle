@@ -529,20 +529,77 @@ collections:
       - name: book
         label: "Бронювання (тексти)"
         file: src/content/pages/uk/book.md
+        description: "Тексти сторінки /book. Ціни, тривалість і розклад змінюються в /studio."
         fields:
           - *seo_title
           - *seo_t
           - *seo_d
           - { label: "Підпис", name: subtitle, widget: string, required: false }
-          - { label: "Назви кроків", name: steps, widget: list, allow_add: false, field: { label: "Крок", name: step, widget: string } }
+          - { label: "Назви трьох кроків", name: steps, widget: list, allow_add: false, field: { label: "Крок", name: step, widget: string } }
+          - label: "Підписи"
+            name: labels
+            widget: object
+            collapsed: true
+            fields:
+              - { label: "«/ год» після ціни", name: perHour, widget: string }
+              - { label: "Підпис фіксованої ціни", name: fixed, widget: string }
+              - { label: "Підпис послуги без вибору часу", name: requestOnly, widget: string }
+              - { label: "Тривалість", name: duration, widget: string }
+              - { label: "Кнопка «менше» (для читалок)", name: less, widget: string }
+              - { label: "Кнопка «більше» (для читалок)", name: more, widget: string }
+              - { label: "Підсумок ({hours}, {total}, {deposit})", name: summary, widget: string }
+              - { label: "Підсумок без годин ({total}, {deposit})", name: summaryFixed, widget: string }
+              - { label: "1 година", name: hourOne, widget: string }
+              - { label: "2–4 години", name: hourFew, widget: string }
+              - { label: "5+ годин", name: hourMany, widget: string }
+              - { label: "Кнопка «Далі»", name: next, widget: string }
+              - { label: "Кнопка «Назад»", name: back, widget: string }
+              - { label: "Попередній місяць", name: prevMonth, widget: string }
+              - { label: "Наступний місяць", name: nextMonth, widget: string }
+              - { label: "Завантаження", name: loading, widget: string }
+              - { label: "Немає вільних годин", name: noSlots, widget: string }
+              - { label: "Підказка «обери день»", name: pickDay, widget: string }
+              - { label: "Заголовок «Час початку»", name: times, widget: string }
+              - { label: "Слово «Обрано»", name: selected, widget: string }
+              - { label: "Дні тижня (Пн…Нд)", name: weekdays, widget: list, allow_add: false, field: { label: "День", name: d, widget: string } }
+          - label: "Форма"
+            name: form
+            widget: object
+            collapsed: true
+            fields:
+              - { label: "Ім'я", name: name, widget: string }
+              - { label: "Телефон", name: phone, widget: string }
+              - { label: "Telegram", name: telegram, widget: string }
+              - { label: "Підказка Telegram", name: telegramPlaceholder, widget: string }
+              - { label: "Email", name: email, widget: string }
+              - { label: "Коментар", name: comment, widget: string }
+              - { label: "Підказка коментаря", name: commentPlaceholder, widget: string }
+              - { label: "Текст згоди", name: consent, widget: string }
+              - { label: "Кнопка «Забронювати»", name: submit, widget: string }
+              - { label: "Кнопка для заявки", name: submitRequest, widget: string }
+              - { label: "Під час надсилання", name: sending, widget: string }
+          - label: "Помилки"
+            name: errors
+            widget: object
+            collapsed: true
+            fields:
+              - { label: "Час уже зайняли", name: slotTaken, widget: string }
+              - { label: "Помилка ім'я/телефон", name: contact, widget: string }
+              - { label: "Помилка email", name: email, widget: string }
+              - { label: "Немає згоди", name: consent, widget: string }
+              - { label: "Інша помилка", name: generic, widget: string }
+              - { label: "Бронювання ще не налаштоване", name: notConfigured, widget: string }
           - { label: "Умови під кроками", name: conditions, widget: list, field: { label: "Умова", name: item, widget: string } }
           - label: "Екран після бронювання"
             name: success
             widget: object
             fields:
               - { label: "Заголовок", name: title, widget: string }
-              - { label: "Текст", name: text, widget: text, hint: "{amount} — підставиться сума передоплати" }
+              - { label: "Текст ({amount} — сума передоплати)", name: text, widget: text }
+              - { label: "Заголовок для заявки (AI-відео)", name: requestTitle, widget: string }
+              - { label: "Текст для заявки", name: requestText, widget: text }
               - { label: "Кнопка Telegram", name: cta, widget: string }
+              - { label: "Текст повідомлення в Telegram ({number} — номер)", name: telegramText, widget: string }
 
       # ---------------- ДЯКУЮ ----------------
       - name: thanks

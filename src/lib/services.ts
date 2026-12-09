@@ -42,8 +42,8 @@ let cache: Service[] | null = null;
 
 export async function getServices(): Promise<Service[]> {
   if (cache) return cache;
-  const url = import.meta.env.SUPABASE_URL ?? process.env.SUPABASE_URL;
-  const key = import.meta.env.SUPABASE_ANON_KEY ?? process.env.SUPABASE_ANON_KEY;
+  const url = import.meta.env.PUBLIC_SUPABASE_URL ?? process.env.PUBLIC_SUPABASE_URL;
+  const key = import.meta.env.PUBLIC_SUPABASE_ANON_KEY ?? process.env.PUBLIC_SUPABASE_ANON_KEY;
   if (url && key) {
     try {
       const res = await fetch(`${url}/rest/v1/services?select=*&active=eq.true&order=sort_order`, {
@@ -65,3 +65,6 @@ export async function getServices(): Promise<Service[]> {
 /** Ціна за N годин: перша година + наступні */
 export const priceFor = (s: Service, hours: number) =>
   s.hourly ? s.priceFirstHour + Math.max(0, hours - 1) * s.priceNextHour : s.priceFirstHour;
+
+/** Відсоток передоплати (у базі — booking_settings; тут — резервне значення для збірки) */
+export const fallbackDepositPercent = Number((fallback as { depositPercent?: number }).depositPercent ?? 50);

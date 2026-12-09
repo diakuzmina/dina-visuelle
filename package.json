@@ -10,7 +10,9 @@
     "preview": "astro preview"
   },
   "dependencies": {
-    "astro": "^7.4.14"
+    "@supabase/supabase-js": "^2.120.0",
+    "astro": "^7.4.14",
+    "postgres": "^4.3.0"
   },
   "devDependencies": {
     "sharp": "^0.35.6"

@@ -1,5 +1,6 @@
 {
   "_note": "Резервна копія прайсу. Головне джерело цін — таблиця services у Supabase (редагується в /studio). Цей файл використовується, лише поки база не підключена, і як стартові дані для неї.",
+  "depositPercent": 50,
   "services": [
     { "slug": "individual", "name": "Індивідуальна", "durationLabel": "1 година", "priceFirstHour": 3000, "priceNextHour": 3000, "minHours": 1, "maxHours": 4, "step": 1, "isFrom": false, "hourly": true, "bookable": true, "active": true, "order": 1 },
     { "slug": "couple", "name": "Парна", "durationLabel": "1 година", "priceFirstHour": 3500, "priceNextHour": 3500, "minHours": 1, "maxHours": 4, "step": 1, "isFrom": false, "hourly": true, "bookable": true, "active": true, "order": 2 },

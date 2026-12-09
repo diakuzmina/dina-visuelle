@@ -1,0 +1,932 @@
+---
+import Base from '@/layouts/Base.astro';
+import Beam from '@/components/Beam.astro';
+import { getPage, getUi, getContacts, telegramLink } from '@/lib/content';
+import { getServices, fallbackDepositPercent } from '@/lib/services';
+
+const { data: p } = await getPage('Book');
+const ui = await getUi();
+const contacts = await getContacts();
+const services = await getServices();
+
+// усе, що потрібно скрипту, — одним JSON: тексти з book.md, прайс на момент збірки
+const boot = {
+  labels: p.labels,
+  form: p.form,
+  errors: p.errors,
+  success: p.success,
+  currency: ui.price.currency,
+  fromWord: ui.price.from,
+  telegram: telegramLink(contacts.telegramUsername),
+  depositPercent: fallbackDepositPercent,
+  services: services.map((s) => ({
+    slug: s.slug,
+    name: s.name,
+    duration_label: s.durationLabel,
+    price_first_hour: s.priceFirstHour,
+    price_next_hour: s.priceNextHour,
+    min_hours: s.minHours,
+    max_hours: s.maxHours,
+    step_hours: s.step,
+    is_from: s.isFrom,
+    hourly: s.hourly,
+    bookable: s.bookable,
+  })),
+};
+---
+
+<Base title={p.seoTitle || p.title} description={p.seoDescription || undefined}>
+  <section class="section page-head">
+    <Beam x="78%" y="30%" size="60vmax" duration={17} />
+    <div class="container">
+      <h1 class="display trail" data-reveal>{p.title}</h1>
+      <p class="mono page-head__sub" data-reveal>{p.subtitle}</p>
+    </div>
+  </section>
+
+  <section class="book-wrap">
+    <div class="container book">
+      <div class="book__main">
+        <ol class="steps" aria-label={p.title} data-steps>
+          {
+            p.steps.map((s, i) => (
+              <li class="steps__item" data-step-tab={i + 1} aria-current={i === 0 ? 'step' : undefined}>
+                <span class="mono steps__num">{String(i + 1).padStart(2, '0')}</span>
+                <span class="steps__label">{s}</span>
+              </li>
+            ))
+          }
+        </ol>
+
+        <!-- крок 1: зйомка і тривалість -->
+        <div class="panel" data-panel="1">
+          <fieldset class="svc">
+            <legend class="sr-only">{p.steps[0]}</legend>
+            <div class="svc__list" data-svc-list></div>
+          </fieldset>
+          <div class="hours" data-hours hidden>
+            <span class="mono hours__label">{p.labels.duration}</span>
+            <div class="hours__ctrl">
+              <button type="button" class="hours__btn" data-hours-minus aria-label={p.labels.less}>−</button>
+              <output class="hours__value" data-hours-value aria-live="polite"></output>
+              <button type="button" class="hours__btn" data-hours-plus aria-label={p.labels.more}>+</button>
+            </div>
+          </div>
+          <div class="panel__nav">
+            <button type="button" class="btn btn--chrome" data-next="1" disabled>{p.labels.next} →</button>
+          </div>
+        </div>
+
+        <!-- крок 2: дата і час -->
+        <div class="panel" data-panel="2" hidden>
+          <div class="cal" data-cal>
+            <div class="cal__head">
+              <button type="button" class="cal__nav" data-month-prev aria-label={p.labels.prevMonth}>←</button>
+              <p class="cal__title" data-month-title aria-live="polite"></p>
+              <button type="button" class="cal__nav" data-month-next aria-label={p.labels.nextMonth}>→</button>
+            </div>
+            <div class="cal__grid cal__week" aria-hidden="true">
+              {p.labels.weekdays.map((d) => <span class="mono">{d}</span>)}
+            </div>
+            <div class="cal__grid" data-days role="grid"></div>
+            <p class="mono cal__status" data-cal-status aria-live="polite"></p>
+          </div>
+          <div class="times" data-times hidden>
+            <p class="mono times__label">{p.labels.times}</p>
+            <div class="times__list" data-times-list></div>
+          </div>
+          <div class="panel__nav">
+            <button type="button" class="btn btn--ghost" data-back="2">← {p.labels.back}</button>
+            <button type="button" class="btn btn--chrome" data-next="2" disabled>{p.labels.next} →</button>
+          </div>
+        </div>
+
+        <!-- крок 3: контакти -->
+        <form class="panel bform" data-panel="3" data-book-form hidden novalidate>
+          <p class="bform__trap" aria-hidden="true">
+            <label>Не заповнюйте <input name="website" tabindex="-1" autocomplete="off" /></label>
+          </p>
+          <label class="bfield">
+            <span class="bfield__label">{p.form.name}</span>
+            <input type="text" name="name" autocomplete="name" required maxlength="120" />
+          </label>
+          <label class="bfield">
+            <span class="bfield__label">{p.form.phone}</span>
+            <input type="tel" name="phone" autocomplete="tel" inputmode="tel" required maxlength="40" />
+          </label>
+          <label class="bfield">
+            <span class="bfield__label">{p.form.telegram}</span>
+            <input type="text" name="telegram" placeholder={p.form.telegramPlaceholder} maxlength="60" />
+          </label>
+          <label class="bfield">
+            <span class="bfield__label">{p.form.email}</span>
+            <input type="email" name="email" autocomplete="email" maxlength="120" />
+          </label>
+          <label class="bfield">
+            <span class="bfield__label">{p.form.comment}</span>
+            <textarea name="comment" rows="3" placeholder={p.form.commentPlaceholder} maxlength="2000"></textarea>
+          </label>
+          <label class="consent">
+            <input type="checkbox" name="consent" required />
+            <span>{p.form.consent} <a href="/privacy">↗</a></span>
+          </label>
+          <p class="form__error" role="alert" data-book-error hidden></p>
+          <div class="panel__nav">
+            <button type="button" class="btn btn--ghost" data-back="3">← {p.labels.back}</button>
+            <button type="submit" class="btn btn--chrome" data-submit>{p.form.submit}</button>
+          </div>
+        </form>
+
+        <!-- готово -->
+        <div class="done" data-done hidden tabindex="-1">
+          <p class="mono done__num" data-done-num></p>
+          <h2 class="h2 trail done__title" data-done-title></h2>
+          <p class="done__when" data-done-when></p>
+          <p class="done__text" data-done-text></p>
+          <a class="btn btn--chrome" data-done-tg target="_blank" rel="noopener" data-track="telegram_click" data-track-label="book_success"
+            >{p.success.cta} ↗</a
+          >
+        </div>
+      </div>
+
+      <aside class="book__side">
+        <div class="summary" data-summary hidden>
+          <p class="mono summary__label">{p.labels.selected}</p>
+          <p class="summary__svc" data-sum-svc></p>
+          <p class="summary__when" data-sum-when></p>
+          <p class="summary__price" data-sum-price></p>
+        </div>
+        <ul class="bconds">
+          {p.conditions.map((c) => <li class="mono">{c}</li>)}
+        </ul>
+      </aside>
+    </div>
+  </section>
+
+  <script type="application/json" id="book-boot" set:html={JSON.stringify(boot)} />
+</Base>
+
+<script>
+  import { track } from '@/lib/track';
+
+  type Svc = {
+    slug: string;
+    name: string;
+    duration_label: string;
+    price_first_hour: number;
+    price_next_hour: number;
+    min_hours: number;
+    max_hours: number;
+    step_hours: number;
+    is_from: boolean;
+    hourly: boolean;
+    bookable: boolean;
+  };
+
+  const B = JSON.parse(document.getElementById('book-boot')!.textContent!);
+  const L = B.labels;
+  const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector<T>(s)!;
+  const fill = (tpl: string, v: Record<string, string | number>) =>
+    tpl.replace(/\{(\w+)\}/g, (_, k) => String(v[k] ?? ''));
+
+  const money = (n: number) => `${new Intl.NumberFormat('uk-UA').format(n).replace(/\s/g, '\u00a0')}\u00a0${B.currency}`;
+  const hoursLabel = (h: number) => {
+    const n = String(h).replace('.', ',');
+    if (!Number.isInteger(h)) return `${n} ${L.hourFew}`;
+    const m10 = h % 10, m100 = h % 100;
+    const w = m10 === 1 && m100 !== 11 ? L.hourOne : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? L.hourFew : L.hourMany;
+    return `${n} ${w}`;
+  };
+  const priceFor = (s: Svc, h: number) => (s.hourly ? s.price_first_hour + Math.max(0, h - 1) * s.price_next_hour : s.price_first_hour);
+
+  // ---------- стан ----------
+  let services: Svc[] = B.services;
+  let depositPercent: number = B.depositPercent;
+  const st = { step: 1, svc: null as Svc | null, hours: 1, month: '', day: '', time: '' };
+  let slotCache: Record<string, Record<string, string[]>> = {};
+
+  // ---------- крок 1 ----------
+  const list = $('[data-svc-list]');
+  function renderServices() {
+    list.innerHTML = '';
+    for (const s of services) {
+      const id = `svc-${s.slug}`;
+      const price = `${s.is_from ? B.fromWord + ' ' : ''}${money(s.price_first_hour)}`;
+      const meta = !s.bookable ? L.requestOnly : s.hourly ? `${L.perHour} · ${s.duration_label}` : `${L.fixed} · ${s.duration_label}`;
+      const label = document.createElement('label');
+      label.className = 'svc__item';
+      label.htmlFor = id;
+      label.innerHTML = `
+        <input type="radio" name="service" id="${id}" value="${s.slug}" />
+        <span class="svc__name"></span>
+        <span class="svc__price"></span>
+        <span class="mono svc__meta"></span>`;
+      label.querySelector('.svc__name')!.textContent = s.name;
+      label.querySelector('.svc__price')!.textContent = s.hourly ? `${price} ${L.perHour}` : price;
+      label.querySelector('.svc__meta')!.textContent = s.hourly ? s.duration_label : meta;
+      if (!s.bookable) label.querySelector('.svc__meta')!.textContent = `${s.duration_label} · ${L.requestOnly}`;
+      if (st.svc?.slug === s.slug) label.querySelector('input')!.checked = true;
+      list.append(label);
+    }
+  }
+  list.addEventListener('change', (e) => {
+    const slug = (e.target as HTMLInputElement).value;
+    st.svc = services.find((s) => s.slug === slug) ?? null;
+    st.hours = st.svc ? Math.max(st.svc.min_hours, 1) : 1;
+    if (st.svc && !st.svc.hourly) st.hours = 1;
+    st.day = st.time = '';
+    slotCache = {};
+    renderHours();
+    renderSummary();
+    $<HTMLButtonElement>('[data-next="1"]').disabled = !st.svc;
+  });
+
+  const hoursBox = $('[data-hours]');
+  function renderHours() {
+    const s = st.svc;
+    const show = !!s && s.hourly && s.bookable && s.max_hours > s.min_hours;
+    hoursBox.hidden = !show;
+    if (!s) return;
+    $('[data-hours-value]').textContent = hoursLabel(st.hours);
+    $<HTMLButtonElement>('[data-hours-minus]').disabled = st.hours <= Math.max(s.min_hours, s.step_hours);
+    $<HTMLButtonElement>('[data-hours-plus]').disabled = st.hours >= s.max_hours;
+  }
+  const stepHours = (dir: number) => {
+    const s = st.svc!;
+    st.hours = Math.min(s.max_hours, Math.max(Math.max(s.min_hours, s.step_hours), st.hours + dir * s.step_hours));
+    st.day = st.time = '';
+    slotCache = {};
+    renderHours();
+    renderSummary();
+  };
+  $('[data-hours-minus]').addEventListener('click', () => stepHours(-1));
+  $('[data-hours-plus]').addEventListener('click', () => stepHours(1));
+
+  // ---------- підсумок (завжди видно справа) ----------
+  function renderSummary() {
+    const s = st.svc;
+    $('[data-summary]').hidden = !s;
+    if (!s) return;
+    const total = priceFor(s, st.hours);
+    const deposit = Math.ceil((total * depositPercent) / 100);
+    $('[data-sum-svc]').textContent = s.name;
+    $('[data-sum-when]').textContent = st.day && st.time ? `${fmtDay(st.day)}, ${st.time}` : '';
+    $('[data-sum-price]').textContent = fill(s.hourly ? L.summary : L.summaryFixed, {
+      hours: hoursLabel(st.hours),
+      total: (s.is_from ? B.fromWord + ' ' : '') + money(total),
+      deposit: money(deposit),
+    });
+  }
+
+  // ---------- кроки ----------
+  function go(step: number) {
+    st.step = step;
+    document.querySelectorAll<HTMLElement>('[data-panel]').forEach((p) => (p.hidden = Number(p.dataset.panel) !== step));
+    document.querySelectorAll<HTMLElement>('[data-step-tab]').forEach((t) => {
+      const n = Number(t.dataset.stepTab);
+      if (n === step) t.setAttribute('aria-current', 'step');
+      else t.removeAttribute('aria-current');
+      t.classList.toggle('is-done', n < step);
+    });
+    // AI-відео та інші «лише заявка» — без кроку з датою
+    const skip = st.svc && !st.svc.bookable;
+    $('[data-step-tab="2"]').classList.toggle('is-skipped', !!skip);
+    $<HTMLButtonElement>('[data-submit]').textContent = skip ? B.form.submitRequest : B.form.submit;
+    if (step === 2) loadMonth();
+    $('[data-steps]').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  }
+  $('[data-next="1"]').addEventListener('click', () => go(st.svc?.bookable ? 2 : 3));
+  $('[data-next="2"]').addEventListener('click', () => go(3));
+  $('[data-back="2"]').addEventListener('click', () => go(1));
+  $('[data-back="3"]').addEventListener('click', () => go(st.svc?.bookable ? 2 : 1));
+
+  // ---------- крок 2: календар ----------
+  const kyivToday = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Kyiv' }).format(new Date()); // YYYY-MM-DD
+  const monthName = (m: string) => {
+    const t = new Intl.DateTimeFormat('uk-UA', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${m}-01T12:00:00Z`));
+    return t.charAt(0).toUpperCase() + t.slice(1).replace(/\s*р\.$/, '');
+  };
+  const fmtDay = (d: string) =>
+    new Intl.DateTimeFormat('uk-UA', { weekday: 'short', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${d}T12:00:00Z`));
+  const shiftMonth = (m: string, n: number) => {
+    const [y, mo] = m.split('-').map(Number);
+    const d = new Date(Date.UTC(y, mo - 1 + n, 1));
+    return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
+  };
+  st.month = kyivToday().slice(0, 7);
+  const status = $('[data-cal-status]');
+  const daysEl = $('[data-days]');
+
+  async function loadMonth() {
+    const s = st.svc!;
+    const m = st.month;
+    $('[data-month-title]').textContent = monthName(m);
+    $<HTMLButtonElement>('[data-month-prev]').disabled = m <= kyivToday().slice(0, 7);
+    $<HTMLButtonElement>('[data-month-next]').disabled = m >= shiftMonth(kyivToday().slice(0, 7), 5);
+    const key = `${s.slug}|${st.hours}|${m}`;
+    if (!slotCache[key]) {
+      renderDays({});
+      status.textContent = L.loading;
+      daysEl.setAttribute('aria-busy', 'true');
+      try {
+        const res = await fetch(`/api/slots?service=${encodeURIComponent(s.slug)}&hours=${st.hours}&month=${m}`);
+        if (!res.ok) throw new Error(String(res.status));
+        slotCache[key] = (await res.json()).days ?? {};
+      } catch {
+        daysEl.removeAttribute('aria-busy');
+        status.innerHTML = '';
+        const a = document.createElement('a');
+        a.href = B.telegram;
+        a.target = '_blank';
+        a.rel = 'noopener';
+        a.textContent = B.errors.notConfigured;
+        status.append(a);
+        return;
+      }
+      daysEl.removeAttribute('aria-busy');
+      if (key !== `${st.svc!.slug}|${st.hours}|${st.month}`) return; // поки вантажилось, обрали інше
+    }
+    const days = slotCache[key];
+    status.textContent = Object.keys(days).length ? (st.day ? '' : L.pickDay) : L.noSlots;
+    renderDays(days);
+    renderTimes(days);
+  }
+
+  function renderDays(days: Record<string, string[]>) {
+    daysEl.innerHTML = '';
+    const [y, mo] = st.month.split('-').map(Number);
+    const first = new Date(Date.UTC(y, mo - 1, 1));
+    const offset = (first.getUTCDay() + 6) % 7; // понеділок — перший
+    const count = new Date(Date.UTC(y, mo, 0)).getUTCDate();
+    for (let i = 0; i < offset; i++) daysEl.append(document.createElement('span'));
+    for (let d = 1; d <= count; d++) {
+      const iso = `${st.month}-${String(d).padStart(2, '0')}`;
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'cal__day';
+      b.textContent = String(d);
+      b.dataset.day = iso;
+      b.setAttribute('aria-label', fmtDay(iso));
+      const free = !!days[iso]?.length;
+      b.disabled = !free;
+      if (iso === st.day) b.setAttribute('aria-pressed', 'true');
+      daysEl.append(b);
+    }
+  }
+  daysEl.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-day]');
+    if (!b || b.disabled) return;
+    st.day = b.dataset.day!;
+    st.time = '';
+    loadMonth();
+    renderSummary();
+    $<HTMLButtonElement>('[data-next="2"]').disabled = true;
+  });
+
+  const timesBox = $('[data-times]');
+  function renderTimes(days: Record<string, string[]>) {
+    const list = days[st.day] ?? [];
+    timesBox.hidden = !list.length;
+    const wrap = $('[data-times-list]');
+    wrap.innerHTML = '';
+    for (const t of list) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'time';
+      b.textContent = t;
+      b.dataset.time = t;
+      if (t === st.time) b.setAttribute('aria-pressed', 'true');
+      wrap.append(b);
+    }
+  }
+  $('[data-times-list]').addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-time]');
+    if (!b) return;
+    st.time = b.dataset.time!;
+    document.querySelectorAll('[data-time]').forEach((x) => x.toggleAttribute('aria-pressed', x === b));
+    b.setAttribute('aria-pressed', 'true');
+    $<HTMLButtonElement>('[data-next="2"]').disabled = false;
+    renderSummary();
+  });
+  $('[data-month-prev]').addEventListener('click', () => ((st.month = shiftMonth(st.month, -1)), loadMonth()));
+  $('[data-month-next]').addEventListener('click', () => ((st.month = shiftMonth(st.month, 1)), loadMonth()));
+
+  // ---------- крок 3: відправка ----------
+  const form = $<HTMLFormElement>('[data-book-form]');
+  const err = $('[data-book-error]');
+  const showErr = (m: string) => ((err.textContent = m), (err.hidden = false));
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    err.hidden = true;
+    const fd = new FormData(form);
+    const v = (k: string) => String(fd.get(k) ?? '').trim();
+    if (!v('name') || v('phone').replace(/\D/g, '').length < 9) return showErr(B.errors.contact);
+    if (v('email') && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('email'))) return showErr(B.errors.email);
+    if (!fd.get('consent')) return showErr(B.errors.consent);
+    const s = st.svc!;
+    const btn = $<HTMLButtonElement>('[data-submit]');
+    const label = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = B.form.sending;
+    try {
+      const res = await fetch('/api/book', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          service: s.slug,
+          hours: s.bookable ? st.hours : null,
+          day: s.bookable ? st.day : null,
+          time: s.bookable ? st.time : null,
+          name: v('name'),
+          phone: v('phone'),
+          telegram: v('telegram'),
+          email: v('email'),
+          comment: v('comment'),
+          consent: true,
+          website: v('website'),
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.status === 409) {
+        slotCache = {};
+        st.time = '';
+        showErr(B.errors.slotTaken);
+        setTimeout(() => go(2), 1800);
+        return;
+      }
+      if (!res.ok || !data.ok) throw new Error(data.error || res.status);
+      track('booking_submit', { service: s.slug, value: String(data.total ?? '') });
+      showDone(data);
+    } catch {
+      showErr(B.errors.generic);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = label;
+    }
+  });
+
+  function showDone(d: { number: number; total: number; deposit: number; startsAt: string | null; hours: number | null; service: string }) {
+    const S = B.success;
+    const request = !d.startsAt;
+    form.hidden = true;
+    $('[data-steps]').hidden = true;
+    $('[data-summary]').hidden = true;
+    $('[data-done-num]').textContent = `№ ${d.number} · ${d.service}`;
+    $('[data-done-title]').textContent = request ? S.requestTitle : S.title;
+    $('[data-done-when]').textContent = request
+      ? ''
+      : `${new Intl.DateTimeFormat('uk-UA', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Kyiv' }).format(new Date(d.startsAt!))} · ${hoursLabel(d.hours ?? 1)} · ${money(d.total)}`;
+    $('[data-done-text]').textContent = fill(request ? S.requestText : S.text, { amount: money(d.deposit) });
+    const tg = new URL(B.telegram);
+    tg.searchParams.set('text', fill(S.telegramText, { number: d.number }));
+    $<HTMLAnchorElement>('[data-done-tg]').href = tg.toString();
+    const done = $('[data-done]');
+    done.hidden = false;
+    done.focus();
+  }
+
+  // ---------- старт: свіжий прайс з бази (якщо підключена) ----------
+  renderServices();
+  const pre = new URLSearchParams(location.search).get('service');
+  fetch('/api/services')
+    .then((r) => (r.ok ? r.json() : Promise.reject()))
+    .then((d) => {
+      if (Array.isArray(d.services) && d.services.length) {
+        services = d.services;
+        depositPercent = d.depositPercent ?? depositPercent;
+        if (st.svc) st.svc = services.find((s) => s.slug === st.svc!.slug) ?? null;
+        renderServices();
+        renderSummary();
+      }
+    })
+    .catch(() => {})
+    .finally(() => {
+      if (pre && !st.svc) {
+        const input = document.getElementById(`svc-${pre}`) as HTMLInputElement | null;
+        if (input) {
+          input.checked = true;
+          input.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+      }
+    });
+</script>
+
+<style>
+  .book-wrap {
+    padding-bottom: clamp(4rem, 10vw, 8rem);
+  }
+  .book {
+    display: grid;
+    gap: 2.5rem;
+  }
+  @media (min-width: 960px) {
+    .book {
+      grid-template-columns: minmax(0, 1fr) 320px;
+      gap: 4rem;
+      align-items: start;
+    }
+    .book__side {
+      position: sticky;
+      top: calc(var(--header-h) + 1.5rem);
+    }
+  }
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  /* кроки */
+  .steps {
+    list-style: none;
+    margin: 0 0 2rem;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-top: 1px solid var(--line);
+    scroll-margin-top: calc(var(--header-h) + 1rem);
+  }
+  .steps__item {
+    display: grid;
+    gap: 0.35rem;
+    padding: 0.9rem 0.5rem 0 0;
+    border-top: 2px solid transparent;
+    margin-top: -1px;
+    color: var(--muted);
+    transition: color 0.4s var(--ease), border-color 0.4s var(--ease);
+  }
+  .steps__item[aria-current='step'] {
+    border-top-color: var(--chrome);
+    color: var(--text);
+  }
+  .steps__item.is-done {
+    border-top-color: rgba(220, 230, 242, 0.4);
+  }
+  .steps__item.is-skipped {
+    opacity: 0.35;
+    text-decoration: line-through;
+  }
+  .steps__num {
+    color: var(--ice);
+    font-size: 0.7rem;
+  }
+  .steps__label {
+    font-family: var(--f-head);
+    text-transform: uppercase;
+    font-size: clamp(0.85rem, 2.4vw, 1.15rem);
+    line-height: 1.15;
+  }
+
+  /* послуги */
+  .svc {
+    border: 0;
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+  }
+  .svc__list {
+    display: grid;
+    gap: 0.6rem;
+  }
+  :global(.svc__item) {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.25rem 1rem;
+    align-items: baseline;
+    padding: 1.1rem 1.25rem;
+    border: 1px solid var(--line);
+    background: var(--bg-2);
+    cursor: pointer;
+    transition: border-color 0.4s var(--ease), box-shadow 0.4s var(--ease);
+  }
+  :global(.svc__item input) {
+    position: absolute;
+    opacity: 0;
+    inset: 0;
+    margin: 0;
+    cursor: pointer;
+  }
+  :global(.svc__item:hover) {
+    border-color: rgba(220, 230, 242, 0.45);
+  }
+  :global(.svc__item:has(input:checked)) {
+    border-color: var(--chrome);
+    box-shadow: 0 0 0 1px var(--chrome), 0 0 34px rgba(220, 230, 242, 0.12);
+  }
+  :global(.svc__item:has(input:focus-visible)) {
+    outline: 2px solid var(--ice);
+    outline-offset: 3px;
+  }
+  :global(.svc__name) {
+    font-family: var(--f-head);
+    text-transform: uppercase;
+    font-size: 1.35rem;
+  }
+  :global(.svc__price) {
+    font-family: var(--f-head);
+    font-size: 1.15rem;
+    color: var(--chrome);
+    white-space: nowrap;
+  }
+  :global(.svc__meta) {
+    grid-column: 1 / -1;
+    text-transform: none;
+    font-size: 0.74rem;
+  }
+
+  /* тривалість */
+  .hours {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 1.5rem;
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--line);
+  }
+  .hours__ctrl {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .hours__btn,
+  .cal__nav {
+    width: 48px;
+    height: 48px;
+    border-radius: 999px;
+    border: 1px solid rgba(220, 230, 242, 0.45);
+    background: transparent;
+    color: var(--text);
+    font-size: 1.3rem;
+    cursor: pointer;
+    transition: all 0.3s var(--ease);
+  }
+  .hours__btn:hover:not(:disabled),
+  .cal__nav:hover:not(:disabled) {
+    background: var(--chrome);
+    color: var(--bg);
+  }
+  .hours__btn:disabled,
+  .cal__nav:disabled {
+    opacity: 0.3;
+    cursor: default;
+  }
+  .hours__value {
+    min-width: 7.5em;
+    text-align: center;
+    font-family: var(--f-head);
+    font-size: 1.25rem;
+    text-transform: uppercase;
+  }
+
+  .panel__nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-top: 2rem;
+  }
+  .panel__nav .btn--chrome {
+    margin-left: auto;
+  }
+  .btn:disabled {
+    opacity: 0.35;
+    cursor: default;
+    transform: none;
+    box-shadow: none;
+  }
+
+  /* календар */
+  .cal,
+  .times {
+    max-width: 560px;
+  }
+  .cal__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+  }
+  .cal__title {
+    font-family: var(--f-head);
+    text-transform: uppercase;
+    font-size: 1.4rem;
+  }
+  .cal__grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 0.35rem;
+  }
+  .cal__week {
+    margin-bottom: 0.35rem;
+    text-align: center;
+  }
+  .cal__week span {
+    font-size: 0.68rem;
+  }
+  :global(.cal__day) {
+    aspect-ratio: 1;
+    min-height: 44px;
+    border: 1px solid rgba(220, 230, 242, 0.35);
+    background: var(--bg-2);
+    color: var(--text);
+    font-family: var(--f-mono);
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.3s var(--ease);
+  }
+  :global(.cal__day:hover:not(:disabled)) {
+    border-color: var(--chrome);
+  }
+  :global(.cal__day:disabled) {
+    border-color: transparent;
+    background: transparent;
+    color: #4b5566;
+    cursor: default;
+  }
+  :global(.cal__day[aria-pressed='true']) {
+    background: var(--chrome);
+    color: var(--bg);
+    border-color: var(--chrome);
+    box-shadow: 0 0 24px rgba(220, 230, 242, 0.3);
+  }
+  [aria-busy='true'] {
+    opacity: 0.5;
+  }
+  .cal__status {
+    min-height: 1.5em;
+    margin-top: 1rem;
+    text-transform: none;
+  }
+  .cal__status :global(a) {
+    color: var(--ice);
+    text-decoration: underline;
+  }
+  .times {
+    margin-top: 1.75rem;
+  }
+  .times__label {
+    margin-bottom: 0.75rem;
+  }
+  .times__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  :global(.time) {
+    min-height: 44px;
+    min-width: 5.2em;
+    padding: 0.5rem 1rem;
+    border-radius: 999px;
+    border: 1px solid rgba(220, 230, 242, 0.35);
+    background: transparent;
+    color: var(--text);
+    font-family: var(--f-mono);
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.3s var(--ease);
+  }
+  :global(.time:hover) {
+    border-color: var(--chrome);
+  }
+  :global(.time[aria-pressed='true']) {
+    background: var(--chrome);
+    color: var(--bg);
+    border-color: var(--chrome);
+  }
+
+  /* форма */
+  .bform {
+    display: grid;
+    gap: 1.25rem;
+  }
+  .bform__trap {
+    position: absolute;
+    left: -9999px;
+  }
+  .bfield {
+    display: grid;
+    gap: 0.4rem;
+  }
+  .bfield__label {
+    font-family: var(--f-mono);
+    font-size: 0.74rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted-2);
+  }
+  .bfield input,
+  .bfield textarea {
+    width: 100%;
+    min-height: 48px;
+    padding: 0.7rem 0;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid rgba(220, 230, 242, 0.3);
+    border-radius: 0;
+    color: var(--text);
+    font: inherit;
+    font-size: 1.05rem;
+    resize: vertical;
+  }
+  .bfield input::placeholder,
+  .bfield textarea::placeholder {
+    color: #6f7c8f;
+  }
+  .bfield input:focus,
+  .bfield textarea:focus {
+    outline: none;
+    border-bottom-color: var(--ice);
+  }
+  .consent {
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+    font-size: 0.9rem;
+    color: var(--muted-2);
+    cursor: pointer;
+  }
+  .consent input {
+    width: 22px;
+    height: 22px;
+    margin-top: 0.1rem;
+    flex: none;
+    accent-color: var(--chrome);
+  }
+  .consent a {
+    color: var(--ice);
+  }
+  .form__error {
+    color: var(--ice);
+    border-left: 2px solid var(--ice);
+    padding-left: 0.8rem;
+  }
+
+  /* готово */
+  .done {
+    display: grid;
+    gap: 1.1rem;
+    justify-items: start;
+    padding: clamp(1.5rem, 4vw, 3rem);
+    border: 1px solid rgba(220, 230, 242, 0.35);
+    background: var(--bg-2);
+    outline: none;
+  }
+  .done__num {
+    color: var(--ice);
+  }
+  .done__when {
+    font-family: var(--f-head);
+    text-transform: uppercase;
+    font-size: 1.2rem;
+  }
+  .done__text {
+    max-width: 52ch;
+    color: var(--muted-2);
+  }
+
+  /* правий стовпчик */
+  .summary {
+    padding: 1.25rem;
+    border: 1px solid var(--chrome);
+    margin-bottom: 1.25rem;
+    display: grid;
+    gap: 0.4rem;
+  }
+  .summary__label {
+    color: var(--ice);
+  }
+  .summary__svc {
+    font-family: var(--f-head);
+    text-transform: uppercase;
+    font-size: 1.4rem;
+  }
+  .summary__when:empty {
+    display: none;
+  }
+  .summary__price {
+    color: var(--chrome);
+  }
+  .bconds {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--line);
+  }
+  .bconds li {
+    padding: 0.85rem 0;
+    border-bottom: 1px solid var(--line);
+    text-transform: none;
+    font-size: 0.8rem;
+    line-height: 1.5;
+  }
+  .bconds li::before {
+    content: '— ';
+    color: var(--ice);
+  }
+</style>

@@ -308,14 +308,36 @@ const pageAbout = page('about', ({ image }) => ({
 
 const pageBook = page('book', () => ({
   subtitle: text,
-  steps: z.array(z.string()),
+  steps: z.array(z.string()).length(3),
+  labels: z.object({
+    perHour: z.string(), fixed: z.string(), requestOnly: z.string(), duration: z.string(),
+    less: z.string(), more: z.string(), summary: z.string(), summaryFixed: z.string(),
+    hourOne: z.string(), hourFew: z.string(), hourMany: z.string(), next: z.string(), back: z.string(),
+    prevMonth: z.string(), nextMonth: z.string(), weekdays: z.array(z.string()).length(7),
+    loading: z.string(), noSlots: z.string(), pickDay: z.string(), times: z.string(), selected: z.string(),
+  }),
+  form: z.object({
+    name: z.string(), phone: z.string(), telegram: z.string(), telegramPlaceholder: text, email: z.string(),
+    comment: z.string(), commentPlaceholder: text, consent: z.string(), submit: z.string(),
+    submitRequest: z.string(), sending: z.string(),
+  }),
+  errors: z.object({
+    slotTaken: z.string(), contact: z.string(), email: z.string(), consent: z.string(), generic: z.string(),
+    notConfigured: z.string(),
+  }),
   conditions: z.array(z.string()),
-  success: z.object({ title: z.string(), text: z.string(), cta: z.string() }),
+  success: z.object({
+    title: z.string(), text: z.string(), requestTitle: z.string(), requestText: z.string(), cta: z.string(),
+    telegramText: z.string(),
+  }),
 }));
 
 const pageThanks = page('thanks', () => ({ text: z.string(), telegram: z.string(), back: link }));
 
 const pagePrivacy = page('privacy', () => ({}));
+
+/* тексти приватної адмінки /studio (у Decap не виводяться — змінюються рідко) */
+const pageStudio = page('studio', () => ({ t: z.record(z.string(), z.string()) }));
 
 export const collections = {
   ui,
@@ -335,4 +357,5 @@ export const collections = {
   pageBook,
   pageThanks,
   pagePrivacy,
+  pageStudio,
 };
