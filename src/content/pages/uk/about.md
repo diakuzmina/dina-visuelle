@@ -33,7 +33,7 @@ courses:
 model:
   photo: ""
   photoAlt: "Діна як модель"
-  poemLine: "[Рядок з вірша]"
+  poemLine: "Стань кадром, який неможливо прогорнути."
   primaryCta: { label: "Записатися на зйомку", href: "/book" }
   secondaryCta: { label: "Бриф для бренду", href: "/#brief" }
 ---
