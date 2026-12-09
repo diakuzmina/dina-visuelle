@@ -40,7 +40,8 @@
   },
   "video": {
     "play": "Дивитися",
-    "close": "Закрити відео"
+    "close": "Закрити відео",
+    "openOriginal": "Відкрити в Instagram"
   },
   "caseLabels": {
     "client": "Клієнт",

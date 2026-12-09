@@ -66,6 +66,7 @@ const groups = p.groups
                     rel={external ? 'noopener' : undefined}
                     data-video-file={v.data.file}
                     data-video-embed={embed}
+                    data-video-url={embed ? v.data.url : undefined}
                     data-track={playable || external ? 'video_play' : undefined}
                     data-track-label={v.id}
                   >
@@ -95,7 +96,7 @@ const groups = p.groups
 
   <dialog class="vmodal" data-vmodal>
     <button class="vmodal__close" type="button" data-vclose aria-label={ui.video.close}><Icon name="close" /></button>
-    <div class="vmodal__stage" data-vstage></div>
+    <div class="vmodal__stage" data-vstage data-orig-label={ui.video.openOriginal}></div>
   </dialog>
 </Base>
 
@@ -119,6 +120,15 @@ const groups = p.groups
         f.allowFullscreen = true;
         f.title = b.querySelector('.vcard__title')?.textContent ?? '';
         stage.append(f);
+        if (b.dataset.videoUrl) {
+          const a = document.createElement('a');
+          a.href = b.dataset.videoUrl;
+          a.target = '_blank';
+          a.rel = 'noopener';
+          a.className = 'mono vmodal__orig';
+          a.textContent = stage.dataset.origLabel ?? '';
+          stage.append(a);
+        }
       }
       dlg.showModal();
     }),
@@ -225,8 +235,8 @@ const groups = p.groups
     line-height: 1.1;
   }
   .vmodal {
-    width: min(92vw, 480px);
-    max-height: 92dvh;
+    width: min(92vw, 480px, calc((100dvh - 9rem) * 9 / 16));
+    max-height: calc(100dvh - 9rem);
     padding: 0;
     border: 1px solid var(--line);
     background: #000;
@@ -238,7 +248,21 @@ const groups = p.groups
   }
   .vmodal__stage {
     aspect-ratio: 9 / 16;
-    max-height: 92dvh;
+    max-height: calc(100dvh - 9rem);
+  }
+  .vmodal__stage :global(.vmodal__orig) {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -2.5rem;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    color: var(--ice);
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
   .vmodal__stage :global(video),
   .vmodal__stage :global(iframe) {

@@ -56,7 +56,7 @@ const ui = defineCollection({
       lightboxPrev: z.string(),
       lightboxNext: z.string(),
     }),
-    video: z.object({ play: z.string(), close: z.string() }),
+    video: z.object({ openOriginal: z.string().default('Дивитись в Instagram'), play: z.string(), close: z.string() }),
     caseLabels: z.object({
       client: z.string(),
       task: z.string(),
