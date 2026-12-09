@@ -57,11 +57,17 @@ const { hero } = Astro.props as { hero: any };
     inset: 0;
     z-index: -2;
     background:
-      linear-gradient(180deg, rgba(5, 7, 11, 0.55) 0%, transparent 30%, transparent 55%, rgba(5, 7, 11, 0.7) 100%),
-      rgba(5, 7, 11, 0.3);
+      linear-gradient(90deg, rgba(5, 7, 11, 0.6) 0%, rgba(5, 7, 11, 0.35) 55%, transparent 100%),
+      linear-gradient(180deg, rgba(5, 7, 11, 0.55) 0%, transparent 30%, transparent 55%, rgba(5, 7, 11, 0.8) 100%),
+      rgba(5, 7, 11, 0.5);
   }
   .hero :global(.beam) {
     z-index: -1;
+  }
+  /* текст поверх світлих фото: м'яка тінь для читабельності */
+  .hero__content :global(p),
+  .hero__content :global(a:not(.btn)) {
+    text-shadow: 0 1px 12px rgba(5, 7, 11, 0.85);
   }
   .hero__content {
     flex: 1;
