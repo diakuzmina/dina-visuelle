@@ -22,7 +22,7 @@ const { data: about } = await getPage('About');
   <Entries entries={d.entries} />
   <Manifesto manifesto={d.manifesto} />
   <Cases cases={d.cases} />
-  <ConceptDrop cd={d.conceptDrop} />
+  {d.conceptDrop.enabled && <ConceptDrop cd={d.conceptDrop} />}
   <Brief brief={d.brief} />
   <Tools tools={d.tools} />
   <AboutTeaser about={d.aboutTeaser} roles={about.roles} />

@@ -299,6 +299,7 @@ collections:
             name: conceptDrop
             widget: object
             fields:
+              - { label: "Показувати блок на сайті", name: enabled, widget: boolean, default: true, required: false, hint: "Вимкни, щоб сховати Concept Drop, не видаляючи тексти" }
               - { label: "Мітка", name: label, widget: string }
               - { label: "Заголовок", name: title, widget: string }
               - label: "Кроки"

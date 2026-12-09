@@ -10,6 +10,6 @@ idea: "[ІДЕЯ КЕЙСУ: Spec-кейс]"
 result: "[РЕЗУЛЬТАТ КЕЙСУ: Spec-кейс]"
 gallery: []
 markedFrame: 1
-visible: true
+visible: false
 order: 4
 ---

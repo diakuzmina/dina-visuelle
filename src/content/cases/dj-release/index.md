@@ -10,6 +10,6 @@ idea: "[ІДЕЯ КЕЙСУ: DJ]"
 result: "[РЕЗУЛЬТАТ КЕЙСУ: DJ]"
 gallery: []
 markedFrame: 1
-visible: true
+visible: false
 order: 1
 ---

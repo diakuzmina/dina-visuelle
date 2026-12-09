@@ -213,6 +213,7 @@ const pageHome = page('home', ({ image }) => ({
   }),
   cases: z.object({ label: z.string(), title: z.string(), limit: z.number().default(4) }),
   conceptDrop: z.object({
+    enabled: z.boolean().default(true),
     label: z.string(),
     title: z.string(),
     steps: z.array(z.object({ title: z.string(), text: z.string() })),

@@ -10,6 +10,6 @@ idea: "[ІДЕЯ КЕЙСУ: Vulchyn Fit]"
 result: "[РЕЗУЛЬТАТ КЕЙСУ: Vulchyn Fit]"
 gallery: []
 markedFrame: 1
-visible: true
+visible: false
 order: 2
 ---

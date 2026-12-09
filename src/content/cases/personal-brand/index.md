@@ -10,6 +10,6 @@ idea: "[ІДЕЯ КЕЙСУ: Особистий бренд]"
 result: "[РЕЗУЛЬТАТ КЕЙСУ: Особистий бренд]"
 gallery: []
 markedFrame: 1
-visible: true
+visible: false
 order: 3
 ---
