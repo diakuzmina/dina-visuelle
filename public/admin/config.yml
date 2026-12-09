@@ -1038,7 +1038,7 @@ collections:
                 name: photoAlt
                 widget: string
                 required: false
-              - label: Рядок з вірша
+              - label: Великий заклик біля фото
                 name: poemLine
                 widget: text
               - label: Головна кнопка

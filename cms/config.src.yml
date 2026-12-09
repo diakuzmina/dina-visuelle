@@ -526,7 +526,7 @@ collections:
             fields:
               - { label: "Фото", name: photo, <<: *pagePhoto }
               - { label: "Опис фото (alt)", name: photoAlt, widget: string, required: false }
-              - { label: "Рядок з вірша", name: poemLine, widget: text }
+              - { label: "Великий заклик біля фото", name: poemLine, widget: text }
               - { label: "Головна кнопка", name: primaryCta, <<: *link }
               - { label: "Друга кнопка", name: secondaryCta, <<: *link }
 
