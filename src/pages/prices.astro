@@ -1,0 +1,254 @@
+---
+import Base from '@/layouts/Base.astro';
+import Beam from '@/components/Beam.astro';
+import Mark from '@/components/Mark.astro';
+import BookCta from '@/components/BookCta.astro';
+import { getPage, getUi, formatPrice } from '@/lib/content';
+import { getServices } from '@/lib/services';
+
+const { data: p } = await getPage('Prices');
+const ui = await getUi();
+const services = await getServices();
+---
+
+<Base title={p.seoTitle || p.title} description={p.seoDescription || undefined}>
+  <section class="section page-head">
+    <Beam x="80%" y="30%" size="60vmax" duration={17} />
+    <div class="container">
+      <h1 class="display trail" data-reveal>{p.title}</h1>
+      <p class="mono page-head__sub" data-reveal>{p.subtitle}</p>
+    </div>
+  </section>
+
+  <section class="pricelist-wrap">
+    <div class="container">
+      <ul class="pricelist" data-pricelist>
+        {
+          services.map((s, i) => (
+            <li class="price" data-reveal data-service={s.slug}>
+              <span class="mono price__num">{String(i + 1).padStart(2, '0')}</span>
+              <span class="price__name">{s.name}</span>
+              <span class="mono price__dur">{s.durationLabel}</span>
+              <span class="price__value">
+                {s.isFrom && <span class="price__from">{ui.price.from} </span>}
+                {formatPrice(s.priceFirstHour, ui.price.currency)}
+              </span>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="muted pricelist__note" data-reveal>{p.durationNote}</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container info">
+      <div class="included" data-reveal>
+        <Mark type="circle" as="div" class="included__mark">
+          <div class="included__box">
+            <p class="mono included__label">{p.included.title}</p>
+            <p class="included__text trail">{p.included.text}</p>
+          </div>
+        </Mark>
+      </div>
+      <div class="conds" data-reveal>
+        <h2 class="mono conds__title">{p.conditionsTitle}</h2>
+        <ul class="conds__list">
+          {p.conditions.map((c) => <li>{c}</li>)}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--alt">
+    <Beam x="20%" y="50%" size="50vmax" duration={15} alpha={0.12} />
+    <div class="container howto">
+      <h2 class="h2 trail" data-reveal>{p.howTo.title}</h2>
+      <ol class="howto__steps">
+        {
+          p.howTo.steps.map((s, i) => (
+            <li data-reveal>
+              <span class="mono howto__num">{String(i + 1).padStart(2, '0')}</span>
+              <span class="howto__text">{s}</span>
+            </li>
+          ))
+        }
+      </ol>
+      <div data-reveal class="howto__cta">
+        <BookCta label={p.howTo.cta.label} href={p.howTo.cta.href} place="prices" />
+      </div>
+    </div>
+  </section>
+
+  <aside class="strip">
+    <div class="container strip__inner">
+      <p class="strip__text">{p.brandsStrip.text}</p>
+      <a class="btn btn--ghost" href={p.brandsStrip.cta.href} data-track="brief_cta_click" data-track-label="prices_strip">{p.brandsStrip.cta.label} →</a>
+    </div>
+  </aside>
+</Base>
+
+<style>
+  .pricelist {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--line);
+  }
+  .price {
+    display: grid;
+    grid-template-columns: 2.2rem 1fr auto;
+    grid-template-areas: 'num name value' 'num dur value';
+    align-items: baseline;
+    gap: 0.2rem 1rem;
+    padding-block: 1.4rem;
+    border-bottom: 1px solid var(--line);
+    transition: transform 0.6s var(--ease);
+  }
+  .price:hover {
+    transform: translateX(8px);
+  }
+  .price__num {
+    grid-area: num;
+    color: var(--muted);
+  }
+  .price__name {
+    grid-area: name;
+    font-family: var(--f-head);
+    font-weight: 500;
+    font-size: clamp(1.7rem, 4.5vw, 3.2rem);
+    text-transform: uppercase;
+    line-height: 1.05;
+  }
+  .price__dur {
+    grid-area: dur;
+    text-transform: none;
+  }
+  .price__value {
+    grid-area: value;
+    align-self: center;
+    font-family: var(--f-head);
+    font-weight: 700;
+    font-size: clamp(1.4rem, 3.5vw, 2.6rem);
+    white-space: nowrap;
+    text-shadow: var(--trail);
+  }
+  .price__from {
+    font-family: var(--f-mono);
+    font-weight: 400;
+    font-size: 0.45em;
+    text-transform: uppercase;
+    color: var(--ice);
+    text-shadow: none;
+    vertical-align: middle;
+  }
+  .pricelist__note {
+    margin-top: 1.5rem;
+    max-width: 60ch;
+  }
+  .info {
+    display: grid;
+    gap: 4rem;
+    align-items: center;
+  }
+  .included {
+    padding: 2rem 1.5rem;
+  }
+  :global(.included__mark) {
+    display: block;
+    white-space: normal;
+  }
+  .included__box {
+    display: grid;
+    gap: 1rem;
+    padding: clamp(1.5rem, 5vw, 3rem);
+  }
+  .included__label {
+    color: var(--ice);
+  }
+  .included__text {
+    font-family: var(--f-head);
+    font-weight: 700;
+    text-transform: uppercase;
+    font-size: clamp(1.8rem, 4vw, 3rem);
+    line-height: 1.05;
+  }
+  .conds__title {
+    color: var(--ice);
+    font-size: 0.78rem;
+    font-weight: 400;
+    margin-bottom: 1rem;
+  }
+  .conds__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--line);
+  }
+  .conds__list li {
+    padding-block: 1rem;
+    border-bottom: 1px solid var(--line);
+    font-size: 1.1rem;
+  }
+  .howto {
+    display: grid;
+    gap: 2.5rem;
+  }
+  .howto__steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 1.5rem;
+  }
+  .howto__steps li {
+    display: grid;
+    gap: 0.6rem;
+    padding-top: 1.2rem;
+    border-top: 1px solid var(--line);
+  }
+  .howto__num {
+    color: var(--ice);
+  }
+  .howto__text {
+    font-family: var(--f-head);
+    font-weight: 500;
+    text-transform: uppercase;
+    font-size: 1.5rem;
+    line-height: 1.1;
+  }
+  .howto__cta :global(.btn) {
+    min-height: 60px;
+    padding-inline: 2.4rem;
+    font-size: 0.9rem;
+  }
+  .strip {
+    background: #000;
+    border-top: 1px solid var(--line);
+    padding-block: 2rem;
+  }
+  .strip__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+  }
+  .strip__text {
+    font-family: var(--f-head);
+    font-weight: 500;
+    text-transform: uppercase;
+    font-size: clamp(1.2rem, 2.5vw, 1.7rem);
+  }
+  @media (min-width: 768px) {
+    .howto__steps {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+  @media (min-width: 1024px) {
+    .info {
+      grid-template-columns: 1.1fr 1fr;
+      gap: 6rem;
+    }
+  }
+</style>

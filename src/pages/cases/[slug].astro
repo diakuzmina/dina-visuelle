@@ -1,0 +1,268 @@
+---
+import { getImage } from 'astro:assets';
+import Base from '@/layouts/Base.astro';
+import Beam from '@/components/Beam.astro';
+import Mark from '@/components/Mark.astro';
+import Photo from '@/components/Photo.astro';
+import Lightbox from '@/components/Lightbox.astro';
+import { getUi, getCases } from '@/lib/content';
+
+export async function getStaticPaths() {
+  const all = await getCases();
+  return all.map((item, i) => ({ params: { slug: item.id }, props: { item, next: all[(i + 1) % all.length] } }));
+}
+
+const { item, next } = Astro.props;
+const ui = await getUi();
+const d = item.data;
+const L = ui.caseLabels;
+const gallery = d.gallery.filter((f) => f.photo).map((f, i) => ({ photo: f.photo!, alt: f.alt || `${d.title}, ${ui.gallery.frame} ${i + 1}` }));
+const big = await Promise.all(gallery.map((f) => getImage({ src: f.photo, width: Math.min(2000, f.photo.width), format: 'webp' })));
+const lb = gallery.map((f, i) => ({ src: big[i].src, alt: f.alt, cap: `${d.frame} · ${d.client}` }));
+const og = d.cover ? (await getImage({ src: d.cover, width: 1200, format: 'jpg' })).src : undefined;
+---
+
+<Base title={`${d.client} — ${d.title}`} description={d.task} image={og}>
+  <article>
+    <header class="section page-head chead">
+      <Beam x="78%" y="30%" size="60vmax" duration={17} />
+      <div class="container chead__grid">
+        <div class="chead__body">
+          <p class="mono chead__meta" data-reveal>{d.frame} · {L.client}: {d.client}</p>
+          <h1 class="display trail" data-reveal>{d.title}</h1>
+          {d.tags.length > 0 && (
+            <ul class="tags" data-reveal>{d.tags.map((t) => <li class="pill">{t}</li>)}</ul>
+          )}
+        </div>
+        <div class="chead__cover" data-reveal>
+          <Photo src={d.cover} alt={d.title} placeholder={ui.placeholders.caseCover} sizes="(min-width: 1024px) 45vw, 100vw" eager />
+        </div>
+      </div>
+    </header>
+
+    <section class="section section--alt">
+      <div class="container story">
+        <div class="story__row" data-reveal>
+          <h2 class="mono story__label">01 · {L.task}</h2>
+          <p class="story__text">{d.task}</p>
+        </div>
+        <div class="story__row" data-reveal>
+          <h2 class="mono story__label">02 · {L.insight}</h2>
+          <p class="story__text">{d.insight}</p>
+        </div>
+        <div class="story__row story__row--idea" data-reveal>
+          <h2 class="mono story__label">03 · {L.idea}</h2>
+          <Mark type="circle" as="div" class="idea-mark">
+            <p class="story__text story__text--big trail">{d.idea}</p>
+          </Mark>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" data-lb-group>
+      <div class="container">
+        <h2 class="mono story__label sheet-title" data-reveal>04 · {L.gallery}</h2>
+        <ul class="csheet">
+          {
+            gallery.length > 0
+              ? gallery.map((f, i) => (
+                  <li data-reveal>
+                    <button class="cframe" type="button" data-lb-index={i} aria-label={f.alt}>
+                      <span class="cframe__img">
+                        <Photo src={f.photo} alt={f.alt} placeholder="" sizes="(min-width: 1024px) 25vw, 50vw" widths={[400, 700, 1000]} />
+                      </span>
+                      <span class:list={['mono cframe__num', i + 1 === d.markedFrame && 'is-marked']}>
+                        {d.frame}.{String(i + 1).padStart(2, '0')}
+                      </span>
+                    </button>
+                  </li>
+                ))
+              : [1, 2, 3, 4].map((n) => (
+                  <li data-reveal>
+                    <div class="cframe">
+                      <span class="cframe__img">
+                        <Photo alt="" placeholder={ui.placeholders.caseFrame} />
+                      </span>
+                      <span class="mono cframe__num">{d.frame}.{String(n).padStart(2, '0')}</span>
+                    </div>
+                  </li>
+                ))
+          }
+        </ul>
+      </div>
+      <script type="application/json" data-lb-data set:html={JSON.stringify(lb)} />
+    </section>
+
+    <section class="section section--alt-2">
+      <Beam x="50%" y="50%" size="60vmax" duration={16} />
+      <div class="container story">
+        <div class="story__row" data-reveal>
+          <h2 class="mono story__label">05 · {L.result}</h2>
+          <p class="story__text story__text--big trail">{d.result}</p>
+        </div>
+      </div>
+    </section>
+
+    <nav class="cnext">
+      <div class="container cnext__inner">
+        {next && next.id !== item.id && (
+          <a class="cnext__link" href={`/cases/${next.id}/`} data-track="case_click" data-track-label={`next_${next.id}`}>
+            <span class="mono">{L.next} · {next.data.frame}</span>
+            <span class="cnext__title">{next.data.title} →</span>
+          </a>
+        )}
+        <a class="btn btn--chrome" href={L.cta.href} data-track="brief_cta_click" data-track-label={`case_${item.id}`}>{L.cta.label}</a>
+      </div>
+    </nav>
+  </article>
+  <Lightbox />
+</Base>
+
+<style>
+  .chead__grid {
+    display: grid;
+    gap: 2.5rem;
+    align-items: end;
+  }
+  .chead__body {
+    display: grid;
+    gap: 1.25rem;
+  }
+  .chead__meta {
+    color: var(--ice);
+  }
+  .chead__cover {
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+  }
+  .tags {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .story {
+    display: grid;
+    gap: 3rem;
+  }
+  .story__row {
+    display: grid;
+    gap: 1rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line);
+  }
+  .story__label {
+    color: var(--ice);
+    font-size: 0.75rem;
+    font-weight: 400;
+  }
+  .story__text {
+    font-size: clamp(1.1rem, 2vw, 1.4rem);
+    max-width: 52ch;
+    color: var(--muted-2);
+  }
+  .story__text--big {
+    font-family: var(--f-head);
+    font-weight: 500;
+    text-transform: uppercase;
+    color: var(--text);
+    font-size: clamp(1.8rem, 4.5vw, 3.4rem);
+    line-height: 1.08;
+    max-width: 24ch;
+  }
+  :global(.idea-mark) {
+    display: block;
+    white-space: normal;
+    padding: 1.5rem 1rem;
+    max-width: fit-content;
+  }
+  .sheet-title {
+    margin-bottom: 1.5rem;
+  }
+  .csheet {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+  }
+  .cframe {
+    display: grid;
+    gap: 0.5rem;
+    width: 100%;
+    padding: 0.5rem 0.5rem 0.6rem;
+    border: 1px solid var(--line);
+    background: rgba(10, 14, 21, 0.6);
+    color: var(--muted-2);
+    cursor: zoom-in;
+    font: inherit;
+    text-align: left;
+  }
+  div.cframe {
+    cursor: default;
+  }
+  .cframe__img {
+    display: block;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+  }
+  .cframe__img :global(img) {
+    transition: transform 0.7s var(--ease);
+  }
+  .cframe:hover .cframe__img :global(img) {
+    transform: translateX(6px) scale(1.02);
+  }
+  .cframe__num {
+    font-size: 0.62rem;
+  }
+  .cframe__num.is-marked {
+    color: var(--bg);
+    background: var(--chrome);
+    justify-self: start;
+    padding: 0.1rem 0.5rem;
+    border-radius: 999px;
+    box-shadow: 0 0 10px rgba(220, 230, 242, 0.6);
+  }
+  .cnext {
+    border-top: 1px solid var(--line);
+    padding-block: 3rem;
+  }
+  .cnext__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem 2rem;
+  }
+  .cnext__link {
+    display: grid;
+    gap: 0.4rem;
+    color: var(--text);
+  }
+  .cnext__title {
+    font-family: var(--f-head);
+    font-weight: 500;
+    text-transform: uppercase;
+    font-size: clamp(1.6rem, 4vw, 2.6rem);
+    transition: transform 0.6s var(--ease), color 0.6s var(--ease);
+  }
+  .cnext__link:hover .cnext__title {
+    transform: translateX(10px);
+    color: var(--ice);
+  }
+  @media (min-width: 1024px) {
+    .chead__grid {
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 5rem;
+    }
+    .csheet {
+      grid-template-columns: repeat(4, 1fr);
+    }
+    .story__row {
+      grid-template-columns: 14rem 1fr;
+    }
+  }
+</style>

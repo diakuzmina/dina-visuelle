@@ -1,0 +1,29 @@
+---
+import Base from '@/layouts/Base.astro';
+import { render } from 'astro:content';
+import { getPage } from '@/lib/content';
+const page = await getPage('Privacy');
+const { Content } = await render(page);
+---
+
+<Base title={page.data.seoTitle || page.data.title} description={page.data.seoDescription || undefined}>
+  <section class="section page-head">
+    <div class="container prose">
+      <h1 class="h2 trail">{page.data.title}</h1>
+      <div class="prose__body"><Content /></div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .prose {
+    max-width: 760px;
+  }
+  .prose__body {
+    margin-top: 2rem;
+    color: var(--muted-2);
+  }
+  .prose__body :global(p) {
+    margin-bottom: 1rem;
+  }
+</style>

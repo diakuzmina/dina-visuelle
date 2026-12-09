@@ -279,7 +279,7 @@ const pagePrices = page('prices', () => ({
   brandsStrip: z.object({ text: z.string(), cta: link }),
 }));
 
-const pagePhoto = page('photo', () => ({ subtitle: z.string() }));
+const pagePhoto = page('photo', () => ({ subtitle: z.string(), empty: z.string() }));
 
 const pageVideo = page('video', () => ({
   subtitle: text,

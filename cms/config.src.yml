@@ -437,6 +437,7 @@ collections:
           - *seo_t
           - *seo_d
           - { label: "Підпис під заголовком", name: subtitle, widget: text }
+          - { label: "Текст, поки немає жодної серії з фото", name: empty, widget: string }
 
       # ---------------- ВІДЕО ----------------
       - name: video

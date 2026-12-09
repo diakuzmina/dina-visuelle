@@ -1,0 +1,294 @@
+---
+import { getImage } from 'astro:assets';
+import Base from '@/layouts/Base.astro';
+import Beam from '@/components/Beam.astro';
+import Mark from '@/components/Mark.astro';
+import Photo from '@/components/Photo.astro';
+import Lightbox from '@/components/Lightbox.astro';
+import { getPage, getUi, getContacts, getSeries, getGallerySettings, telegramLink } from '@/lib/content';
+
+const { data: p } = await getPage('Photo');
+const ui = await getUi();
+const contacts = await getContacts();
+const { visibleFrames } = await getGallerySettings();
+const series = await getSeries();
+
+const ctaHref = {
+  prices: ui.actions.prices.href,
+  brief: ui.actions.brief.href,
+  telegram: telegramLink(contacts.telegramUsername, contacts.telegramBookingText),
+};
+
+const prepared = await Promise.all(
+  series.map(async (s) => {
+    const frames = s.frames.map((f, i) => ({
+      photo: f.photo!,
+      alt: f.alt || `${s.data.title}, ${ui.gallery.frame} ${i + 1}`,
+    }));
+    const big = await Promise.all(
+      frames.map((f) => getImage({ src: f.photo, width: Math.min(2000, f.photo.width), format: 'webp', quality: 82 })),
+    );
+    const lb = frames.map((f, i) => ({ src: big[i].src, alt: f.alt, cap: `${s.data.code} · ${s.data.title}` }));
+    return { s, frames, lb };
+  }),
+);
+---
+
+<Base title={p.seoTitle || p.title} description={p.seoDescription || undefined}>
+  <section class="section page-head">
+    <Beam x="78%" y="30%" size="60vmax" duration={17} />
+    <div class="container">
+      <h1 class="display trail" data-reveal>{p.title}</h1>
+      <p class="mono page-head__sub" data-reveal>{p.subtitle}</p>
+      {
+        prepared.length > 0 && (
+          <nav class="anchors" aria-label={p.title} data-reveal>
+            {prepared.map(({ s }) => (
+              <a class="pill anchor" href={`#${s.id}`}>
+                {s.data.title}
+              </a>
+            ))}
+          </nav>
+        )
+      }
+      {prepared.length === 0 && <p class="muted empty">{p.empty}</p>}
+    </div>
+  </section>
+
+  {
+    prepared.map(({ s, frames, lb }, si) => {
+      const extra = Math.max(0, frames.length - visibleFrames);
+      const href = ctaHref[s.data.ctaTarget];
+      return (
+        <section class:list={['series', si % 2 === 1 && 'section--alt']} id={s.id} data-lb-group data-series>
+          {si % 3 === 0 && <Beam x={si % 2 ? '15%' : '85%'} y="20%" size="50vmax" duration={16} alpha={0.11} />}
+          <div class="container">
+            <header class="series__head" data-reveal>
+              <p class="mono series__code">
+                {s.data.code}
+                {s.data.description && <span class="series__desc"> — {s.data.description}</span>}
+              </p>
+              <h2 class="h2 trail">{s.data.title}</h2>
+            </header>
+
+            {[frames.slice(0, visibleFrames), frames.slice(visibleFrames)].map((chunk, ci) =>
+              chunk.length > 0 && (
+                <ul class:list={['masonry', ci === 1 && 'masonry--extra']} id={ci === 1 ? `${s.id}-more` : undefined}>
+                  {chunk.map((f, k) => {
+                    const i = ci === 0 ? k : visibleFrames + k;
+                    const img = (
+                      <button class="frame__btn" type="button" data-lb-index={i} aria-label={f.alt}>
+                        <Photo
+                          src={f.photo}
+                          alt={f.alt}
+                          placeholder=""
+                          sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
+                          widths={[400, 700, 1000, 1400]}
+                        />
+                        <span class="mono frame__num" aria-hidden="true">
+                          {s.data.code}.{String(i + 1).padStart(2, '0')}
+                        </span>
+                      </button>
+                    );
+                    return (
+                      <li class="frame" data-reveal={ci === 0 ? '' : undefined}>
+                        {i === 0 ? (
+                          <Mark type="circle" as="div" class="frame__mark">
+                            {img}
+                          </Mark>
+                        ) : (
+                          img
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              ),
+            )}
+
+            <div class="series__foot">
+              {extra > 0 && (
+                <button
+                  class="btn btn--ghost btn--sm more"
+                  type="button"
+                  aria-expanded="false"
+                  aria-controls={`${s.id}-more`}
+                  data-more
+                  data-more-text={ui.gallery.more.replace('{n}', String(extra))}
+                  data-less-text={ui.gallery.less}
+                >
+                  {ui.gallery.more.replace('{n}', String(extra))}
+                </button>
+              )}
+              {s.data.ctaText && (
+                <a
+                  class="series__cta mono"
+                  href={href}
+                  target={s.data.ctaTarget === 'telegram' ? '_blank' : undefined}
+                  rel={s.data.ctaTarget === 'telegram' ? 'noopener' : undefined}
+                  data-track={s.data.ctaTarget === 'brief' ? 'brief_cta_click' : s.data.ctaTarget === 'telegram' ? 'telegram_click' : 'prices_click'}
+                  data-track-label={`series_${s.id}`}
+                >
+                  {s.data.ctaText} <span aria-hidden="true">→</span> {s.data.ctaTarget === 'prices' ? ui.actions.prices.label : s.data.ctaTarget === 'brief' ? ui.actions.brief.label : 'Telegram'}
+                </a>
+              )}
+            </div>
+          </div>
+          <script type="application/json" data-lb-data set:html={JSON.stringify(lb)} />
+        </section>
+      );
+    })
+  }
+
+  <Lightbox />
+</Base>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-more]').forEach((btn) => {
+    const series = btn.closest<HTMLElement>('[data-series]')!;
+    btn.addEventListener('click', () => {
+      const open = !series.classList.contains('is-open');
+      series.classList.toggle('is-open', open);
+      btn.setAttribute('aria-expanded', String(open));
+      btn.textContent = (open ? btn.dataset.lessText : btn.dataset.moreText) ?? '';
+      if (!open) series.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+</script>
+
+<style>
+  .anchors {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 2rem;
+  }
+  .anchor {
+    min-height: 44px;
+    color: var(--text);
+    transition: all 0.4s var(--ease);
+  }
+  .anchor:hover {
+    color: var(--bg);
+    background: var(--chrome);
+    border-color: var(--chrome);
+  }
+  .empty {
+    margin-top: 3rem;
+  }
+  .series {
+    position: relative;
+    padding-block: clamp(3.5rem, 8vw, 6rem);
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .series__head {
+    display: grid;
+    gap: 0.75rem;
+    margin-bottom: 2rem;
+  }
+  .series__code {
+    color: var(--ice);
+  }
+  .series__desc {
+    color: var(--muted-2);
+    text-transform: none;
+  }
+  .masonry {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    columns: 1;
+    column-gap: 1rem;
+  }
+  .frame {
+    break-inside: avoid;
+    margin-bottom: 1rem;
+  }
+  .masonry--extra {
+    display: none;
+  }
+  .series:global(.is-open) .masonry--extra {
+    display: block;
+  }
+  .series:global(.is-open) .masonry--extra .frame {
+    animation: frame-in 0.9s var(--ease) both;
+  }
+  .series:global(.is-open) .masonry--extra .frame:nth-child(even) {
+    animation-delay: 0.1s;
+  }
+  @keyframes frame-in {
+    from {
+      opacity: 0;
+      filter: blur(10px);
+      transform: translateX(-12px);
+    }
+    to {
+      opacity: 1;
+      filter: none;
+      transform: none;
+    }
+  }
+  .frame__btn {
+    position: relative;
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: var(--ph);
+    cursor: zoom-in;
+    overflow: hidden;
+  }
+  .frame__btn :global(img) {
+    height: auto;
+    transition: transform 0.7s var(--ease), filter 0.7s var(--ease);
+  }
+  .frame__btn:hover :global(img),
+  .frame__btn:focus-visible :global(img) {
+    transform: translateX(8px) scale(1.02);
+    filter: drop-shadow(-14px 0 12px rgba(220, 230, 242, 0.16));
+  }
+  .frame__num {
+    position: absolute;
+    left: 0.6rem;
+    bottom: 0.5rem;
+    font-size: 0.62rem;
+    color: rgba(232, 238, 245, 0.85);
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+  }
+  :global(.frame__mark) {
+    display: block;
+    white-space: normal;
+  }
+  :global(.frame__mark > .mark__svg) {
+    inset: -4% -7% !important;
+    width: 114% !important;
+    height: 108% !important;
+    z-index: 2;
+  }
+  .series__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+    margin-top: 1.5rem;
+  }
+  .series__cta {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-left: auto;
+  }
+  @media (min-width: 640px) {
+    .masonry {
+      columns: 2;
+    }
+  }
+  @media (min-width: 1024px) {
+    .masonry {
+      columns: 4;
+    }
+  }
+</style>

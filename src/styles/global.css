@@ -137,6 +137,20 @@ p {
   background: var(--bg-3);
 }
 
+/* шапка внутрішніх сторінок */
+.page-head {
+  padding-top: calc(var(--header-h) + clamp(3rem, 8vw, 6rem));
+  padding-bottom: clamp(2rem, 5vw, 3rem);
+}
+
+.page-head__sub {
+  margin-top: 1.25rem;
+  max-width: 60ch;
+  text-transform: none;
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+
 /* ---------- типографіка ---------- */
 
 .mono {

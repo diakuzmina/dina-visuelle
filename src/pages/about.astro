@@ -1,0 +1,304 @@
+---
+import Base from '@/layouts/Base.astro';
+import Beam from '@/components/Beam.astro';
+import Mark from '@/components/Mark.astro';
+import Photo from '@/components/Photo.astro';
+import BookCta from '@/components/BookCta.astro';
+import { getPage, getUi, getContacts, getExperience, getCourses, shootLine } from '@/lib/content';
+
+const { data: p } = await getPage('About');
+const ui = await getUi();
+const contacts = await getContacts();
+const experience = await getExperience();
+const courses = await getCourses();
+---
+
+<Base title={p.seoTitle || p.title} description={p.seoDescription || undefined}>
+  <section class="section page-head about-hero">
+    <Beam x="75%" y="35%" size="60vmax" duration={17} />
+    <div class="container about-hero__grid">
+      <div class="about-hero__photo" data-reveal>
+        <Photo src={p.portrait} alt={p.portraitAlt} placeholder={ui.placeholders.portrait} sizes="(min-width: 1024px) 40vw, 100vw" eager />
+      </div>
+      <div class="about-hero__body">
+        <h1 class="display trail" data-reveal>{p.firstName} <Mark type="underline">{p.lastName}</Mark></h1>
+        <p class="about-hero__lead" data-reveal>{p.lead}</p>
+        <p class="mono about-hero__cities" data-reveal>{contacts.fromLine} · {shootLine(contacts)}</p>
+        <ul class="roles" data-reveal>
+          {p.roles.map((r) => <li class="pill">{r}</li>)}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--alt">
+    <div class="container">
+      <h2 class="h2 trail block-title" data-reveal>{p.skills.title}</h2>
+      <ol class="index">
+        {
+          p.skills.items.map((s, i) => (
+            <li class="irow" data-reveal>
+              <span class="mono irow__num">{String(i + 1).padStart(2, '0')}</span>
+              <h3 class="irow__name">{s.title}</h3>
+              <p class="irow__text muted">{s.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container two">
+      <div>
+        <h2 class="h2 trail block-title" data-reveal>{p.experience.title}</h2>
+        <ul class="exp">
+          {
+            experience.map((e) => (
+              <li class="exp__row" data-reveal>
+                <span class="mono exp__period">
+                  {e.data.period}
+                  {e.data.current && <span class="exp__now"> · {p.experience.currentLabel}</span>}
+                </span>
+                <span class="exp__company">{e.data.company}</span>
+                <span class="exp__role">
+                  {e.data.role}
+                  {e.data.note && <span class="muted"> · {e.data.note}</span>}
+                </span>
+              </li>
+            ))
+          }
+        </ul>
+        <p class="industries" data-reveal>
+          <span class="mono">{p.experience.industriesLabel}</span>
+          <span>{p.experience.industries}</span>
+        </p>
+      </div>
+      <div>
+        <h2 class="h2 trail block-title" data-reveal>{p.education.title}</h2>
+        <ul class="edu">
+          {
+            p.education.items.map((e) => (
+              <li data-reveal>
+                <span class="exp__company">{e.school}</span>
+                <span class="exp__role">{e.field}</span>
+                <span class="mono">{e.years}</span>
+              </li>
+            ))
+          }
+        </ul>
+        <h3 class="mono courses__title" data-reveal>{p.courses.title}</h3>
+        <div class="courses">
+          {
+            courses.map((g) => (
+              <div class="cgroup" data-reveal>
+                <p class="mono cgroup__name">{g.data.group}</p>
+                <ul>
+                  {g.data.items.map((c) => (
+                    <li>
+                      {c.name}
+                      {c.author && <span class="muted"> — {c.author}</span>}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))
+          }
+          <p class="muted courses__more" data-reveal>{p.courses.footer}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--alt-2 model">
+    <Beam x="30%" y="40%" size="60vmax" duration={16} />
+    <div class="container model__grid">
+      <div class="model__photo" data-reveal>
+        <Photo src={p.model.photo} alt={p.model.photoAlt} placeholder={ui.placeholders.model} sizes="(min-width: 1024px) 45vw, 100vw" />
+      </div>
+      <div class="model__body" data-reveal>
+        <blockquote class="model__poem trail">{p.model.poemLine}</blockquote>
+        <div class="model__actions">
+          <BookCta label={p.model.primaryCta.label} href={p.model.primaryCta.href} place="about" />
+          <a class="btn btn--ghost" href={p.model.secondaryCta.href} data-track="brief_cta_click" data-track-label="about">{p.model.secondaryCta.label}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .about-hero__grid {
+    display: grid;
+    gap: 2.5rem;
+    align-items: end;
+  }
+  .about-hero__photo {
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+  }
+  .about-hero__body {
+    display: grid;
+    gap: 1.5rem;
+  }
+  .about-hero__lead {
+    font-size: clamp(1.1rem, 2vw, 1.4rem);
+    max-width: 40ch;
+    color: var(--muted-2);
+  }
+  .about-hero__cities {
+    text-transform: none;
+    color: var(--ice);
+  }
+  .roles {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .block-title {
+    margin-bottom: 2rem;
+  }
+  .index {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--line);
+  }
+  .irow {
+    display: grid;
+    grid-template-columns: 2.5rem 1fr;
+    gap: 0.3rem 1rem;
+    align-items: baseline;
+    padding-block: 1.2rem;
+    border-bottom: 1px solid var(--line);
+    transition: transform 0.6s var(--ease);
+  }
+  .irow:hover {
+    transform: translateX(8px);
+  }
+  .irow__num {
+    color: var(--muted);
+  }
+  .irow__name {
+    font-size: clamp(1.6rem, 3.5vw, 2.6rem);
+    font-weight: 500;
+  }
+  .irow__text {
+    grid-column: 2;
+    max-width: 56ch;
+  }
+  .two {
+    display: grid;
+    gap: 4rem;
+  }
+  .exp,
+  .edu {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--line);
+  }
+  .exp__row,
+  .edu li {
+    display: grid;
+    gap: 0.2rem;
+    padding-block: 1rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .exp__period {
+    color: var(--muted-2);
+  }
+  .exp__now {
+    color: var(--ice);
+  }
+  .exp__company {
+    font-family: var(--f-head);
+    font-weight: 500;
+    font-size: 1.6rem;
+    text-transform: uppercase;
+    line-height: 1.1;
+  }
+  .industries {
+    display: grid;
+    gap: 0.4rem;
+    margin-top: 1.5rem;
+    color: var(--muted-2);
+  }
+  .industries .mono {
+    color: var(--ice);
+  }
+  .courses__title {
+    margin: 2.5rem 0 1rem;
+    color: var(--ice);
+    font-size: 0.78rem;
+    font-weight: 400;
+  }
+  .courses {
+    display: grid;
+    gap: 1.5rem;
+  }
+  .cgroup__name {
+    color: var(--muted-2);
+    margin-bottom: 0.5rem;
+  }
+  .cgroup ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.35rem;
+  }
+  .courses__more {
+    font-style: italic;
+  }
+  .model__grid {
+    display: grid;
+    gap: 2.5rem;
+    align-items: center;
+  }
+  .model__photo {
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+  }
+  .model__body {
+    display: grid;
+    gap: 2.5rem;
+  }
+  .model__poem {
+    margin: 0;
+    font-family: var(--f-head);
+    font-weight: 500;
+    text-transform: uppercase;
+    font-size: clamp(1.8rem, 4.5vw, 3.6rem);
+    line-height: 1.1;
+  }
+  .model__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 0.75rem 1rem;
+  }
+  @media (min-width: 1024px) {
+    .about-hero__grid {
+      grid-template-columns: 0.85fr 1.15fr;
+      gap: 5rem;
+    }
+    .irow {
+      grid-template-columns: 4rem 1fr 1.1fr;
+    }
+    .irow__text {
+      grid-column: 3;
+    }
+    .two {
+      grid-template-columns: 1.1fr 1fr;
+      gap: 6rem;
+    }
+    .model__grid {
+      grid-template-columns: 1fr 1fr;
+      gap: 5rem;
+    }
+  }
+</style>

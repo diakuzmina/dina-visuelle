@@ -859,6 +859,9 @@ collections:
           - label: Підпис під заголовком
             name: subtitle
             widget: text
+          - label: Текст, поки немає жодної серії з фото
+            name: empty
+            widget: string
       - name: video
         label: Відео (тексти сторінки)
         file: src/content/pages/uk/video.md
