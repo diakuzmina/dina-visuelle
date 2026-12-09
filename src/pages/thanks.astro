@@ -14,7 +14,7 @@ const contacts = await getContacts();
       <h1 class="display trail thanks__title" data-reveal>{p.title}</h1>
       <p class="muted thanks__text" data-reveal>{p.text}</p>
       <div class="thanks__actions" data-reveal>
-        <a class="btn btn--chrome" href={telegramLink(contacts.telegramUsername)} target="_blank" rel="noopener" data-track="telegram_click" data-track-label="thanks">{p.telegram} ↗</a>
+        <a class="btn btn--chrome" href={telegramLink(contacts.telegramUsername)} target="_blank" rel="noopener" data-track="telegram_click" data-track-label="thanks">{p.telegram} ↗︎</a>
         <a class="btn btn--ghost" href={p.back.href}>{p.back.label}</a>
       </div>
     </div>

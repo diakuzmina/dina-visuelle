@@ -80,15 +80,32 @@ const isActive = (href: string) => !href.includes('#') && href !== '/' && path.s
     inset: 0 0 auto;
     z-index: 100;
     height: var(--header-h);
-    transition: background 0.5s var(--ease), border-color 0.5s var(--ease);
+    transition: border-color 0.5s var(--ease);
     border-bottom: 1px solid transparent;
+    isolation: isolate;
   }
-  .header.is-scrolled,
-  :global(.menu-open) .header {
+  /* Розмиття фону — на псевдоелементі, а не на самій шапці: у Safari (iPhone)
+     backdrop-filter на батьківському елементі «замикає» position: fixed меню
+     всередині шапки, і меню відкривається обрізаним. */
+  .header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
     background: rgba(5, 7, 11, 0.82);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
+    opacity: 0;
+    transition: opacity 0.5s var(--ease);
+    pointer-events: none;
+  }
+  .header.is-scrolled,
+  :global(.menu-open) .header {
     border-bottom-color: var(--line);
+  }
+  .header.is-scrolled::before,
+  :global(.menu-open) .header::before {
+    opacity: 1;
   }
   .skip {
     position: absolute;

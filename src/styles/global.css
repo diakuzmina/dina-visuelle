@@ -67,6 +67,19 @@ body {
   overflow-x: hidden;
 }
 
+/* декоративні промені світла виходять за край екрана: на iPhone overflow-x: hidden
+   на body не рятує від бокового прокручування, тому обрізаємо на рівні html */
+html,
+body {
+  overflow-x: clip;
+}
+
+/* поки відкрите меню або лайтбокс, сторінка під ними не прокручується */
+html.menu-open,
+html.menu-open body {
+  overflow: hidden;
+}
+
 img,
 video,
 svg {

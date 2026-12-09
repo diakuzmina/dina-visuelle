@@ -124,6 +124,16 @@ const services = await getServices();
     grid-area: dur;
     text-transform: none;
   }
+  @media (max-width: 420px) {
+    .price {
+      grid-template-columns: 2.2rem 1fr;
+      grid-template-areas: 'num name' 'num dur' 'num value';
+    }
+    .price__value {
+      justify-self: start;
+      margin-top: 0.3rem;
+    }
+  }
   .price__value {
     grid-area: value;
     align-self: center;
@@ -148,6 +158,7 @@ const services = await getServices();
   }
   .info {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 4rem;
     align-items: center;
   }

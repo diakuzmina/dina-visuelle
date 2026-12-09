@@ -143,7 +143,7 @@ const boot = {
           </label>
           <label class="consent">
             <input type="checkbox" name="consent" required />
-            <span>{p.form.consent} <a href="/privacy">↗</a></span>
+            <span>{p.form.consent} <a href="/privacy">↗︎</a></span>
           </label>
           <p class="form__error" role="alert" data-book-error hidden></p>
           <div class="panel__nav">
@@ -159,7 +159,7 @@ const boot = {
           <p class="done__when" data-done-when></p>
           <p class="done__text" data-done-text></p>
           <a class="btn btn--chrome" data-done-tg target="_blank" rel="noopener" data-track="telegram_click" data-track-label="book_success"
-            >{p.success.cta} ↗</a
+            >{p.success.cta} ↗︎</a
           >
         </div>
       </div>
@@ -532,6 +532,7 @@ const boot = {
   }
   .book {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 2.5rem;
   }
   @media (min-width: 960px) {
@@ -560,7 +561,7 @@ const boot = {
     margin: 0 0 2rem;
     padding: 0;
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     border-top: 1px solid var(--line);
     scroll-margin-top: calc(var(--header-h) + 1rem);
   }
@@ -609,7 +610,7 @@ const boot = {
   :global(.svc__item) {
     position: relative;
     display: grid;
-    grid-template-columns: 1fr auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     gap: 0.25rem 1rem;
     align-items: baseline;
     padding: 1.1rem 1.25rem;
@@ -637,6 +638,7 @@ const boot = {
     outline-offset: 3px;
   }
   :global(.svc__name) {
+    overflow-wrap: anywhere;
     font-family: var(--f-head);
     text-transform: uppercase;
     font-size: 1.35rem;
