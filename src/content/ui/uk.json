@@ -1,0 +1,27 @@
+{
+  "lang": "uk",
+  "brand": {
+    "logo": "dina visuelle",
+    "wordmark": "visuelle",
+    "name": "DINA VISUELLE"
+  },
+  "nav": {
+    "items": [
+      { "label": "Фото", "href": "/photo" },
+      { "label": "Відео", "href": "/video" },
+      { "label": "Ціни", "href": "/prices" },
+      { "label": "Для брендів", "href": "/#brief" },
+      { "label": "Про мене", "href": "/about" },
+      { "label": "Контакти", "href": "/#contacts" }
+    ],
+    "cta": { "label": "Записатися", "href": "/book" },
+    "menuOpen": "Меню",
+    "menuClose": "Закрити",
+    "skipToContent": "Перейти до змісту"
+  },
+  "footer": {
+    "copyright": "© 2026 DINA VISUELLE",
+    "from": "з Києва",
+    "privacy": { "label": "Політика конфіденційності", "href": "/privacy" }
+  }
+}

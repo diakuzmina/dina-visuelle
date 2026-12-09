@@ -1,0 +1,255 @@
+---
+import { getUi } from '@/lib/content';
+const ui = await getUi();
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const isActive = (href: string) => !href.includes('#') && href !== '/' && path.startsWith(href);
+---
+
+<header class="header" data-header>
+  <a class="skip" href="#main">{ui.nav.skipToContent}</a>
+  <div class="header__inner container">
+    <a class="logo" href="/" aria-label={ui.brand.name}>{ui.brand.logo}</a>
+
+    <nav class="nav" id="site-nav" aria-label={ui.nav.menuOpen} data-nav>
+      <ul class="nav__list">
+        {
+          ui.nav.items.map((item, i) => (
+            <li>
+              <a
+                class="nav__link"
+                href={item.href}
+                aria-current={isActive(item.href) ? 'page' : undefined}
+                data-track="nav_click"
+                data-track-label={item.label}
+              >
+                <span class="nav__num mono" aria-hidden="true">
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <a class="btn btn--chrome btn--sm nav__cta" href={ui.nav.cta.href} data-track="book_click" data-track-label="nav">
+        {ui.nav.cta.label}
+      </a>
+    </nav>
+
+    <button
+      class="burger"
+      type="button"
+      aria-controls="site-nav"
+      aria-expanded="false"
+      data-burger
+      data-open={ui.nav.menuOpen}
+      data-close={ui.nav.menuClose}
+    >
+      <span class="burger__text">{ui.nav.menuOpen}</span>
+      <span class="burger__lines" aria-hidden="true"><i></i><i></i></span>
+    </button>
+  </div>
+</header>
+
+<script>
+  const header = document.querySelector<HTMLElement>('[data-header]');
+  const burger = document.querySelector<HTMLButtonElement>('[data-burger]');
+  const nav = document.querySelector<HTMLElement>('[data-nav]');
+
+  const onScroll = () => header?.classList.toggle('is-scrolled', window.scrollY > 24);
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  const setOpen = (open: boolean) => {
+    if (!burger || !nav) return;
+    burger.setAttribute('aria-expanded', String(open));
+    const text = burger.querySelector('.burger__text');
+    if (text) text.textContent = (open ? burger.dataset.close : burger.dataset.open) ?? '';
+    nav.classList.toggle('is-open', open);
+    document.documentElement.classList.toggle('menu-open', open);
+  };
+
+  burger?.addEventListener('click', () => setOpen(burger.getAttribute('aria-expanded') !== 'true'));
+  nav?.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setOpen(false)));
+  document.addEventListener('keydown', (e) => e.key === 'Escape' && setOpen(false));
+</script>
+
+<style>
+  .header {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 100;
+    height: var(--header-h);
+    transition: background 0.5s var(--ease), border-color 0.5s var(--ease);
+    border-bottom: 1px solid transparent;
+  }
+  .header.is-scrolled,
+  :global(.menu-open) .header {
+    background: rgba(5, 7, 11, 0.82);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom-color: var(--line);
+  }
+  .skip {
+    position: absolute;
+    left: 1rem;
+    top: -100px;
+    padding: 0.6rem 1rem;
+    background: var(--chrome);
+    color: var(--bg);
+    border-radius: 999px;
+    z-index: 2;
+  }
+  .skip:focus {
+    top: 0.5rem;
+  }
+  .header__inner {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+  }
+  .logo {
+    font-family: var(--f-mark);
+    font-weight: 800;
+    font-size: 1.05rem;
+    letter-spacing: -0.03em;
+    color: var(--text);
+    text-shadow: -6px 0 8px rgba(220, 230, 242, 0.25);
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+  }
+
+  /* мобільне меню (за замовчуванням) */
+  .nav {
+    position: fixed;
+    inset: var(--header-h) 0 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 2rem;
+    padding: 2rem var(--pad) 2.5rem;
+    background: var(--bg);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateX(-16px);
+    filter: blur(8px);
+    transition: opacity 0.5s var(--ease), transform 0.5s var(--ease), filter 0.5s var(--ease), visibility 0.5s;
+    overflow-y: auto;
+  }
+  .nav.is-open {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    filter: none;
+  }
+  .nav__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .nav__link {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    min-height: 56px;
+    padding-block: 0.5rem;
+    font-family: var(--f-head);
+    font-weight: 500;
+    font-size: 2rem;
+    text-transform: uppercase;
+    color: var(--text);
+    border-bottom: 1px solid var(--line);
+  }
+  .nav__link:hover,
+  .nav__link[aria-current='page'] {
+    color: var(--ice);
+  }
+  .nav__num {
+    font-size: 0.7rem;
+    color: var(--muted);
+  }
+  .nav__cta {
+    align-self: stretch;
+  }
+  .burger {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 0.25rem;
+    background: none;
+    border: 0;
+    color: var(--text);
+    font-family: var(--f-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+  .burger__lines {
+    display: grid;
+    gap: 6px;
+    width: 24px;
+  }
+  .burger__lines i {
+    display: block;
+    height: 1.5px;
+    background: currentColor;
+    transition: transform 0.4s var(--ease);
+  }
+  .burger[aria-expanded='true'] .burger__lines i:first-child {
+    transform: translateY(3.75px) rotate(45deg);
+  }
+  .burger[aria-expanded='true'] .burger__lines i:last-child {
+    transform: translateY(-3.75px) rotate(-45deg);
+  }
+
+  /* десктоп */
+  @media (min-width: 1024px) {
+    .burger {
+      display: none;
+    }
+    .nav {
+      position: static;
+      flex-direction: row;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 1.75rem;
+      padding: 0;
+      background: none;
+      opacity: 1;
+      visibility: visible;
+      transform: none;
+      filter: none;
+      overflow: visible;
+    }
+    .nav__list {
+      flex-direction: row;
+      gap: 1.6rem;
+    }
+    .nav__link {
+      min-height: 44px;
+      align-items: center;
+      padding: 0;
+      font-family: var(--f-mono);
+      font-size: 0.76rem;
+      font-weight: 400;
+      letter-spacing: 0.08em;
+      border: 0;
+      color: var(--muted-2);
+    }
+    .nav__num {
+      display: none;
+    }
+    .nav__cta {
+      align-self: auto;
+    }
+  }
+</style>

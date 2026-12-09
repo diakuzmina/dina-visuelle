@@ -1,0 +1,41 @@
+{
+  "homeCity": "Київ",
+  "fromLine": "Я з Києва",
+  "cities": ["Київ", "Івано-Франківськ"],
+  "telegramUsername": "irememberstars",
+  "telegramBookingText": "ЗЙОМКА",
+  "email": "dianne.kuzmina@gmail.com",
+  "phone": "+380 93 747 07 09",
+  "items": [
+    {
+      "label": "Telegram",
+      "note": "пиши або дзвони · відповім найшвидше",
+      "value": "@irememberstars",
+      "url": "https://t.me/irememberstars"
+    },
+    {
+      "label": "Телефон",
+      "note": "дзвінок",
+      "value": "+380 93 747 07 09",
+      "url": "tel:+380937470709"
+    },
+    {
+      "label": "Пошта",
+      "note": "для брендів і договорів",
+      "value": "dianne.kuzmina@gmail.com",
+      "url": "mailto:dianne.kuzmina@gmail.com"
+    },
+    {
+      "label": "Instagram · фото",
+      "note": "роботи і бекстейдж",
+      "value": "@dina.visuelle",
+      "url": "https://www.instagram.com/dina.visuelle/"
+    },
+    {
+      "label": "Instagram · особистий",
+      "note": "про мене і процес",
+      "value": "@diakuzmina",
+      "url": "https://www.instagram.com/diakuzmina/"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+---
+/** Темна заглушка під фото (#121925) з моно-підписом, що туди має стати. */
+interface Props {
+  label: string;
+  ratio?: string;
+  class?: string;
+}
+const { label, ratio, class: cls = '' } = Astro.props;
+---
+
+<div class:list={['placeholder', cls]} style={ratio ? `aspect-ratio:${ratio}` : undefined} role="img" aria-label={label}>
+  <span class="placeholder__label">{label}</span>
+</div>

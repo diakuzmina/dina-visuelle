@@ -1,0 +1,62 @@
+---
+/**
+ * Позначки MARKED — ручні жести світною лінією.
+ * type: circle (обвести) · strike (закреслити) · underline (підкреслити) · arrow (стрілка до дії)
+ * Правило: не більше однієї позначки на екран.
+ */
+interface Props {
+  type?: 'circle' | 'strike' | 'underline' | 'arrow';
+  as?: 'span' | 'div';
+  class?: string;
+}
+const { type = 'circle', as: Tag = 'span', class: cls = '' } = Astro.props;
+
+const paths = {
+  circle:
+    'M112 8 C 60 2, 10 18, 8 50 C 6 80, 60 96, 110 94 C 160 92, 196 76, 194 46 C 192 18, 150 4, 92 10',
+  strike: 'M2 54 C 40 50, 90 56, 130 49 C 160 45, 185 52, 198 47',
+  underline: 'M2 20 C 50 12, 110 24, 160 14 C 178 11, 192 15, 198 13',
+  arrow: 'M4 30 C 40 22, 80 34, 128 26 M108 10 C 118 18, 124 22, 130 26 C 122 32, 116 38, 110 46',
+};
+---
+
+<Tag class:list={['mark', `mark--${type}`, cls]} data-reveal-mark>
+  <slot />
+  <svg class="mark__svg" viewBox={type === 'arrow' ? '0 0 136 56' : type === 'underline' ? '0 0 200 30' : '0 0 200 100'} preserveAspectRatio="none" aria-hidden="true">
+    <path d={paths[type]} pathLength="1" vector-effect="non-scaling-stroke" />
+  </svg>
+</Tag>
+
+<style>
+  .mark--circle .mark__svg {
+    inset: -22% -9% -18% -9%;
+    width: 118%;
+    height: 140%;
+    stroke-width: 2.5px;
+  }
+  .mark--strike .mark__svg {
+    left: -4%;
+    top: 0;
+    width: 108%;
+    height: 100%;
+    stroke-width: 3px;
+  }
+  .mark--underline .mark__svg {
+    left: -2%;
+    bottom: -0.32em;
+    width: 104%;
+    height: 0.4em;
+    stroke-width: 3px;
+  }
+  .mark--arrow {
+    padding-right: 3.2em;
+  }
+  .mark--arrow .mark__svg {
+    right: 0;
+    top: 50%;
+    width: 2.8em;
+    height: 1.2em;
+    translate: 0 -50%;
+    stroke-width: 2.5px;
+  }
+</style>

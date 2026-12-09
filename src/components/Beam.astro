@@ -1,0 +1,18 @@
+---
+/** Промінь студійного світла: розмита радіальна пляма, що повільно пливе. */
+interface Props {
+  x?: string;
+  y?: string;
+  size?: string;
+  duration?: number;
+  delay?: number;
+  alpha?: number;
+}
+const { x = '50%', y = '30%', size = '60vw', duration = 16, delay = 0, alpha = 0.15 } = Astro.props;
+---
+
+<span
+  class="beam"
+  aria-hidden="true"
+  style={`--x:${x};--y:${y};--size:${size};--dur:${duration}s;--delay:${-delay}s;--a:${alpha}`}
+></span>

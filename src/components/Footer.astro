@@ -1,0 +1,81 @@
+---
+import { getUi, getContacts } from '@/lib/content';
+const ui = await getUi();
+const contacts = await getContacts();
+---
+
+<footer class="footer">
+  <div class="container footer__inner">
+    <p class="footer__meta mono">
+      <span>{ui.footer.copyright}</span>
+      <span aria-hidden="true">·</span>
+      <span>{ui.footer.from}</span>
+      <span aria-hidden="true">·</span>
+      <span>{contacts.cities.join(', ')}</span>
+    </p>
+    <ul class="footer__contacts">
+      {
+        contacts.items.map((c) => (
+          <li>
+            <a href={c.url} target={c.url.startsWith('http') ? '_blank' : undefined} rel={c.url.startsWith('http') ? 'noopener' : undefined} data-track="contact_click" data-track-label={c.label}>
+              {c.value}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <a class="footer__privacy mono" href={ui.footer.privacy.href}>{ui.footer.privacy.label}</a>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    border-top: 1px solid var(--line);
+    padding-block: 2.5rem;
+    background: var(--bg);
+  }
+  .footer__inner {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+  .footer__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    color: var(--muted);
+  }
+  .footer__contacts {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+  }
+  .footer__contacts a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 0.9rem;
+    color: var(--muted-2);
+    transition: color 0.4s var(--ease);
+  }
+  .footer__contacts a:hover {
+    color: var(--ice);
+  }
+  .footer__privacy {
+    color: var(--muted);
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+  }
+  @media (min-width: 1024px) {
+    .footer__inner {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+    }
+  }
+</style>
