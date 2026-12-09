@@ -47,7 +47,7 @@ export async function getServices(): Promise<Service[]> {
   if (url && key) {
     try {
       const res = await fetch(`${url}/rest/v1/services?select=*&active=eq.true&order=sort_order`, {
-        headers: { apikey: key, Authorization: `Bearer ${key}` },
+        headers: { apikey: key }, // publishable-ключ іде лише в apikey
       });
       const rows = res.ok ? await res.json() : null;
       if (Array.isArray(rows) && rows.length) {

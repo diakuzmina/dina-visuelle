@@ -1,6 +1,7 @@
 # ЗГЕНЕРОВАНО з cms/config.src.yml (npm run cms). Не редагувати вручну.
 backend:
-  name: git-gateway
+  name: github
+  repo: diakuzmina/dina-visuelle
   branch: main
   commit_messages:
     create: "Адмінка: створено {{collection}} «{{slug}}»"

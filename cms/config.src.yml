@@ -5,8 +5,11 @@
 # Кожне збереження = коміт у GitHub → Netlify сам перезбирає сайт (1–2 хв).
 # ============================================================
 
+# Вхід в адмінку — через твій акаунт GitHub (OAuth-провайдер Netlify, див. ІНСТРУКЦІЯ.md, крок 3).
+# Git Gateway + Netlify Identity не використовуємо: Netlify позначив Git Gateway як застарілий.
 backend:
-  name: git-gateway
+  name: github
+  repo: diakuzmina/dina-visuelle
   branch: main
   commit_messages:
     create: "Адмінка: створено {{collection}} «{{slug}}»"
