@@ -3,7 +3,7 @@ import '@/styles/global.css';
 import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
 import Analytics from '@/components/Analytics.astro';
-import { getSite, getUi } from '@/lib/content';
+import { getSite, getUi, getContacts } from '@/lib/content';
 
 interface Props {
   title?: string;
@@ -21,6 +21,23 @@ const ui = await getUi();
 const title = Astro.props.title ? `${Astro.props.title} — ${ui.brand.name}` : site.title;
 const description = Astro.props.description ?? site.description;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+// картинка для соцмереж: своя для сторінки → з налаштувань сайту → стандартна
+const ogImage = new URL(Astro.props.image || site.ogImage || '/og-default.jpg', Astro.site);
+const isHome = Astro.url.pathname === '/';
+const contacts = isHome ? await getContacts() : null;
+// структуровані дані для Google (лише на головній)
+const jsonLd = contacts && {
+  '@context': 'https://schema.org',
+  '@type': 'ProfessionalService',
+  name: ui.brand.name,
+  description,
+  url: Astro.site?.toString(),
+  image: ogImage.toString(),
+  telephone: contacts.phone,
+  email: contacts.email,
+  areaServed: contacts.cities.map((c) => ({ '@type': 'City', name: c.name })),
+  sameAs: contacts.items.map((i) => i.url).filter((u) => u.startsWith('https://')),
+};
 const fonts =
   'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Oswald:wght@500;700&family=Unbounded:wght@800&display=swap';
 ---
@@ -40,12 +57,17 @@ const fonts =
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:locale" content="uk_UA" />
-    {Astro.props.image && <meta property="og:image" content={new URL(Astro.props.image, Astro.site)} />}
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:site_name" content={ui.brand.name} />
+    <meta name="twitter:image" content={ogImage} />
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href={fonts} />
+    <link rel="preload" as="style" href={fonts} />
+    <link rel="stylesheet" href={fonts} media="print" onload="this.media='all'" />
+    <noscript><link rel="stylesheet" href={fonts} /></noscript>
     <script is:inline>
       document.documentElement.classList.replace('no-js', 'js');
       // запрошення в адмінку (Netlify Identity) веде на головну — перекидаємо в /admin
