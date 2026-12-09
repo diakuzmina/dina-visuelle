@@ -6,6 +6,10 @@ visible: true
 order: 2
 ctaText: Хочу так само
 ctaTarget: prices
-frames: []
-cover: ""
+frames:
+  - photo: dsc01642.jpeg
+  - photo: dsc01579.jpeg
+  - photo: dsc01619.jpeg
+  - photo: dsc01551.jpeg
+cover: dsc01642.jpeg
 ---
