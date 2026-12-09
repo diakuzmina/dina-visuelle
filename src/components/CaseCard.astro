@@ -15,7 +15,7 @@ const Wrap = marked ? Mark : Fragment;
 ---
 
 <Wrap {...(marked ? { type: 'circle', as: 'div', class: 'case-mark' } : {})}>
-  <a class="case" href={`/cases/${item.id}/`} data-track="case_click" data-track-label={item.id}>
+  <article class="case">
     <div class="case__cover">
       <Photo src={d.cover} alt={d.title} placeholder={ui.placeholders.caseCover} sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" />
     </div>
@@ -25,12 +25,9 @@ const Wrap = marked ? Mark : Fragment;
     </div>
     <h3 class="case__title">{d.title}</h3>
     {d.tags.length > 0 && <p class="case__tags mono">{d.tags.join(' · ')}</p>}
-    <p class="case__tr">
-      <span>{d.task}</span>
-      <Icon name="arrow-right" class="case__arrow" />
-      <span>{d.result}</span>
-    </p>
-  </a>
+    <p class="case__tr">{d.task}</p>
+    <p class="case__tr case__res"><Icon name="arrow-right" class="case__arrow" /> {d.result}</p>
+  </article>
 </Wrap>
 
 <style>
@@ -79,14 +76,16 @@ const Wrap = marked ? Mark : Fragment;
     color: var(--muted);
   }
   .case__tr {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
+    margin: 0;
     font-size: 0.86rem;
     color: var(--muted-2);
   }
-  .case__arrow {
+  .case__res {
+    color: var(--text);
+  }
+  .case :global(.case__arrow) {
     color: var(--ice);
+    margin-right: 0.3rem;
   }
   :global(.case-mark) {
     display: block;
