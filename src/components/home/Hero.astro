@@ -9,7 +9,7 @@ const { hero } = Astro.props as { hero: any };
 ---
 
 <section class="hero" aria-labelledby="hero-title">
-  <div class="hero__media">
+  <div class="hero__media" style={`--focus:${{ top: '15%', center: '50%', bottom: '85%' }[hero.photoFocus as string] ?? '15%'}`}>
     <Photo src={hero.photo} alt={hero.photoAlt} placeholder={ui.placeholders.hero} sizes="100vw" eager />
   </div>
   <div class="hero__veil" aria-hidden="true"></div>
@@ -51,6 +51,9 @@ const { hero } = Astro.props as { hero: any };
     align-items: flex-start;
     justify-content: flex-end;
     padding-top: calc(var(--header-h) + 0.5rem);
+  }
+  .hero__media :global(img) {
+    object-position: 50% var(--focus, 15%);
   }
   .hero__veil {
     position: absolute;

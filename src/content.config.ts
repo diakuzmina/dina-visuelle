@@ -192,6 +192,7 @@ const pageHome = page('home', ({ image }) => ({
   hero: z.object({
     photo: photo(image),
     photoAlt: text,
+    photoFocus: z.enum(['top', 'center', 'bottom']).default('top'),
     caption: z.string(),
     titleBefore: z.string(),
     titleMarked: z.string(),

@@ -232,6 +232,16 @@ collections:
             fields:
               - { label: "Фото на весь екран (Ч/Б)", name: photo, <<: *pagePhoto }
               - { label: "Опис фото (alt)", name: photoAlt, widget: string, required: false }
+              - label: "Що тримати в кадрі на широкому екрані"
+                name: photoFocus
+                widget: select
+                default: top
+                required: false
+                hint: "Вертикальне фото на комп'ютері обрізається. «Верх» — щоб не різало голову"
+                options:
+                  - { label: "Верх", value: top }
+                  - { label: "Центр", value: center }
+                  - { label: "Низ", value: bottom }
               - { label: "Моно-підпис", name: caption, widget: string }
               - { label: "Заголовок — початок", name: titleBefore, widget: string }
               - { label: "Заголовок — слово в колі", name: titleMarked, widget: string }
