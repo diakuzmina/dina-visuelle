@@ -10,9 +10,13 @@ const ACTIONS = {
   cancel: { from: ['pending', 'confirmed'], to: 'cancelled' },
 };
 
+// Публікація сайту. Збереження в /admin мають у коміті [skip netlify] і деплой не запускають
+// (кожен деплой на Netlify коштує кредити), тому сайт оновлюється лише цією кнопкою в /studio.
 async function rebuildSite() {
   const hook = process.env.NETLIFY_BUILD_HOOK;
-  if (hook) await fetch(hook, { method: 'POST' }).catch(() => {});
+  if (!hook) return false;
+  const res = await fetch(hook, { method: 'POST' }).catch(() => null);
+  return !!res?.ok;
 }
 
 export default async (req) => {
@@ -110,8 +114,13 @@ export default async (req) => {
             where id = ${s.id}`;
         }
       });
-      await rebuildSite(); // щоб /prices показала нові ціни
       return json({ ok: true });
+    }
+
+    // ---- опублікувати сайт (один деплой) ----
+    if (path === 'publish' && method === 'POST') {
+      if (!process.env.NETLIFY_BUILD_HOOK) return fail('no_build_hook', 500);
+      return (await rebuildSite()) ? json({ ok: true }) : fail('build_hook_failed', 502);
     }
 
     return fail('not_found', 404);

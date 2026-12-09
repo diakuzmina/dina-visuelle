@@ -4,11 +4,11 @@ backend:
   repo: diakuzmina/dina-visuelle
   branch: main
   commit_messages:
-    create: "Адмінка: створено {{collection}} «{{slug}}»"
-    update: "Адмінка: оновлено {{collection}} «{{slug}}»"
-    delete: "Адмінка: видалено {{collection}} «{{slug}}»"
-    uploadMedia: "Адмінка: завантажено {{path}}"
-    deleteMedia: "Адмінка: видалено {{path}}"
+    create: "Адмінка: створено {{collection}} «{{slug}}» [skip netlify]"
+    update: "Адмінка: оновлено {{collection}} «{{slug}}» [skip netlify]"
+    delete: "Адмінка: видалено {{collection}} «{{slug}}» [skip netlify]"
+    uploadMedia: "Адмінка: завантажено {{path}} [skip netlify]"
+    deleteMedia: "Адмінка: видалено {{path}} [skip netlify]"
 local_backend: true
 locale: uk
 site_url: https://dina-visuelle.netlify.app

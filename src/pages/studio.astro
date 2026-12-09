@@ -35,6 +35,14 @@ const boot = { t, currency: ui.price.currency };
 
     <!-- робочий простір -->
     <section data-app hidden>
+      <div class="st-publish">
+        <div>
+          <p class="st-publish__title">{t.publishTitle}</p>
+          <p class="muted st-hint">{t.publishHint}</p>
+        </div>
+        <button type="button" class="btn btn--chrome btn--sm" data-publish>{t.publish}</button>
+        <span class="mono st-saved" data-published aria-live="polite"></span>
+      </div>
       <nav class="st-tabs" role="tablist">
         <button type="button" role="tab" class="st-tab" data-tab="bookings" aria-selected="true">{t.tabBookings}</button>
         <button type="button" role="tab" class="st-tab" data-tab="schedule" aria-selected="false">{t.tabSchedule}</button>
@@ -163,6 +171,25 @@ const boot = { t, currency: ui.price.currency };
     $('[data-app]').hidden = false;
     $('[data-logout]').hidden = false;
   }
+
+  // ---------- опублікувати сайт ----------
+  const pubBtn = $<HTMLButtonElement>('[data-publish]');
+  pubBtn.addEventListener('click', async () => {
+    if (!confirm(T.publishAsk)) return;
+    const out = $('[data-published]');
+    pubBtn.disabled = true;
+    out.textContent = '';
+    try {
+      await api('publish', { method: 'POST' });
+      out.textContent = T.published;
+    } catch {
+      out.textContent = T.publishError;
+      pubBtn.disabled = false;
+      return;
+    }
+    // повторне натискання одразу — зайвий деплой
+    setTimeout(() => (pubBtn.disabled = false), 3 * 60 * 1000);
+  });
 
   // ---------- вкладки ----------
   const loaded: Record<string, boolean> = { bookings: true };
@@ -391,6 +418,28 @@ const boot = { t, currency: ui.price.currency };
   }
   .st-logout {
     margin-left: auto;
+  }
+  .st-publish {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.25rem;
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.5rem;
+    border: 1px solid var(--line);
+    background: var(--bg-2);
+  }
+  .st-publish > div {
+    flex: 1 1 16rem;
+  }
+  .st-publish__title {
+    margin: 0;
+    font-family: var(--f-head);
+    text-transform: uppercase;
+    font-size: 1.1rem;
+  }
+  .st-publish .st-hint {
+    margin: 0.25rem 0 0;
   }
   .st-msg {
     padding: 1rem;

@@ -2,7 +2,8 @@
 # ДЖЕРЕЛО конфігу адмінки. Після змін: npm run cms (або просто npm run build)
 # → генерує public/admin/config.yml. Сам public/admin/config.yml руками не правити.
 # Адмінка DINA VISUELLE (Decap CMS) — https://<сайт>/admin
-# Кожне збереження = коміт у GitHub → Netlify сам перезбирає сайт (1–2 хв).
+# Кожне збереження = коміт у GitHub з [skip netlify]: деплой НЕ запускається (кожен деплой коштує
+# 15 кредитів Netlify). Сайт оновлюється кнопкою «Опублікувати сайт» у /studio.
 # ============================================================
 
 # Вхід в адмінку — через твій акаунт GitHub (OAuth-провайдер Netlify, див. ІНСТРУКЦІЯ.md, крок 3).
@@ -12,11 +13,11 @@ backend:
   repo: diakuzmina/dina-visuelle
   branch: main
   commit_messages:
-    create: "Адмінка: створено {{collection}} «{{slug}}»"
-    update: "Адмінка: оновлено {{collection}} «{{slug}}»"
-    delete: "Адмінка: видалено {{collection}} «{{slug}}»"
-    uploadMedia: "Адмінка: завантажено {{path}}"
-    deleteMedia: "Адмінка: видалено {{path}}"
+    create: "Адмінка: створено {{collection}} «{{slug}}» [skip netlify]"
+    update: "Адмінка: оновлено {{collection}} «{{slug}}» [skip netlify]"
+    delete: "Адмінка: видалено {{collection}} «{{slug}}» [skip netlify]"
+    uploadMedia: "Адмінка: завантажено {{path}} [skip netlify]"
+    deleteMedia: "Адмінка: видалено {{path}} [skip netlify]"
 
 # Для роботи з адмінкою локально: npx decap-server, далі http://localhost:4321/admin
 local_backend: true
