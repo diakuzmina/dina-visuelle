@@ -166,7 +166,7 @@ tools:
       text: "Сайти й застосунки з AI — від лендінгу до системи бронювань."
 aboutTeaser:
   label: FR.08 — ПРО МЕНЕ
-  photo: ""
+  photo: ../../../assets/pages/img_9141.jpeg
   photoAlt: Портрет Діни Кузьміної
   name: Діна Кузьміна.
   tagline: По обидва боки камери.
