@@ -156,6 +156,8 @@ collections:
             value: ai
           - label: Бренди
             value: brands
+          - label: Vibe coding
+            value: apps
       - label: Обкладинка (вертикальна 9:16)
         name: cover
         widget: image
@@ -1090,6 +1092,7 @@ collections:
                   - reels
                   - ai
                   - brands
+                  - apps
               - label: Назва групи
                 name: title
                 widget: string
@@ -2713,6 +2716,7 @@ collections:
                   - reels
                   - ai
                   - brands
+                  - apps
               - label: Назва групи
                 name: title
                 widget: string

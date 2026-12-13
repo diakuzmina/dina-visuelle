@@ -7,5 +7,6 @@ groups:
   - { key: "reels", title: "Відеороботи" }
   - { key: "ai", title: "AI-відео" }
   - { key: "brands", title: "Бренди" }
+  - { key: "apps", title: "Vibe coding" }
 empty: "Скоро тут з'являться нові роботи."
 ---

@@ -215,7 +215,7 @@ const videos = defineCollection({
     z.object({
       title: z.string(),
       titleEn: text,
-      group: z.enum(['reels', 'ai', 'brands']),
+      group: z.enum(['reels', 'ai', 'brands', 'apps']),
       cover: photo(image),
       file: z.preprocess(emptyToUndef, z.string().optional()),
       url: z.preprocess(emptyToUndef, z.string().optional()),
@@ -356,7 +356,7 @@ const pagePhoto = page('photo', () => ({ subtitle: z.string(), empty: z.string()
 
 const pageVideo = page('video', () => ({
   subtitle: text,
-  groups: z.array(z.object({ key: z.enum(['reels', 'ai', 'brands']), title: z.string() })),
+  groups: z.array(z.object({ key: z.enum(['reels', 'ai', 'brands', 'apps']), title: z.string() })),
   empty: z.string(),
 }));
 

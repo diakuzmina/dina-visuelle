@@ -131,6 +131,7 @@ collections:
           - { label: "Reels", value: reels }
           - { label: "AI-відео", value: ai }
           - { label: "Бренди", value: brands }
+          - { label: "Vibe coding", value: apps }
       - { label: "Обкладинка (вертикальна 9:16)", name: cover, widget: image, required: false, choose_url: false }
       - label: "Файл відео (mp4)"
         name: file
@@ -539,7 +540,7 @@ collections:
             allow_add: false
             summary: "{{fields.title}}"
             fields:
-              - { label: "Ключ (не змінювати)", name: key, widget: select, options: [reels, ai, brands] }
+              - { label: "Ключ (не змінювати)", name: key, widget: select, options: [reels, ai, brands, apps] }
               - { label: "Назва групи", name: title, widget: string }
           - { label: "Текст, якщо в групі ще немає відео", name: empty, widget: string }
 

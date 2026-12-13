@@ -7,5 +7,6 @@ groups:
   - { key: "reels", title: "Video work" }
   - { key: "ai", title: "AI video" }
   - { key: "brands", title: "Brands" }
+  - { key: "apps", title: "Vibe coding" }
 empty: "New work is coming soon."
 ---
