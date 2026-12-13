@@ -8,3 +8,4 @@ dist/
 .DS_Store
 promo/out/
 promo/producer/audio/
+promo/producer/clips/

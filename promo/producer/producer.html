@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
-  Ріл «Діна як продюсерка» (9:16, 1080×1920): мудборд-картки + динаміка dina_visuelle_reel —
-  кадр складається з уламків, сітки робіт злітаються й розлітаються, глітч на склейках. Усі події прив'язані до бітів треку.
+  Ріл «Діна як продюсерка» (9:16, 1080×1920) у стилі лендингу: шрифти, кольори, позначки MARKED, промені й зерно.
+  Кожна зміна прив'язана до бітів треку (масив BEATS, дроп — біт 16).
   Відкрити: producer.html?lang=uk|en; ?t=5.2 — кадр на 5.2 с; без t — програється (без звуку).
   Рендер у MP4 зі звуком: node promo/producer/render.cjs uk|en (див. promo/README.md).
 -->
@@ -10,133 +10,353 @@
     <meta charset="utf-8" />
     <title>DINA VISUELLE — producer reel</title>
     <style>
+      @import '../../node_modules/@fontsource/oswald/500.css';
+      @import '../../node_modules/@fontsource/oswald/700.css';
+      @import '../../node_modules/@fontsource/inter/400.css';
       @import '../../node_modules/@fontsource/inter/500.css';
-      @import '../../node_modules/@fontsource/inter/700.css';
-      @import '../../node_modules/@fontsource/inter/800.css';
-      @font-face {
-        font-family: 'Marck Script';
-        src: url('fonts/marck-script-cyrillic-400-normal.woff2') format('woff2');
-        unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
-      }
-      @font-face {
-        font-family: 'Marck Script';
-        src: url('fonts/marck-script-latin-400-normal.woff2') format('woff2');
-        unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-      }
+      @import '../../node_modules/@fontsource/jetbrains-mono/400.css';
+      @import '../../node_modules/@fontsource/jetbrains-mono/500.css';
+      @import '../../node_modules/@fontsource/unbounded/800.css';
+
       :root {
-        --black: #050505;
-        --grey: #dcdcdc;
-        --ink: #0b0b0b;
-        --sans: 'Inter', sans-serif;
-        --script: 'Marck Script', cursive;
+        --bg: #05070b;
+        --bg-2: #0a0e15;
+        --ph: #121925;
+        --text: #e8eef5;
+        --muted: #8e9bae;
+        --muted-2: #a3afbf;
+        --ice: #bfd3ee;
+        --chrome: #dce6f2;
+        --line: rgba(220, 230, 242, 0.18);
+        --glow: drop-shadow(0 0 14px rgba(220, 230, 242, 0.75));
+        /* світний «шлейф» сайту, масштабований під 1080 px */
+        --trail: -30px 0 34px rgba(220, 230, 242, 0.22), -72px 0 64px rgba(220, 230, 242, 0.1);
+        --trail-strong: -24px 0 30px rgba(220, 230, 242, 0.3), -64px 0 60px rgba(220, 230, 242, 0.18), -130px 0 110px rgba(220, 230, 242, 0.1);
+        --head: 'Oswald', sans-serif;
+        --body: 'Inter', sans-serif;
+        --mono: 'JetBrains Mono', monospace;
+        --mark: 'Unbounded', sans-serif;
         --pad: 76px;
       }
-      * { box-sizing: border-box; margin: 0; padding: 0; }
-      html, body { background: #000; }
-      #stage {
-        position: relative; width: 1080px; height: 1920px; overflow: hidden;
-        background: var(--black); font-family: var(--sans); color: #fff;
+      * {
+        box-sizing: border-box;
       }
-      .scene { position: absolute; inset: 0; display: none; }
-      .scene.black { background: var(--black); color: #fff; }
-      .scene.grey { background: var(--grey); color: var(--ink); }
+      html,
+      body {
+        margin: 0;
+        background: #000;
+      }
+      #stage {
+        position: relative;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--body);
+      }
+      .beam {
+        position: absolute;
+        aspect-ratio: 1;
+        translate: -50% -50%;
+        background: radial-gradient(closest-side, rgba(205, 222, 244, var(--a, 0.16)), transparent 65%);
+        filter: blur(40px);
+        pointer-events: none;
+      }
+      .grain {
+        position: absolute;
+        inset: -30%;
+        z-index: 50;
+        pointer-events: none;
+        opacity: 0.1;
+        mix-blend-mode: screen;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      }
+      .logo {
+        position: absolute;
+        left: var(--pad);
+        top: 96px;
+        z-index: 40;
+        font-family: var(--mark);
+        font-weight: 800;
+        font-size: 40px;
+        letter-spacing: -0.03em;
+        text-shadow: -14px 0 18px rgba(220, 230, 242, 0.25);
+      }
+      .scene {
+        position: absolute;
+        inset: 0;
+        will-change: opacity, filter, transform;
+      }
+      .mono {
+        font-family: var(--mono);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+      }
+      .label {
+        font-family: var(--mono);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        font-size: 30px;
+        color: var(--ice);
+      }
+      .h {
+        font-family: var(--head);
+        font-weight: 700;
+        text-transform: uppercase;
+        line-height: 0.98;
+        letter-spacing: 0.01em;
+        margin: 0;
+        text-shadow: var(--trail);
+      }
+      .muted {
+        color: var(--muted-2);
+      }
+      .photo {
+        position: absolute;
+        overflow: hidden;
+        background: var(--ph);
+      }
+      .photo img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        transform-origin: 50% 40%;
+      }
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        min-height: 76px;
+        padding: 0 34px;
+        border: 2px solid var(--line);
+        border-radius: 999px;
+        font-family: var(--mono);
+        font-size: 27px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--muted-2);
+        white-space: nowrap;
+      }
+      .pill.on {
+        background: var(--chrome);
+        border-color: var(--chrome);
+        color: var(--bg);
+      }
+      .pills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 18px;
+        min-height: 120px;
+        padding: 0 64px;
+        border-radius: 999px;
+        font-family: var(--mono);
+        font-weight: 500;
+        font-size: 34px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        background: linear-gradient(180deg, #eef3f9 0%, var(--chrome) 55%, #c6d3e3 100%);
+        color: var(--bg);
+        box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.7), 0 0 70px rgba(220, 230, 242, 0.35);
+      }
+      /* позначки MARKED */
+      .mk {
+        position: relative;
+        display: inline-block;
+        white-space: nowrap;
+      }
+      .mk svg {
+        position: absolute;
+        overflow: visible;
+        fill: none;
+        stroke: var(--chrome);
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        filter: var(--glow);
+      }
+      .mk--circle svg {
+        inset: -22% -9% -18% -9%;
+        width: 118%;
+        height: 140%;
+        stroke-width: 6px;
+      }
+      .mk--underline svg {
+        left: -2%;
+        bottom: -0.3em;
+        width: 104%;
+        height: 0.4em;
+        stroke-width: 7px;
+      }
+      .rows {
+        border-top: 2px solid var(--line);
+      }
+      .row {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 30px;
+        padding: 22px 0;
+        border-bottom: 2px solid var(--line);
+        font-size: 40px;
+      }
+      .row .mono {
+        font-size: 32px;
+        white-space: nowrap;
+      }
+      .irow {
+        display: grid;
+        grid-template-columns: 92px 1fr;
+        align-items: baseline;
+        padding: 26px 0;
+        border-bottom: 2px solid var(--line);
+      }
+      .irow .mono {
+        font-size: 26px;
+        color: var(--muted);
+      }
+      .irow .n {
+        font-family: var(--head);
+        font-weight: 500;
+        text-transform: uppercase;
+        font-size: 66px;
+        line-height: 1.02;
+      }
+      .card {
+        position: absolute;
+        display: grid;
+        gap: 14px;
+        padding: 14px 14px 22px;
+        border: 2px solid var(--line);
+        background: rgba(10, 14, 21, 0.75);
+      }
+      .card .photo {
+        position: relative;
+        aspect-ratio: 4 / 5;
+      }
+      .card .meta {
+        display: flex;
+        justify-content: space-between;
+        font-family: var(--mono);
+        font-size: 18px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--muted-2);
+      }
+      .card .meta b {
+        font-weight: 400;
+        color: var(--ice);
+      }
+      .card .t {
+        font-family: var(--head);
+        font-weight: 500;
+        text-transform: uppercase;
+        font-size: 32px;
+        line-height: 1.05;
+      }
+      .wordmark {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 18px;
+        text-align: center;
+        font-family: var(--mark);
+        font-weight: 800;
+        font-size: 230px;
+        letter-spacing: -0.04em;
+        line-height: 0.85;
+        text-shadow: var(--trail-strong);
+        opacity: 0.94;
+      }
 
-      /* сітка 3×3 */
-      .grid { position: absolute; inset: 0; display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); background: var(--black); }
-      .tile { overflow: hidden; visibility: hidden; }
+      /* ---- продюсерський ріл ---- */
+      .scene { display: none; }
+      .frame { position: absolute; overflow: hidden; background: var(--ph); }
+      .frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+      .corners { position: absolute; inset: -18px; pointer-events: none; }
+      .corners i { position: absolute; width: 34px; height: 34px; border: 0 solid var(--chrome); filter: var(--glow); }
+      .corners i:nth-child(1) { left: 0; top: 0; border-width: 3px 0 0 3px; }
+      .corners i:nth-child(2) { right: 0; top: 0; border-width: 3px 3px 0 0; }
+      .corners i:nth-child(3) { left: 0; bottom: 0; border-width: 0 0 3px 3px; }
+      .corners i:nth-child(4) { right: 0; bottom: 0; border-width: 0 3px 3px 0; }
+      .grid { position: absolute; left: var(--pad); right: var(--pad); display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+      .tile { position: relative; aspect-ratio: 2 / 3; overflow: hidden; background: var(--ph); }
       .tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
-
-      /* титулка */
-      .title { position: absolute; left: var(--pad); top: 290px; right: var(--pad); }
-      .title .w { display: block; font-weight: 700; font-size: 148px; line-height: 0.93; letter-spacing: -0.045em; visibility: hidden; }
-      .sign { font-family: var(--script); font-weight: 400; letter-spacing: 0; display: inline-block; font-size: 190px; line-height: 0.6; margin-left: 26px; vertical-align: -0.08em; }
-
-      /* картка кроку */
-      .step { position: absolute; left: var(--pad); right: var(--pad); top: 700px; }
-      .step .n { font-family: var(--script); font-size: 64px; line-height: 1; margin-bottom: 18px; }
-      .step h2 { font-weight: 800; font-size: 132px; line-height: 0.9; letter-spacing: -0.05em; }
-      .step p { margin-top: 34px; font-weight: 500; font-size: 36px; line-height: 1.3; letter-spacing: -0.01em; max-width: 800px; visibility: hidden; }
-
-
-      /* фінал */
-      .final { position: absolute; left: var(--pad); right: var(--pad); top: 420px; }
-      .final .w { display: block; font-weight: 800; font-size: 160px; line-height: 0.92; letter-spacing: -0.05em; visibility: hidden; }
-      .final .sign { margin: 40px 0 0 -8px; font-size: 220px; line-height: 1; display: block; }
-      .final .meta { margin-top: 54px; visibility: hidden; }
-      .final .role b { color: #fff; font-weight: 700; }
-      .final .role { font-weight: 500; font-size: 38px; line-height: 1.3; color: #d6d6d6; }
-      .final .svc { margin-top: 14px; font-weight: 500; font-size: 30px; color: #8a8a8a; letter-spacing: 0.01em; }
-      .final .cta { margin-top: 64px; display: inline-flex; align-items: center; gap: 18px; background: #fff; color: #000; border-radius: 999px; padding: 26px 46px; font-weight: 700; font-size: 40px; letter-spacing: -0.02em; visibility: hidden; }
-      .final .url { margin-top: 28px; font-weight: 500; font-size: 32px; color: #bdbdbd; visibility: hidden; }
-
-      /* динаміка */
-      .grid { padding: 10px; gap: 10px; }
-      .tile { position: relative; }
-      .tile::after, .piece::after { content: ''; position: absolute; inset: 0; border: 2px solid rgba(255, 255, 255, var(--ol, 0)); pointer-events: none; }
-      .piece { position: absolute; overflow: hidden; visibility: hidden; }
-      .piece img { position: absolute; width: 1080px; height: 1920px; object-fit: cover; max-width: none; }
-      .shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.3) 0%, rgba(0,0,0,0) 25%, rgba(0,0,0,0) 50%, rgba(0,0,0,.75) 100%); }
-      .shot { position: absolute; inset: 0; overflow: hidden; visibility: hidden; }
-      .shot img { width: 100%; height: 100%; object-fit: cover; display: block; }
-      .strips { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 10px; background: var(--black); visibility: hidden; }
-      .strips div { overflow: hidden; }
-      .strips img { width: 100%; height: 100%; object-fit: cover; display: block; }
-      .me { position: absolute; left: var(--pad); right: var(--pad); top: 1130px; color: #fff; }
-      .me .sign { margin: 0; font-size: 230px; line-height: 1; text-shadow: 0 4px 40px rgba(0,0,0,.6); }
-      .me .cap { font-weight: 600; font-size: 36px; letter-spacing: -0.01em; margin-top: 10px; visibility: hidden; text-shadow: 0 2px 20px rgba(0,0,0,.8); }
-      #glitch { position: absolute; inset: 0; pointer-events: none; }
-      .gl { position: absolute; inset: 0; }
-      .gl > .scene { display: block !important; }
+      .tile .fr, .vcard .fr { position: absolute; left: 14px; bottom: 12px; font-family: var(--mono); font-size: 17px; letter-spacing: 0.08em; color: var(--chrome); text-shadow: 0 1px 8px rgba(0,0,0,.8); }
+      .vrow { position: absolute; left: var(--pad); right: var(--pad); display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+      .vcard .frame { position: relative; aspect-ratio: 9 / 16; }
+      .vcard .meta { display: flex; justify-content: space-between; margin-top: 18px; font-family: var(--mono); font-size: 22px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted-2); }
+      .vcard .meta b { font-weight: 400; color: var(--ice); }
+      .flash { position: absolute; inset: 0; background: #dce6f2; mix-blend-mode: screen; pointer-events: none; z-index: 45; opacity: 0; }
     </style>
   </head>
   <body>
-    <div id="stage"><div id="scenes"></div><div id="glitch"></div></div>
+    <div id="stage">
+      <div class="beam" id="beam1" style="width: 1500px; --a: 0.17"></div>
+      <div class="beam" id="beam2" style="width: 950px; --a: 0.1"></div>
+      <div id="scenes"></div>
+      <div class="logo">dina visuelle</div>
+      <div class="flash" id="flash"></div>
+      <div class="grain" id="grain"></div>
+    </div>
     <script>
       const params = new URLSearchParams(location.search);
       const lang = params.get('lang') === 'en' ? 'en' : 'uk';
       document.documentElement.lang = lang;
 
-      /* ---------- тексти ---------- */
+      /* ---------------- тексти ---------------- */
       const T = {
         uk: {
-          title: [['Мистецтво', 4], ['кадру,', 5], ['який не', 6], ['гортають', 7]],
-          by: 'by', sign: 'Діна',
-          steps: [
-            ['знайти<br/>ідею', 'Концепт під твою мету: охоплення, заявки, продажі.'],
-            ['я сама —<br/>вся команда', 'Ідея, зйомка, монтаж і SMM. Одна людина — весь продакшн.'],
-            ['зняти<br/>кадр', 'Фото, Reels і AI-відео. Від зйомки до монтажу.'],
-            ['змусити<br/>працювати', 'SMM-стратегія і ведення, щоб контент приводив клієнтів.'],
-          ],
-          meCap: 'Діна Кузьміна · креативна продюсерка',
-          final: ['Твій кадр', 'наступний.'],
-          role: '<b>Діна Кузьміна</b><br/>креативна продюсерка і Head&nbsp;of&nbsp;SMM',
-          svc: 'фото · відео · AI · SMM · вебзастосунки',
+          open: ['FR.01 — Dina Visuelle', 'Креативний продакшн · фото · відео · SMM'],
+          whoLabel: 'FR.02 — Хто я',
+          name: 'Діна Кузьміна.',
+          tagline: 'Креативна продюсерка і Head of SMM.',
+          whoText: 'Думаю не лише про кадр, а про охоплення, заявки й продажі.',
+          grids: ['FR.03 — Silver Chains · Iron Crown', 'FR.05 — Afterlight · Concrete', 'FR.07 — Green Room'],
+          step: 'Крок',
+          s1: ['Знайти', 'ідею'], s1Text: 'Концепт під твою мету: охоплення, заявки, продажі.', s1Tags: ['Концепт', 'Референси', 'Мудборд'],
+          s2: ['Я сама —', 'вся команда'], s2Rows: ['Ідея', 'Зйомка', 'Монтаж', 'SMM'],
+          s3: ['Зняти', 'кадр'], s3Text: 'Фото, Reels і AI-відео. Від зйомки до монтажу.', s3Tags: ['Фото', 'Reels', 'AI-відео'],
+          s4: ['Змусити', 'працювати'], s4Text: 'SMM-стратегія, ведення і вебзастосунки, щоб контент приводив клієнтів.', s4Tags: ['SMM', 'Ведення', 'Вебзастосунки'],
+          v1: ['FR.09 — Відео', [['Reels', 'Choose Life'], ['AI-відео', 'French Night']]],
+          v2: ['FR.11 — Бізнес', [['Застосунок', 'Vulchyn Fit'], ['SMM', 'Apollon']]],
+          finalA: 'Твій кадр', finalMark: 'наступний.',
+          finalLine: 'Фото · Відео · AI · SMM · Вебзастосунки',
           cta: 'Посилання в профілі',
           url: 'dina-visuelle.netlify.app',
+          reply: 'Відповідаю протягом 24 годин',
         },
         en: {
-          title: [['The art', 4], ['of the', 4.5], ['frame', 5], ['nobody', 6], ['scrolls', 7], ['past', 7.5]],
-          by: 'by', sign: 'Dina',
-          steps: [
-            ['find the<br/>idea', 'A concept built around your goal: reach, leads, sales.'],
-            ['I am the<br/>whole team', 'Idea, shoot, edit and SMM. One person, the entire production.'],
-            ['shoot the<br/>frame', 'Photo, Reels and AI video. From the shoot to the edit.'],
-            ['make it<br/>work', 'SMM strategy and management that turns content into clients.'],
-          ],
-          meCap: 'Dina Kuzmina · creative producer',
-          final: ['Your frame', 'is next.'],
-          role: '<b>Dina Kuzmina</b><br/>creative producer and Head&nbsp;of&nbsp;SMM',
-          svc: 'photo · video · AI · SMM · web apps',
+          open: ['FR.01 — Dina Visuelle', 'Creative production · photo · video · SMM'],
+          whoLabel: 'FR.02 — Who I am',
+          name: 'Dina Kuzmina.',
+          tagline: 'Creative producer and Head of SMM.',
+          whoText: 'I think beyond the frame — about reach, leads and sales.',
+          grids: ['FR.03 — Silver Chains · Iron Crown', 'FR.05 — Afterlight · Concrete', 'FR.07 — Green Room'],
+          step: 'Step',
+          s1: ['Find the', 'idea'], s1Text: 'A concept built around your goal: reach, leads, sales.', s1Tags: ['Concept', 'References', 'Moodboard'],
+          s2: ['I am the', 'whole team'], s2Rows: ['Idea', 'Shoot', 'Edit', 'SMM'],
+          s3: ['Shoot the', 'frame'], s3Text: 'Photo, Reels and AI video. From the shoot to the edit.', s3Tags: ['Photo', 'Reels', 'AI video'],
+          s4: ['Make it', 'work'], s4Text: 'SMM strategy, management and web apps that turn content into clients.', s4Tags: ['SMM', 'Management', 'Web apps'],
+          v1: ['FR.09 — Video', [['Reels', 'Choose Life'], ['AI video', 'French Night']]],
+          v2: ['FR.11 — Business', [['App', 'Vulchyn Fit'], ['SMM', 'Apollon']]],
+          finalA: 'Your frame', finalMark: 'is next.',
+          finalLine: 'Photo · Video · AI · SMM · Web apps',
           cta: 'Link in bio',
           url: 'dina-visuelle.netlify.app/en',
+          reply: 'I reply within 24 hours',
         },
       };
       const L = T[lang];
 
-      /* ---------- біти треку (с від початку фрагмента; дроп — біт 16) ---------- */
+      /* ---------------- біти треку (с від початку фрагмента; дроп — біт 16) ---------------- */
       const BEATS = [0.00,0.58,1.17,1.77,2.35,2.93,3.42,3.93,4.51,5.11,5.69,6.27,6.85,7.46,8.04,8.62,9.22,9.78,10.41,10.99,11.57,12.15,12.75,13.33,13.94,14.54,15.12,15.70,16.28,16.89,17.47,18.05,18.63,19.21,19.79,20.41,20.99,21.58,22.16,22.74,23.34,23.92,24.52,25.13,25.71,26.29,26.87,27.45,28.05,28.59,29.21,29.82,30.40,31.00,31.58,32.16,32.77,33.37,33.93,34.53,35.11,35.69,36.27,36.88,37.48];
       const B = (k) => {
-        if (k < 0) return k * 0.585;
+        if (k <= 0) return k * 0.585;
         const i = Math.floor(k);
         if (i >= BEATS.length - 1) return BEATS[BEATS.length - 1] + (k - BEATS.length + 1) * 0.585;
         return BEATS[i] + (k - i) * (BEATS[i + 1] - BEATS[i]);
@@ -146,178 +366,174 @@
       window.DURATION = DURATION;
       window.AUDIO_START = 28.51; // секунда треку, з якої починається фрагмент
 
-      /* ---------- фото ---------- */
-      // відкриття: кадр-робота, що складається з уламків
-      const OPEN = 'french-night-frame-21';
-      // сітки — лише роботи (власні фото Діни — окремо, у блоці «я сама — вся команда»)
+      /* ---------------- фото ---------------- */
+      // сітки: кожна — одна гама, лише роботи (фото 2:3 у клітинках 2:3, без обрізання)
       const GRIDS = [
-        ['french-night-frame-13', 'red-lace-img-2156', 'french-night-frame-3', 'dont-blink-cover', 'french-night-frame-8', 'red-lace-img-2168', 'french-night-2-cover', 'french-night-frame-18', 'red-lace-img-2185'],
-        ['afterlight-img-3859', 'concrete-img-2869', 'afterlight-img-3863', 'gym-noir-scrl-0039', 'concrete-img-2901', 'afterlight-img-3867', 'concrete-img-2877', 'gym-noir-img-3406', 'gym-noir-dsc02581'],
-        ['iron-crown-dsc01551', 'silver-chains-img-3824', 'green-room-dsc01316', 'iron-crown-dsc01619', 'choose-life-cover', 'silver-chains-img-3841', 'green-room-img-2467', 'iron-crown-dsc01642', 'silver-chains-img-3828'],
-        ['vulchyn-fit-cover', 'offer-3000-cover', 'vulchyn-fit-screens', 'apollon-vulchyn-cover', 'trainer-portrait-cover', 'vulchyn-fit-reel-cover', 'dina-visuelle-reel-cover', 'inspire-motivate-dominate-cover', 'red-lace-img-2171'],
+        ['silver-chains-img-3841', 'iron-crown-dsc01551', 'silver-chains-img-3824', 'iron-crown-dsc01642', 'silver-chains-img-3839', 'iron-crown-dsc01619'],
+        ['afterlight-img-3863', 'concrete-img-2901', 'afterlight-img-3859', 'concrete-img-2886', 'afterlight-img-3867', 'concrete-img-2869'],
+        ['green-room-dsc01316', 'green-room-dsc01192', 'choose-life-cover', 'green-room-img-2467', 'green-room-dsc01302', 'choose-life-still'],
       ];
-      const ME = ['pages-img-9141', 'pages-img-9152', 'pages-img-9197'];
+      const ME = ['pages-img-9141', 'pages-img-9152', 'pages-img-9197']; // фото Діни — лише в блоці «Хто я»
+      const OPEN = 'silver-chains-img-3841';
 
-      /* ---------- таймлайн (у бітах) ---------- */
-      const PLAN = [
-        [0, 4, 'open'],
-        [4, 12, 'title'],
-        [12, 16, 'grid', { g: 0 }],
-        [16, 20, 'step', { i: 0 }],
-        [20, 24, 'grid', { g: 1 }],
-        [24, 28, 'step', { i: 1 }],
-        [28, 32, 'me'],
-        [32, 36, 'step', { i: 2 }],
-        [36, 40, 'grid', { g: 2 }],
-        [40, 44, 'step', { i: 3 }],
-        [44, 48, 'grid', { g: 3 }],
-        [48, END_BEAT + 1, 'final'],
+      /* ---------------- розмітка ---------------- */
+      const CIRCLE = 'M112 8 C 60 2, 10 18, 8 50 C 6 80, 60 96, 110 94 C 160 92, 196 76, 194 46 C 192 18, 150 4, 92 10';
+      const UNDER = 'M2 20 C 50 12, 110 24, 160 14 C 178 11, 192 15, 198 13';
+      const mk = (type, text, b) =>
+        `<span class="mk mk--${type}">${text}<svg viewBox="${type === 'circle' ? '0 0 200 100' : '0 0 200 30'}" preserveAspectRatio="none"><path data-fx="draw" data-b="${b}" d="${type === 'circle' ? CIRCLE : UNDER}" vector-effect="non-scaling-stroke"/></svg></span>`;
+      const corners = '<div class="corners"><i></i><i></i><i></i><i></i></div>';
+
+      const grid = (g, from) => `
+        <p class="label" data-fx="reveal" data-b="${from}" style="position:absolute;left:var(--pad);top:400px;margin:0">${L.grids[g]}</p>
+        <div class="grid" style="top:470px">${GRIDS[g].map((n, k) => `<div class="tile" data-fx="wipe" data-b="${from + 0.2 + k * 0.4}"><img src="img/${n}.jpg" alt=""><span class="fr">FR.S0${k + 1}</span></div>`).join('')}</div>`;
+
+      const step = (n, title, mark, b, body) => `
+        <div style="position:absolute;left:var(--pad);right:var(--pad);top:600px">
+          <p class="label" data-fx="reveal" data-b="${b}" style="margin:0 0 30px">${L.step} 0${n} / 04</p>
+          <h2 class="h" data-fx="reveal" data-b="${b}" style="font-size:150px;line-height:.98">${title[0]}<br/>${mk(mark, title[1], b + 1)}</h2>
+          ${body}
+        </div>`;
+      const tags = (list, b) => `<div class="pills" style="margin-top:56px">${list.map((s, i) => `<span class="pill" data-fx="reveal" data-b="${b + i * 0.5}">${s}</span>`).join('')}</div>`;
+      const text = (s, b) => `<p class="muted" data-fx="reveal" data-b="${b}" style="margin:48px 0 0;font-size:42px;line-height:1.35;max-width:880px">${s}</p>`;
+
+      const vrow = ([label, items], clips, from) => `
+        <p class="label" data-fx="reveal" data-b="${from}" style="position:absolute;left:var(--pad);top:340px;margin:0">${label}</p>
+        <div class="vrow" style="top:410px">${items.map(([k, t], i) => `
+          <div class="vcard" data-fx="reveal" data-b="${from + 0.3 + i * 0.6}">
+            <div class="frame"><img data-fx="clip" data-clip="${clips[i]}" data-b="${from}" alt="">${''}</div>
+            <div class="meta"><b>${k}</b><span>${t}</span></div>
+          </div>`).join('')}</div>`;
+
+      /* ---------------- сцени: [від біта, до біта, HTML] ---------------- */
+      const SCENES = [
+        [0, 4, `
+          <div class="frame" data-fx="open" data-b="0" style="inset:0"><img data-fx="zoom" data-from="1.16" src="img/${OPEN}.jpg" style="object-position:50% 25%" alt=""></div>
+          <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,7,11,.55),transparent 28%,transparent 55%,rgba(5,7,11,.9)),rgba(5,7,11,.2)"></div>
+          <div style="position:absolute;left:var(--pad);right:var(--pad);top:1240px">
+            <p class="label" data-fx="type" data-b="0.6" data-dur="0.8" style="margin:0 0 10px">${L.open[0]}</p>
+            <p class="label" data-fx="type" data-b="1.4" data-dur="1.0" style="margin:0;color:var(--muted-2)">${L.open[1]}</p>
+          </div>`],
+        [4, 12, `
+          <div class="frame" data-fx="reveal" data-b="4" style="left:var(--pad);top:270px;width:560px;height:840px">
+            ${ME.map((n, i) => `<img data-fx="xfade" data-b="${4 + i * 2.67}" src="img/${n}.jpg" alt="">`).join('')}
+          </div>
+          <div data-fx="reveal" data-b="4.3" style="position:absolute;left:var(--pad);top:270px;width:560px;height:840px">${corners}</div>
+          <div style="position:absolute;left:680px;top:270px;width:324px">
+            <p class="label" data-fx="type" data-b="4.5" data-dur="0.8" style="margin:0;font-size:24px">${L.whoLabel}</p>
+            <div style="position:relative;margin-top:24px;height:30px">${ME.map((n, i) => `<p class="mono" data-fx="only" data-b="${4 + i * 2.67}" data-until="${i < 2 ? 4 + (i + 1) * 2.67 : 99}" style="position:absolute;margin:0;font-size:22px;color:var(--muted-2)">0${i + 1} / 03</p>`).join('')}</div>
+          </div>
+          <div style="position:absolute;left:var(--pad);right:var(--pad);top:1160px">
+            <h2 class="h" data-fx="reveal" data-b="5" style="font-size:128px">${L.name}</h2>
+            <p data-fx="reveal" data-b="6" style="margin:22px 0 0;font-size:42px;font-weight:500">${L.tagline}</p>
+            <p class="muted" data-fx="reveal" data-b="8" style="margin:14px 0 0;font-size:34px;line-height:1.35;max-width:880px">${L.whoText}</p>
+          </div>`],
+        [12, 16, grid(0, 12)],
+        [16, 20, step(1, L.s1, 'circle', 16, text(L.s1Text, 17) + tags(L.s1Tags, 18))],
+        [20, 24, grid(1, 20)],
+        [24, 28, step(2, L.s2, 'underline', 24, `<div class="rows" style="margin-top:56px">${L.s2Rows.map((r, i) => `<div class="irow" data-fx="reveal" data-b="${25 + i * 0.5}"><span class="mono">0${i + 1}</span><span class="n">${r}</span></div>`).join('')}</div>`)],
+        [28, 32, grid(2, 28)],
+        [32, 36, step(3, L.s3, 'circle', 32, text(L.s3Text, 33) + tags(L.s3Tags, 34))],
+        [36, 40, vrow(L.v1, ['choose-life', 'french-night'], 36)],
+        [40, 44, step(4, L.s4, 'underline', 40, text(L.s4Text, 41) + tags(L.s4Tags, 42))],
+        [44, 48, vrow(L.v2, ['vulchyn-fit-reel', 'apollon-vulchyn'], 44)],
+        [48, END_BEAT, `
+          <div style="position:absolute;left:var(--pad);right:var(--pad);top:560px;text-align:center">
+            <h2 class="h" data-fx="reveal" data-b="48" style="font-size:176px;line-height:.95">${L.finalA}<br/>${mk('underline', L.finalMark, 49)}</h2>
+            <p class="mono" data-fx="reveal" data-b="50" style="margin:86px 0 0;font-size:27px;color:var(--muted-2)">${L.finalLine}</p>
+            <div data-fx="reveal" data-b="51" style="margin-top:70px"><span class="btn">${L.cta} <span style="font-size:42px">↗</span></span></div>
+            <p class="mono" data-fx="reveal" data-b="52" style="margin:44px 0 0;font-size:34px;color:var(--ice);text-transform:none;letter-spacing:.04em">${L.url}</p>
+            <p class="mono" data-fx="reveal" data-b="52.5" style="margin:22px 0 0;font-size:24px;color:var(--muted-2);text-transform:none;letter-spacing:.04em">${L.reply}</p>
+          </div>
+          <div class="wordmark" data-fx="reveal" data-b="49">visuelle</div>`],
       ];
-      // глітч-розриви (біти)
-      const GLITCH = [3.5, 16, 24, 29, 30, 31, 32, 40, 48];
-
-      // детермінований «випадок», щоб кожен рендер був однаковий
-      const rng = (seed) => () => {
-        seed |= 0; seed = (seed + 0x6d2b79f5) | 0;
-        let x = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-        x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x;
-        return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
-      };
 
       const root = document.getElementById('scenes');
-      const scenes = PLAN.map(([from, to, type, d = {}], si) => {
+      const scenes = SCENES.map(([from, to, html]) => {
         const el = document.createElement('div');
-        el.className = 'scene ' + (type === 'step' ? 'grey' : 'black');
-        const ev = []; // [біт, елемент, ефект, параметри]
-        const r = rng(si * 101 + 7);
-        if (type === 'open') {
-          // 4×6 уламків одного кадру злітаються з різних боків
-          const cols = 4, rows = 6, w = 1080 / cols, h = 1920 / rows;
-          let html = '';
-          for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++)
-            html += `<div class="piece" style="left:${x * w}px;top:${y * h}px;width:${w}px;height:${h}px"><img src="img/${OPEN}.jpg" style="left:${-x * w}px;top:${-y * h}px" alt=""></div>`;
-          el.innerHTML = html + '<div class="shade" style="opacity:.5"></div>';
-          const pieces = [...el.querySelectorAll('.piece')];
-          const order = pieces.map((p, k) => [r(), k]).sort((a, b) => a[0] - b[0]).map((a) => a[1]);
-          order.forEach((k, n) => ev.push([-0.6 + n * 0.13, pieces[k], 'fly', { dx: (r() - 0.5) * 1400, dy: (r() - 0.5) * 2200, s: 0.4 + r() * 0.4, dur: 0.5 }]));
-        } else if (type === 'grid') {
-          el.innerHTML = `<div class="grid">${GRIDS[d.g].map((n) => `<div class="tile"><img src="img/${n}.jpg" alt=""></div>`).join('')}</div>`;
-          const tiles = [...el.querySelectorAll('.tile')];
-          const order = tiles.map((p, k) => [r(), k]).sort((a, b) => a[0] - b[0]).map((a) => a[1]);
-          order.forEach((k, n) => {
-            const col = k % 3, row = Math.floor(k / 3);
-            ev.push([from + n * 0.3, tiles[k], 'fly', { dx: (r() - 0.5) * 900, dy: (r() - 0.5) * 1300, s: 0.45 + r() * 0.3, dur: 0.4 }]);
-            ev.push([to - 0.35, tiles[k], 'scatter', { dx: (col - 1) * 700 + (r() - 0.5) * 200, dy: (row - 1) * 900 + (r() - 0.5) * 200 }]);
-          });
-        } else if (type === 'title') {
-          el.innerHTML = `<div class="title">${L.title.map(([w]) => `<span class="w">${w}</span>`).join('')}<span class="w by">${L.by}<span class="sign">${L.sign}</span></span></div>`;
-          const ws = el.querySelectorAll('.w');
-          L.title.forEach(([, b], k) => ev.push([b, ws[k], 'show']));
-          ev.push([8, ws[ws.length - 1], 'show']);
-          ev.push([8.5, el.querySelector('.sign'), 'draw']);
-        } else if (type === 'step') {
-          const [h, p] = L.steps[d.i];
-          el.innerHTML = `<div class="step"><div class="n">0${d.i + 1}</div><h2>${h}</h2><p>${p}</p></div>`;
-          ev.push([from, el.querySelector('h2'), 'show'], [from + 1, el.querySelector('p'), 'show']);
-        } else if (type === 'me') {
-          // швидка серія фото Діни: по біту на кадр, потім триптих
-          el.innerHTML = `${ME.map((n) => `<div class="shot"><img src="img/${n}.jpg" alt=""></div>`).join('')}
-            <div class="strips">${ME.map((n) => `<div><img src="img/${n}.jpg" alt=""></div>`).join('')}</div>
-            <div class="shade"></div>
-            <div class="me"><span class="sign">${L.sign}</span><div class="cap">${L.meCap}</div></div>`;
-          const shots = el.querySelectorAll('.shot');
-          shots.forEach((s, k) => ev.push([from + k, s, 'shot', { until: from + 3 }]));
-          const strips = el.querySelector('.strips');
-          ev.push([from + 3, strips, 'show']);
-          [...strips.children].forEach((s, k) => ev.push([from + 3 + k * 0.15, s, 'fly', { dx: 0, dy: (k % 2 ? 1 : -1) * 1900, s: 1, dur: 0.35 }]));
-          ev.push([from + 0.5, el.querySelector('.me .sign'), 'draw'], [from + 1.5, el.querySelector('.cap'), 'show']);
-        } else if (type === 'final') {
-          el.innerHTML = `<div class="final">
-            <span class="w">${L.final[0]}</span><span class="w">${L.final[1]}</span>
-            <span class="sign">${L.sign}</span>
-            <div class="meta"><div class="role">${L.role}</div><div class="svc">${L.svc}</div></div>
-            <div class="cta">${L.cta} <span>↗</span></div>
-            <div class="url">${L.url}</div></div>`;
-          const ws = el.querySelectorAll('.w');
-          ev.push([48, ws[0], 'show'], [49, ws[1], 'show'], [50, el.querySelector('.sign'), 'draw']);
-          ev.push([51.5, el.querySelector('.meta'), 'show'], [52.5, el.querySelector('.cta'), 'show'], [53, el.querySelector('.url'), 'show']);
-        }
+        el.className = 'scene';
+        el.innerHTML = html;
         root.append(el);
-        return { from, to, el, ev };
+        return { from, to, el, items: [...el.querySelectorAll('[data-fx]')] };
       });
+      document.querySelectorAll('[data-fx="type"]').forEach((p) => (p.dataset.full = p.textContent));
 
+      /* ---------------- рух ---------------- */
       const clamp = (v) => Math.max(0, Math.min(1, v));
       const ease = (x) => 1 - Math.pow(1 - x, 3);
-      const easeIn = (x) => x * x * x;
-      const glayer = document.getElementById('glitch');
+      const easeIO = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+      const X = 0.45; // тривалість переходу між сценами, с
 
       function seek(t) {
-        for (const sc of scenes) {
-          const vis = t >= B(sc.from) - 1e-4 && t < B(sc.to) - 1e-4;
+        // промені світла пливуть, зерно стрибає — як на сайті
+        const b1 = document.getElementById('beam1'), b2 = document.getElementById('beam2');
+        b1.style.left = 62 + 10 * Math.sin(t / 4) + '%';
+        b1.style.top = 34 + 6 * Math.cos(t / 5) + '%';
+        b2.style.left = 22 + 8 * Math.cos(t / 3.5) + '%';
+        b2.style.top = 76 + 5 * Math.sin(t / 4.5) + '%';
+        const g = [[0, 0], [-3, 2], [2, -3], [-2, -1], [3, 3], [1, -2]][Math.floor(t * 5) % 6];
+        document.getElementById('grain').style.transform = `translate(${g[0]}%, ${g[1]}%)`;
+        // легкий спалах світла на дропі
+        const fl = t - B(16);
+        document.getElementById('flash').style.opacity = fl >= 0 && fl < 0.5 ? 0.35 * (1 - fl / 0.5) : 0;
+
+        scenes.forEach((sc, idx) => {
+          const s = B(sc.from), e = B(sc.to);
+          const last = idx === scenes.length - 1;
+          const vis = t >= s - 1e-4 && (last || t < e + X);
           sc.el.style.display = vis ? 'block' : 'none';
-          if (!vis) continue;
-          for (const [b, node, fx, o = {}] of sc.ev) {
-            const lt = t - B(b);
-            const on = lt >= -1e-4;
-            if (fx === 'show') {
-              // слово «влітає» з розмиття
-              const p = ease(clamp(lt / 0.18));
-              node.style.visibility = on ? 'visible' : 'hidden';
-              node.style.opacity = p;
-              node.style.filter = p < 1 ? `blur(${(1 - p) * 14}px)` : '';
-              node.style.transform = p < 1 ? `translateY(${(1 - p) * 26}px)` : '';
-            } else if (fx === 'fly') {
-              const p = ease(clamp(lt / o.dur));
-              node.style.visibility = on ? 'visible' : 'hidden';
-              node.style.transform = `translate(${(1 - p) * o.dx}px, ${(1 - p) * o.dy}px) scale(${o.s + (1 - o.s) * p})`;
-              node.style.setProperty('--ol', on ? (1 - p) * 0.8 : 0);
-              const img = node.querySelector('img');
-              if (img && node.classList.contains('tile')) img.style.transform = `scale(${1.15 - 0.15 * ease(clamp(lt / 1.2))})`;
-            } else if (fx === 'scatter') {
-              if (lt < 0) continue;
-              const p = easeIn(clamp(lt / (B(sc.to) - B(b))));
-              node.style.transform = `translate(${p * o.dx}px, ${p * o.dy}px) scale(${1 + p * 0.25})`;
-              node.style.opacity = 1 - p * 0.6;
-            } else if (fx === 'shot') {
-              const vis2 = on && t < B(b + 1) - 1e-4;
-              node.style.visibility = vis2 ? 'visible' : 'hidden';
-              node.firstChild.style.transform = `scale(${1.12 - 0.12 * ease(clamp(lt / (B(b + 1) - B(b))))})`;
+          if (!vis) return;
+          const inP = sc.from === 0 ? 1 : ease(clamp((t - s) / X));
+          const outP = last ? 0 : ease(clamp((t - e) / X));
+          sc.el.style.opacity = inP * (1 - outP);
+          sc.el.style.filter = inP < 1 || outP > 0 ? `blur(${(1 - inP) * 14 + outP * 18}px)` : '';
+          sc.el.style.transform = `translateX(${outP * -40}px)`;
+          sc.el.style.zIndex = idx;
+          for (const it of sc.items) {
+            const lt = t - B(parseFloat(it.dataset.b || sc.from));
+            const fx = it.dataset.fx;
+            if (fx === 'reveal') {
+              const p = ease(clamp(lt / 0.9));
+              it.style.opacity = p;
+              it.style.filter = p < 1 ? `blur(${(1 - p) * 16}px)` : '';
+              it.style.transform = p < 1 ? `translateX(${(1 - p) * -34}px)` : '';
+            } else if (fx === 'type') {
+              const full = it.dataset.full;
+              const n = Math.round(full.length * clamp(lt / parseFloat(it.dataset.dur || '1')));
+              it.textContent = full.slice(0, n) + (n > 0 && n < full.length ? '▍' : '');
+              it.style.visibility = n > 0 ? 'visible' : 'hidden';
             } else if (fx === 'draw') {
-              // підпис «пишеться» зліва направо
-              const p = ease(clamp(lt / (B(b + 1.5) - B(b))));
-              node.style.clipPath = `inset(-40% ${100 - p * 100}% -40% -10%)`;
+              const p = ease(clamp(lt / 1.2));
+              it.closest('svg').style.clipPath = `inset(-30% ${100 - p * 140}% -30% -30%)`;
+            } else if (fx === 'zoom') {
+              const from = parseFloat(it.dataset.from || '1.1');
+              it.style.transform = `scale(${from - (from - 1) * clamp((t - s) / (e + X - s))})`;
+            } else if (fx === 'open') {
+              // кадр розкривається від центру
+              const p = easeIO(clamp(lt / 1.1));
+              it.style.clipPath = `inset(${(1 - p) * 46}% ${(1 - p) * 30}% ${(1 - p) * 46}% ${(1 - p) * 30}%)`;
+            } else if (fx === 'wipe') {
+              // плитка «проявляється» знизу вгору, фото всередині повільно осідає
+              const p = easeIO(clamp(lt / 0.55));
+              it.style.clipPath = `inset(${(1 - p) * 100}% 0 0 0)`;
+              it.firstChild.style.transform = `scale(${1.14 - 0.14 * ease(clamp(lt / 1.6))})`;
+            } else if (fx === 'only') {
+              it.style.visibility = lt >= 0 && t < B(parseFloat(it.dataset.until)) ? 'visible' : 'hidden';
+            } else if (fx === 'xfade') {
+              it.style.opacity = lt < 0 ? 0 : ease(clamp(lt / 0.45));
+            } else if (fx === 'clip') {
+              const f = Math.max(1, Math.min(96, 1 + Math.floor(Math.max(0, t - s) * 30)));
+              const src = `clips/${it.dataset.clip}/f${String(f).padStart(3, '0')}.jpg`;
+              if (it.getAttribute('src') !== src) it.setAttribute('src', src);
             }
           }
-        }
-        glitch(t);
-        // фінал гасне разом із музикою
+        });
         const fade = clamp((t - (DURATION - 0.9)) / 0.9);
-        document.getElementById('scenes').style.filter = fade ? `brightness(${1 - fade})` : '';
+        root.style.filter = fade ? `brightness(${1 - fade})` : '';
       }
-
-      // глітч: смуги кадру зсуваються вбік, як у dina_visuelle_reel
-      function glitch(t) {
-        glayer.innerHTML = '';
-        const g = GLITCH.find((b) => t >= B(b) - 0.05 && t < B(b) + 0.17);
-        if (g === undefined) return;
-        const r = rng(Math.floor(t * 30) * 7919 + 13);
-        const vis = scenes.filter((s) => s.el.style.display === 'block');
-        for (let i = 0; i < 7; i++) {
-          const y = r() * 96, h = 1.5 + r() * 9;
-          const wrap = document.createElement('div');
-          wrap.className = 'gl';
-          wrap.style.clipPath = `inset(${y}% 0 ${Math.max(0, 100 - y - h)}% 0)`;
-          wrap.style.transform = `translateX(${(r() - 0.5) * 220}px)`;
-          if (i % 3 === 0) wrap.style.filter = `hue-rotate(${r() * 360}deg) saturate(2)`;
-          vis.forEach((s) => wrap.append(s.el.cloneNode(true)));
-          glayer.append(wrap);
-        }
-      }
-
       window.seek = seek;
-      window.ready = document.fonts.ready
-        .then(() => document.fonts.load('190px "Marck Script"', L.sign))
-        .then(() => Promise.all([...document.images].map((i) => (i.complete ? 0 : new Promise((r) => (i.onload = i.onerror = r))))));
+      window.ready = document.fonts.ready.then(() =>
+        Promise.all([...document.images].map((i) => (!i.getAttribute('src') || i.complete ? 0 : new Promise((r) => (i.onload = i.onerror = r))))),
+      );
 
       const tParam = params.get('t');
       if (tParam !== null) window.ready.then(() => seek(parseFloat(tParam)));

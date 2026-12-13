@@ -16,6 +16,16 @@ const audio = path.join(__dirname, 'audio/track.mp3');
 fs.rmSync(dir, { recursive: true, force: true });
 fs.mkdirSync(dir, { recursive: true });
 
+// кадри відеокліпів для карток (беруться з відео сайту; у git не зберігаються)
+const CLIPS = { 'choose-life': 6.0, 'french-night': 7.2, 'vulchyn-fit-reel': 6.2, 'apollon-vulchyn': 8.6 };
+for (const [name, start] of Object.entries(CLIPS)) {
+  const cdir = path.join(__dirname, 'clips', name);
+  if (fs.existsSync(path.join(cdir, 'f096.jpg'))) continue;
+  fs.mkdirSync(cdir, { recursive: true });
+  execFileSync('ffmpeg', ['-v', 'error', '-y', '-ss', String(start), '-t', '3.2', '-i', path.resolve(__dirname, '../../public/video-files', name + '.mp4'),
+    '-vf', 'fps=30,scale=480:-2', '-q:v', '4', path.join(cdir, 'f%03d.jpg')]);
+}
+
 (async () => {
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
