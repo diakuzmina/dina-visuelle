@@ -9,7 +9,7 @@ import Base from '@/layouts/Base.astro';
 import Beam from '@/components/Beam.astro';
 import Photo from '@/components/Photo.astro';
 import Lightbox from '@/components/Lightbox.astro';
-import { getCases, getUi, caseText, langFromUrl, localize } from '@/lib/content';
+import { getCases, getVideos, getUi, caseText, langFromUrl, localize } from '@/lib/content';
 
 export async function getStaticPaths() {
   const cases = await getCases();
@@ -35,7 +35,10 @@ const frames = [
 ];
 const big = await Promise.all(frames.map((f) => getImage({ src: f.photo, width: Math.min(2000, f.photo.width), format: 'webp', quality: 82 })));
 const lb = frames.map((f, i) => ({ src: big[i].src, alt: f.alt, cap: `${d.frame} · ${t.title}` }));
-const poster = d.video && d.cover ? (await getImage({ src: d.cover, width: Math.min(1080, d.cover.width), format: 'webp', quality: 80 })).src : undefined;
+// обкладинка плеєра: якщо це відео є в розділі «Відео» — його вертикальна обкладинка, інакше обкладинка кейсу
+const videoCover = d.video ? (await getVideos()).find((v) => v.data.file === d.video)?.data.cover : undefined;
+const posterSrc = videoCover ?? d.cover;
+const poster = d.video && posterSrc ? (await getImage({ src: posterSrc, width: Math.min(1080, posterSrc.width), format: 'webp', quality: 80 })).src : undefined;
 const ogImage = d.cover ? (await getImage({ src: d.cover, width: 1200, height: 630, fit: 'cover', format: 'jpg', quality: 80 })).src : undefined;
 ---
 

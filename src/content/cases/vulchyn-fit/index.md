@@ -3,7 +3,7 @@ slug: "vulchyn-fit"
 frame: "FR.12"
 categories: ["apps"]
 cover: "./cover.jpg"
-video: ""
+video: "/video-files/vulchyn-fit-reel.mp4"
 link: "https://vulchynfit.lovable.app"
 gallery:
   - photo: "./screens.jpg"
