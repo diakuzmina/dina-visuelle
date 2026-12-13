@@ -25,7 +25,7 @@ fs.mkdirSync(dir, { recursive: true });
   const stage = page.locator('#stage');
   const times = only.length ? only : Array.from({ length: Math.round(duration * FPS) }, (_, i) => i / FPS);
   for (let i = 0; i < times.length; i++) {
-    await page.evaluate((t) => window.seek(t), times[i]);
+    await page.evaluate(async (t) => { window.seek(t); await Promise.all([...document.images].map((im) => im.decode().catch(() => {}))); }, times[i]);
     const file = only.length ? `t${times[i]}.png` : `f${String(i).padStart(5, '0')}.jpg`;
     await stage.screenshot({ path: path.join(dir, file), ...(only.length ? {} : { type: 'jpeg', quality: 92 }) });
     if (!only.length && i % 150 === 0) console.log(`${lang}: ${i}/${times.length}`);

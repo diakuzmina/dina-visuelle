@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
-  Ріл «Діна як продюсерка» (9:16, 1080×1920), у стилі мудборд-рілу:
-  сітки 3×3 робіт, що спалахують по клітинці, і картки кроків. Усі події прив'язані до бітів треку.
+  Ріл «Діна як продюсерка» (9:16, 1080×1920): мудборд-картки + динаміка dina_visuelle_reel —
+  кадр складається з уламків, сітки робіт злітаються й розлітаються, глітч на склейках. Усі події прив'язані до бітів треку.
   Відкрити: producer.html?lang=uk|en; ?t=5.2 — кадр на 5.2 с; без t — програється (без звуку).
   Рендер у MP4 зі звуком: node promo/producer/render.cjs uk|en (див. promo/README.md).
 -->
@@ -57,6 +57,7 @@
       .step h2 { font-weight: 800; font-size: 132px; line-height: 0.9; letter-spacing: -0.05em; }
       .step p { margin-top: 34px; font-weight: 500; font-size: 36px; line-height: 1.3; letter-spacing: -0.01em; max-width: 800px; visibility: hidden; }
 
+
       /* фінал */
       .final { position: absolute; left: var(--pad); right: var(--pad); top: 420px; }
       .final .w { display: block; font-weight: 800; font-size: 160px; line-height: 0.92; letter-spacing: -0.05em; visibility: hidden; }
@@ -67,10 +68,29 @@
       .final .svc { margin-top: 14px; font-weight: 500; font-size: 30px; color: #8a8a8a; letter-spacing: 0.01em; }
       .final .cta { margin-top: 64px; display: inline-flex; align-items: center; gap: 18px; background: #fff; color: #000; border-radius: 999px; padding: 26px 46px; font-weight: 700; font-size: 40px; letter-spacing: -0.02em; visibility: hidden; }
       .final .url { margin-top: 28px; font-weight: 500; font-size: 32px; color: #bdbdbd; visibility: hidden; }
+
+      /* динаміка */
+      .grid { padding: 10px; gap: 10px; }
+      .tile { position: relative; }
+      .tile::after, .piece::after { content: ''; position: absolute; inset: 0; border: 2px solid rgba(255, 255, 255, var(--ol, 0)); pointer-events: none; }
+      .piece { position: absolute; overflow: hidden; visibility: hidden; }
+      .piece img { position: absolute; width: 1080px; height: 1920px; object-fit: cover; max-width: none; }
+      .shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.3) 0%, rgba(0,0,0,0) 25%, rgba(0,0,0,0) 50%, rgba(0,0,0,.75) 100%); }
+      .shot { position: absolute; inset: 0; overflow: hidden; visibility: hidden; }
+      .shot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+      .strips { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 10px; background: var(--black); visibility: hidden; }
+      .strips div { overflow: hidden; }
+      .strips img { width: 100%; height: 100%; object-fit: cover; display: block; }
+      .me { position: absolute; left: var(--pad); right: var(--pad); top: 1130px; color: #fff; }
+      .me .sign { margin: 0; font-size: 230px; line-height: 1; text-shadow: 0 4px 40px rgba(0,0,0,.6); }
+      .me .cap { font-weight: 600; font-size: 36px; letter-spacing: -0.01em; margin-top: 10px; visibility: hidden; text-shadow: 0 2px 20px rgba(0,0,0,.8); }
+      #glitch { position: absolute; inset: 0; pointer-events: none; }
+      .gl { position: absolute; inset: 0; }
+      .gl > .scene { display: block !important; }
     </style>
   </head>
   <body>
-    <div id="stage"></div>
+    <div id="stage"><div id="scenes"></div><div id="glitch"></div></div>
     <script>
       const params = new URLSearchParams(location.search);
       const lang = params.get('lang') === 'en' ? 'en' : 'uk';
@@ -83,10 +103,11 @@
           by: 'by', sign: 'Діна',
           steps: [
             ['знайти<br/>ідею', 'Концепт під твою мету: охоплення, заявки, продажі.'],
-            ['зібрати<br/>команду', 'Локація, стиль, світло, моделі. Я все організую.'],
+            ['я сама —<br/>вся команда', 'Ідея, зйомка, монтаж і SMM. Одна людина — весь продакшн.'],
             ['зняти<br/>кадр', 'Фото, Reels і AI-відео. Від зйомки до монтажу.'],
             ['змусити<br/>працювати', 'SMM-стратегія і ведення, щоб контент приводив клієнтів.'],
           ],
+          meCap: 'Діна Кузьміна · креативна продюсерка',
           final: ['Твій кадр', 'наступний.'],
           role: '<b>Діна Кузьміна</b><br/>креативна продюсерка і Head&nbsp;of&nbsp;SMM',
           svc: 'фото · відео · AI · SMM · вебзастосунки',
@@ -98,10 +119,11 @@
           by: 'by', sign: 'Dina',
           steps: [
             ['find the<br/>idea', 'A concept built around your goal: reach, leads, sales.'],
-            ['build the<br/>team', 'Location, styling, light, models. I handle it all.'],
+            ['I am the<br/>whole team', 'Idea, shoot, edit and SMM. One person, the entire production.'],
             ['shoot the<br/>frame', 'Photo, Reels and AI video. From the shoot to the edit.'],
             ['make it<br/>work', 'SMM strategy and management that turns content into clients.'],
           ],
+          meCap: 'Dina Kuzmina · creative producer',
           final: ['Your frame', 'is next.'],
           role: '<b>Dina Kuzmina</b><br/>creative producer and Head&nbsp;of&nbsp;SMM',
           svc: 'photo · video · AI · SMM · web apps',
@@ -114,6 +136,7 @@
       /* ---------- біти треку (с від початку фрагмента; дроп — біт 16) ---------- */
       const BEATS = [0.00,0.58,1.17,1.77,2.35,2.93,3.42,3.93,4.51,5.11,5.69,6.27,6.85,7.46,8.04,8.62,9.22,9.78,10.41,10.99,11.57,12.15,12.75,13.33,13.94,14.54,15.12,15.70,16.28,16.89,17.47,18.05,18.63,19.21,19.79,20.41,20.99,21.58,22.16,22.74,23.34,23.92,24.52,25.13,25.71,26.29,26.87,27.45,28.05,28.59,29.21,29.82,30.40,31.00,31.58,32.16,32.77,33.37,33.93,34.53,35.11,35.69,36.27,36.88,37.48];
       const B = (k) => {
+        if (k < 0) return k * 0.585;
         const i = Math.floor(k);
         if (i >= BEATS.length - 1) return BEATS[BEATS.length - 1] + (k - BEATS.length + 1) * 0.585;
         return BEATS[i] + (k - i) * (BEATS[i + 1] - BEATS[i]);
@@ -123,45 +146,69 @@
       window.DURATION = DURATION;
       window.AUDIO_START = 28.51; // секунда треку, з якої починається фрагмент
 
-      /* ---------- сітки робіт ---------- */
+      /* ---------- фото ---------- */
+      // відкриття: кадр-робота, що складається з уламків
+      const OPEN = 'french-night-frame-21';
+      // сітки — лише роботи (власні фото Діни — окремо, у блоці «я сама — вся команда»)
       const GRIDS = [
-        ['iron-crown-dsc01551', 'afterlight-img-3863', 'french-night-frame-21', 'silver-chains-img-3841', 'pages-img-9141', 'green-room-dsc01316', 'red-lace-img-2185', 'concrete-img-2901', 'gym-noir-img-3406'],
-        ['french-night-frame-13', 'red-lace-img-2156', 'french-night-frame-3', 'dont-blink-cover', 'french-night-frame-8', 'red-lace-img-2168', 'french-night-2-cover', 'french-night-frame-18', 'french-night-cover'],
-        ['afterlight-img-3859', 'concrete-img-2869', 'afterlight-img-3866', 'gym-noir-scrl-0039', 'concrete-img-2886', 'afterlight-img-3867', 'concrete-img-2877', 'red-lace-img-2171', 'gym-noir-img-3392'],
-        ['iron-crown-dsc01579', 'silver-chains-img-3824', 'iron-crown-dsc01619', 'silver-chains-img-3838', 'trainer-portrait-cover', 'silver-chains-img-3828', 'iron-crown-dsc01642', 'gym-noir-dsc02581', 'silver-chains-img-3839'],
-        ['green-room-dsc01192', 'pages-img-9152', 'green-room-img-2467', 'choose-life-cover', 'pages-img-9197', 'inspire-motivate-dominate-cover', 'green-room-dsc01302', 'kinoproby-cover', 'dina-visuelle-reel-cover'],
-        ['vulchyn-fit-cover', 'offer-3000-cover', 'vulchyn-fit-screens', 'apollon-vulchyn-cover', 'trainer-portrait-photo', 'vulchyn-fit-reel-cover', 'french-night-frame-21', 'pages-img-9141', 'silver-chains-img-3841'],
+        ['french-night-frame-13', 'red-lace-img-2156', 'french-night-frame-3', 'dont-blink-cover', 'french-night-frame-8', 'red-lace-img-2168', 'french-night-2-cover', 'french-night-frame-18', 'red-lace-img-2185'],
+        ['afterlight-img-3859', 'concrete-img-2869', 'afterlight-img-3863', 'gym-noir-scrl-0039', 'concrete-img-2901', 'afterlight-img-3867', 'concrete-img-2877', 'gym-noir-img-3406', 'gym-noir-dsc02581'],
+        ['iron-crown-dsc01551', 'silver-chains-img-3824', 'green-room-dsc01316', 'iron-crown-dsc01619', 'choose-life-cover', 'silver-chains-img-3841', 'green-room-img-2467', 'iron-crown-dsc01642', 'silver-chains-img-3828'],
+        ['vulchyn-fit-cover', 'offer-3000-cover', 'vulchyn-fit-screens', 'apollon-vulchyn-cover', 'trainer-portrait-cover', 'vulchyn-fit-reel-cover', 'dina-visuelle-reel-cover', 'inspire-motivate-dominate-cover', 'red-lace-img-2171'],
       ];
-      // порядок спалахів клітинок (індекси 0–8), щоб сітка наповнювалась «врозкид», як у мудборді
-      const ORDERS = [[4, 0, 8, 2, 6, 1, 7, 3, 5], [0, 4, 8, 6, 2, 3, 5, 1, 7], [1, 3, 5, 7, 4, 0, 8, 2, 6], [2, 6, 4, 0, 8, 5, 3, 7, 1], [3, 1, 5, 7, 0, 8, 4, 6, 2], [4, 2, 6, 0, 8, 3, 5, 1, 7]];
+      const ME = ['pages-img-9141', 'pages-img-9152', 'pages-img-9197'];
 
       /* ---------- таймлайн (у бітах) ---------- */
-      // [від, до, тип, дані]
       const PLAN = [
-        [0, 4, 'grid', { g: 0, every: 0.25 }],
+        [0, 4, 'open'],
         [4, 12, 'title'],
-        [12, 16, 'grid', { g: 1, every: 0.375 }],
+        [12, 16, 'grid', { g: 0 }],
         [16, 20, 'step', { i: 0 }],
-        [20, 24, 'grid', { g: 2, every: 0.375 }],
+        [20, 24, 'grid', { g: 1 }],
         [24, 28, 'step', { i: 1 }],
-        [28, 32, 'grid', { g: 3, every: 0.375 }],
+        [28, 32, 'me'],
         [32, 36, 'step', { i: 2 }],
-        [36, 40, 'grid', { g: 4, every: 0.375 }],
+        [36, 40, 'grid', { g: 2 }],
         [40, 44, 'step', { i: 3 }],
-        [44, 48, 'grid', { g: 5, every: 0.375 }],
+        [44, 48, 'grid', { g: 3 }],
         [48, END_BEAT + 1, 'final'],
       ];
+      // глітч-розриви (біти)
+      const GLITCH = [3.5, 16, 24, 29, 30, 31, 32, 40, 48];
 
-      const stage = document.getElementById('stage');
-      const scenes = PLAN.map(([from, to, type, d = {}]) => {
+      // детермінований «випадок», щоб кожен рендер був однаковий
+      const rng = (seed) => () => {
+        seed |= 0; seed = (seed + 0x6d2b79f5) | 0;
+        let x = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+        x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x;
+        return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
+      };
+
+      const root = document.getElementById('scenes');
+      const scenes = PLAN.map(([from, to, type, d = {}], si) => {
         const el = document.createElement('div');
         el.className = 'scene ' + (type === 'step' ? 'grey' : 'black');
-        const ev = []; // [біт, елемент, ефект]
-        if (type === 'grid') {
-          const names = GRIDS[d.g];
-          el.innerHTML = `<div class="grid">${names.map((n) => `<div class="tile"><img src="img/${n}.jpg" alt=""></div>`).join('')}</div>`;
-          const tiles = el.querySelectorAll('.tile');
-          ORDERS[d.g].forEach((ti, k) => ev.push([from + k * d.every, tiles[ti], 'tile']));
+        const ev = []; // [біт, елемент, ефект, параметри]
+        const r = rng(si * 101 + 7);
+        if (type === 'open') {
+          // 4×6 уламків одного кадру злітаються з різних боків
+          const cols = 4, rows = 6, w = 1080 / cols, h = 1920 / rows;
+          let html = '';
+          for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++)
+            html += `<div class="piece" style="left:${x * w}px;top:${y * h}px;width:${w}px;height:${h}px"><img src="img/${OPEN}.jpg" style="left:${-x * w}px;top:${-y * h}px" alt=""></div>`;
+          el.innerHTML = html + '<div class="shade" style="opacity:.5"></div>';
+          const pieces = [...el.querySelectorAll('.piece')];
+          const order = pieces.map((p, k) => [r(), k]).sort((a, b) => a[0] - b[0]).map((a) => a[1]);
+          order.forEach((k, n) => ev.push([-0.6 + n * 0.13, pieces[k], 'fly', { dx: (r() - 0.5) * 1400, dy: (r() - 0.5) * 2200, s: 0.4 + r() * 0.4, dur: 0.5 }]));
+        } else if (type === 'grid') {
+          el.innerHTML = `<div class="grid">${GRIDS[d.g].map((n) => `<div class="tile"><img src="img/${n}.jpg" alt=""></div>`).join('')}</div>`;
+          const tiles = [...el.querySelectorAll('.tile')];
+          const order = tiles.map((p, k) => [r(), k]).sort((a, b) => a[0] - b[0]).map((a) => a[1]);
+          order.forEach((k, n) => {
+            const col = k % 3, row = Math.floor(k / 3);
+            ev.push([from + n * 0.3, tiles[k], 'fly', { dx: (r() - 0.5) * 900, dy: (r() - 0.5) * 1300, s: 0.45 + r() * 0.3, dur: 0.4 }]);
+            ev.push([to - 0.35, tiles[k], 'scatter', { dx: (col - 1) * 700 + (r() - 0.5) * 200, dy: (row - 1) * 900 + (r() - 0.5) * 200 }]);
+          });
         } else if (type === 'title') {
           el.innerHTML = `<div class="title">${L.title.map(([w]) => `<span class="w">${w}</span>`).join('')}<span class="w by">${L.by}<span class="sign">${L.sign}</span></span></div>`;
           const ws = el.querySelectorAll('.w');
@@ -171,7 +218,19 @@
         } else if (type === 'step') {
           const [h, p] = L.steps[d.i];
           el.innerHTML = `<div class="step"><div class="n">0${d.i + 1}</div><h2>${h}</h2><p>${p}</p></div>`;
-          ev.push([from + 1, el.querySelector('p'), 'show']);
+          ev.push([from, el.querySelector('h2'), 'show'], [from + 1, el.querySelector('p'), 'show']);
+        } else if (type === 'me') {
+          // швидка серія фото Діни: по біту на кадр, потім триптих
+          el.innerHTML = `${ME.map((n) => `<div class="shot"><img src="img/${n}.jpg" alt=""></div>`).join('')}
+            <div class="strips">${ME.map((n) => `<div><img src="img/${n}.jpg" alt=""></div>`).join('')}</div>
+            <div class="shade"></div>
+            <div class="me"><span class="sign">${L.sign}</span><div class="cap">${L.meCap}</div></div>`;
+          const shots = el.querySelectorAll('.shot');
+          shots.forEach((s, k) => ev.push([from + k, s, 'shot', { until: from + 3 }]));
+          const strips = el.querySelector('.strips');
+          ev.push([from + 3, strips, 'show']);
+          [...strips.children].forEach((s, k) => ev.push([from + 3 + k * 0.15, s, 'fly', { dx: 0, dy: (k % 2 ? 1 : -1) * 1900, s: 1, dur: 0.35 }]));
+          ev.push([from + 0.5, el.querySelector('.me .sign'), 'draw'], [from + 1.5, el.querySelector('.cap'), 'show']);
         } else if (type === 'final') {
           el.innerHTML = `<div class="final">
             <span class="w">${L.final[0]}</span><span class="w">${L.final[1]}</span>
@@ -183,26 +242,46 @@
           ev.push([48, ws[0], 'show'], [49, ws[1], 'show'], [50, el.querySelector('.sign'), 'draw']);
           ev.push([51.5, el.querySelector('.meta'), 'show'], [52.5, el.querySelector('.cta'), 'show'], [53, el.querySelector('.url'), 'show']);
         }
-        stage.append(el);
+        root.append(el);
         return { from, to, el, ev };
       });
 
       const clamp = (v) => Math.max(0, Math.min(1, v));
       const ease = (x) => 1 - Math.pow(1 - x, 3);
+      const easeIn = (x) => x * x * x;
+      const glayer = document.getElementById('glitch');
 
       function seek(t) {
         for (const sc of scenes) {
           const vis = t >= B(sc.from) - 1e-4 && t < B(sc.to) - 1e-4;
           sc.el.style.display = vis ? 'block' : 'none';
           if (!vis) continue;
-          for (const [b, node, fx] of sc.ev) {
+          for (const [b, node, fx, o = {}] of sc.ev) {
             const lt = t - B(b);
             const on = lt >= -1e-4;
-            if (fx === 'show') node.style.visibility = on ? 'visible' : 'hidden';
-            else if (fx === 'tile') {
+            if (fx === 'show') {
+              // слово «влітає» з розмиття
+              const p = ease(clamp(lt / 0.18));
               node.style.visibility = on ? 'visible' : 'hidden';
-              const p = ease(clamp(lt / 0.45));
-              node.firstChild.style.transform = `scale(${1.12 - 0.12 * p})`;
+              node.style.opacity = p;
+              node.style.filter = p < 1 ? `blur(${(1 - p) * 14}px)` : '';
+              node.style.transform = p < 1 ? `translateY(${(1 - p) * 26}px)` : '';
+            } else if (fx === 'fly') {
+              const p = ease(clamp(lt / o.dur));
+              node.style.visibility = on ? 'visible' : 'hidden';
+              node.style.transform = `translate(${(1 - p) * o.dx}px, ${(1 - p) * o.dy}px) scale(${o.s + (1 - o.s) * p})`;
+              node.style.setProperty('--ol', on ? (1 - p) * 0.8 : 0);
+              const img = node.querySelector('img');
+              if (img && node.classList.contains('tile')) img.style.transform = `scale(${1.15 - 0.15 * ease(clamp(lt / 1.2))})`;
+            } else if (fx === 'scatter') {
+              if (lt < 0) continue;
+              const p = easeIn(clamp(lt / (B(sc.to) - B(b))));
+              node.style.transform = `translate(${p * o.dx}px, ${p * o.dy}px) scale(${1 + p * 0.25})`;
+              node.style.opacity = 1 - p * 0.6;
+            } else if (fx === 'shot') {
+              const vis2 = on && t < B(b + 1) - 1e-4;
+              node.style.visibility = vis2 ? 'visible' : 'hidden';
+              node.firstChild.style.transform = `scale(${1.12 - 0.12 * ease(clamp(lt / (B(b + 1) - B(b))))})`;
             } else if (fx === 'draw') {
               // підпис «пишеться» зліва направо
               const p = ease(clamp(lt / (B(b + 1.5) - B(b))));
@@ -210,10 +289,31 @@
             }
           }
         }
-        // фінал повільно гасне разом із музикою
+        glitch(t);
+        // фінал гасне разом із музикою
         const fade = clamp((t - (DURATION - 0.9)) / 0.9);
-        stage.style.filter = fade ? `brightness(${1 - fade})` : '';
+        document.getElementById('scenes').style.filter = fade ? `brightness(${1 - fade})` : '';
       }
+
+      // глітч: смуги кадру зсуваються вбік, як у dina_visuelle_reel
+      function glitch(t) {
+        glayer.innerHTML = '';
+        const g = GLITCH.find((b) => t >= B(b) - 0.05 && t < B(b) + 0.17);
+        if (g === undefined) return;
+        const r = rng(Math.floor(t * 30) * 7919 + 13);
+        const vis = scenes.filter((s) => s.el.style.display === 'block');
+        for (let i = 0; i < 7; i++) {
+          const y = r() * 96, h = 1.5 + r() * 9;
+          const wrap = document.createElement('div');
+          wrap.className = 'gl';
+          wrap.style.clipPath = `inset(${y}% 0 ${Math.max(0, 100 - y - h)}% 0)`;
+          wrap.style.transform = `translateX(${(r() - 0.5) * 220}px)`;
+          if (i % 3 === 0) wrap.style.filter = `hue-rotate(${r() * 360}deg) saturate(2)`;
+          vis.forEach((s) => wrap.append(s.el.cloneNode(true)));
+          glayer.append(wrap);
+        }
+      }
+
       window.seek = seek;
       window.ready = document.fonts.ready
         .then(() => document.fonts.load('190px "Marck Script"', L.sign))
