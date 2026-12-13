@@ -1,0 +1,562 @@
+<!doctype html>
+<!--
+  Рекламний ріл DINA VISUELLE (9:16, 1080×1920) у стилі сайту.
+  Відкрити: reel.html?lang=uk або ?lang=en; ?t=5.2 — показати кадр на 5.2 с; без t — програється.
+  Рендер у MP4: node promo/reel/render.cjs (див. promo/README.md).
+-->
+<html lang="uk">
+  <head>
+    <meta charset="utf-8" />
+    <title>DINA VISUELLE — reel</title>
+    <style>
+      @import '../../node_modules/@fontsource/oswald/500.css';
+      @import '../../node_modules/@fontsource/oswald/700.css';
+      @import '../../node_modules/@fontsource/inter/400.css';
+      @import '../../node_modules/@fontsource/inter/500.css';
+      @import '../../node_modules/@fontsource/jetbrains-mono/400.css';
+      @import '../../node_modules/@fontsource/jetbrains-mono/500.css';
+      @import '../../node_modules/@fontsource/unbounded/800.css';
+
+      :root {
+        --bg: #05070b;
+        --bg-2: #0a0e15;
+        --ph: #121925;
+        --text: #e8eef5;
+        --muted: #8e9bae;
+        --muted-2: #a3afbf;
+        --ice: #bfd3ee;
+        --chrome: #dce6f2;
+        --line: rgba(220, 230, 242, 0.18);
+        --glow: drop-shadow(0 0 14px rgba(220, 230, 242, 0.75));
+        /* світний «шлейф» сайту, масштабований під 1080 px */
+        --trail: -30px 0 34px rgba(220, 230, 242, 0.22), -72px 0 64px rgba(220, 230, 242, 0.1);
+        --trail-strong: -24px 0 30px rgba(220, 230, 242, 0.3), -64px 0 60px rgba(220, 230, 242, 0.18), -130px 0 110px rgba(220, 230, 242, 0.1);
+        --head: 'Oswald', sans-serif;
+        --body: 'Inter', sans-serif;
+        --mono: 'JetBrains Mono', monospace;
+        --mark: 'Unbounded', sans-serif;
+        --pad: 76px;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        background: #000;
+      }
+      #stage {
+        position: relative;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--body);
+      }
+      .beam {
+        position: absolute;
+        aspect-ratio: 1;
+        translate: -50% -50%;
+        background: radial-gradient(closest-side, rgba(205, 222, 244, var(--a, 0.16)), transparent 65%);
+        filter: blur(40px);
+        pointer-events: none;
+      }
+      .grain {
+        position: absolute;
+        inset: -30%;
+        z-index: 50;
+        pointer-events: none;
+        opacity: 0.1;
+        mix-blend-mode: screen;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      }
+      .logo {
+        position: absolute;
+        left: var(--pad);
+        top: 96px;
+        z-index: 40;
+        font-family: var(--mark);
+        font-weight: 800;
+        font-size: 40px;
+        letter-spacing: -0.03em;
+        text-shadow: -14px 0 18px rgba(220, 230, 242, 0.25);
+      }
+      .scene {
+        position: absolute;
+        inset: 0;
+        will-change: opacity, filter, transform;
+      }
+      .mono {
+        font-family: var(--mono);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+      }
+      .label {
+        font-family: var(--mono);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        font-size: 30px;
+        color: var(--ice);
+      }
+      .h {
+        font-family: var(--head);
+        font-weight: 700;
+        text-transform: uppercase;
+        line-height: 0.98;
+        letter-spacing: 0.01em;
+        margin: 0;
+        text-shadow: var(--trail);
+      }
+      .muted {
+        color: var(--muted-2);
+      }
+      .photo {
+        position: absolute;
+        overflow: hidden;
+        background: var(--ph);
+      }
+      .photo img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        transform-origin: 50% 40%;
+      }
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        min-height: 76px;
+        padding: 0 34px;
+        border: 2px solid var(--line);
+        border-radius: 999px;
+        font-family: var(--mono);
+        font-size: 27px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--muted-2);
+        white-space: nowrap;
+      }
+      .pill.on {
+        background: var(--chrome);
+        border-color: var(--chrome);
+        color: var(--bg);
+      }
+      .pills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 18px;
+        min-height: 120px;
+        padding: 0 64px;
+        border-radius: 999px;
+        font-family: var(--mono);
+        font-weight: 500;
+        font-size: 34px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        background: linear-gradient(180deg, #eef3f9 0%, var(--chrome) 55%, #c6d3e3 100%);
+        color: var(--bg);
+        box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.7), 0 0 70px rgba(220, 230, 242, 0.35);
+      }
+      /* позначки MARKED */
+      .mk {
+        position: relative;
+        display: inline-block;
+        white-space: nowrap;
+      }
+      .mk svg {
+        position: absolute;
+        overflow: visible;
+        fill: none;
+        stroke: var(--chrome);
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        filter: var(--glow);
+      }
+      .mk--circle svg {
+        inset: -22% -9% -18% -9%;
+        width: 118%;
+        height: 140%;
+        stroke-width: 6px;
+      }
+      .mk--underline svg {
+        left: -2%;
+        bottom: -0.3em;
+        width: 104%;
+        height: 0.4em;
+        stroke-width: 7px;
+      }
+      .rows {
+        border-top: 2px solid var(--line);
+      }
+      .row {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 30px;
+        padding: 22px 0;
+        border-bottom: 2px solid var(--line);
+        font-size: 40px;
+      }
+      .row .mono {
+        font-size: 32px;
+        white-space: nowrap;
+      }
+      .irow {
+        display: grid;
+        grid-template-columns: 92px 1fr;
+        align-items: baseline;
+        padding: 26px 0;
+        border-bottom: 2px solid var(--line);
+      }
+      .irow .mono {
+        font-size: 26px;
+        color: var(--muted);
+      }
+      .irow .n {
+        font-family: var(--head);
+        font-weight: 500;
+        text-transform: uppercase;
+        font-size: 66px;
+        line-height: 1.02;
+      }
+      .card {
+        position: absolute;
+        display: grid;
+        gap: 14px;
+        padding: 14px 14px 22px;
+        border: 2px solid var(--line);
+        background: rgba(10, 14, 21, 0.75);
+      }
+      .card .photo {
+        position: relative;
+        aspect-ratio: 4 / 5;
+      }
+      .card .meta {
+        display: flex;
+        justify-content: space-between;
+        font-family: var(--mono);
+        font-size: 18px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--muted-2);
+      }
+      .card .meta b {
+        font-weight: 400;
+        color: var(--ice);
+      }
+      .card .t {
+        font-family: var(--head);
+        font-weight: 500;
+        text-transform: uppercase;
+        font-size: 32px;
+        line-height: 1.05;
+      }
+      .wordmark {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 18px;
+        text-align: center;
+        font-family: var(--mark);
+        font-weight: 800;
+        font-size: 230px;
+        letter-spacing: -0.04em;
+        line-height: 0.85;
+        text-shadow: var(--trail-strong);
+        opacity: 0.94;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="stage">
+      <div class="beam" id="beam1" style="width: 1500px; --a: 0.17"></div>
+      <div class="beam" id="beam2" style="width: 950px; --a: 0.1"></div>
+      <div class="logo">dina visuelle</div>
+      <div id="scenes"></div>
+      <div class="grain" id="grain"></div>
+    </div>
+
+    <script>
+      /* ---------------- тексти ---------------- */
+      const T = {
+        uk: {
+          caption: ['Діна Кузьміна', 'креативна продюсерка · Head of SMM'],
+          titleA: 'Тебе або',
+          titleMark: 'помітять',
+          titleB: ', або прогортають.',
+          whoLabel: 'FR.02 — Хто я',
+          name: 'Діна Кузьміна.',
+          tagline: 'Креативна продюсерка і Head of SMM.',
+          whoText: 'Думаю не лише про кадр, а про охоплення, заявки й продажі.',
+          skills: ['Фото', 'Відео', 'AI', 'SMM', 'Вебзастосунки'],
+          peopleLabel: '01 · Для людей',
+          peopleTitle: 'Хочу фотосесію',
+          peopleText: 'Фотосесії, Reels і AI-відео. Запис онлайн.',
+          prices: [
+            ['Індивідуальна', 'від 3 000 ₴'],
+            ['Парна', 'від 3 500 ₴'],
+            ['Reels', 'від 2 000 ₴'],
+            ['AI-відео', 'від 2 000 ₴'],
+          ],
+          brandsLabel: '02 · Для брендів',
+          brandsTitle: 'Я бренд',
+          brands: ['Концепт', 'Кампанія', 'AI-продакшн', 'SMM-стратегія', 'Ведення SMM'],
+          brandsNote: 'Окремий розрахунок під задачу',
+          bizLabel: '03 · Для бізнесу',
+          bizTitle: 'Потрібен застосунок',
+          bizText: 'Вебзастосунки під будь-який бізнес — у стилі твого бренду, від ідеї до запуску.',
+          bizPills: ['Онлайн-запис', 'Кабінети клієнтів', 'Оплати', 'Адмінки'],
+          bizExample: 'Vulchyn Fit · застосунок фітнес-студії',
+          workLabel: 'FR.04 — Портфоліо',
+          workTitle: 'Роботи',
+          filters: ['Усі', 'Фото', 'Відео', 'AI', 'Вебзастосунки'],
+          cards: [
+            ['FR.07', 'DJ Balloon', 'French Night — AI-ролик'],
+            ['FR.12', 'Vulchyn Fit', 'Застосунок для студії'],
+            ['FR.19', 'Тренерка', 'Креативна зйомка'],
+          ],
+          finalA: 'Твій кадр',
+          finalMark: 'наступний.',
+          finalLine: 'Фото · Відео · AI · SMM · Вебзастосунки',
+          cta: 'Посилання в профілі',
+          url: 'dina-visuelle.netlify.app',
+          reply: 'Відповідаю протягом 24 годин',
+        },
+        en: {
+          caption: ['Dina Kuzmina', 'Creative Producer · Head of SMM'],
+          titleA: 'Get',
+          titleMark: 'noticed',
+          titleB: ' — or get scrolled past.',
+          whoLabel: 'FR.02 — Who I am',
+          name: 'Dina Kuzmina.',
+          tagline: 'Creative producer and Head of SMM.',
+          whoText: 'I think beyond the frame — about reach, leads and sales.',
+          skills: ['Photo', 'Video', 'AI', 'SMM', 'Web apps'],
+          peopleLabel: '01 · For people',
+          peopleTitle: 'I want a shoot',
+          peopleText: 'Photoshoots, Reels and AI video. Book online.',
+          prices: [
+            ['Individual', 'from 70 €'],
+            ['Couple', 'from 80 €'],
+            ['Reels', 'from 45 €'],
+            ['AI video', 'from 45 €'],
+          ],
+          brandsLabel: '02 · For brands',
+          brandsTitle: "I'm a brand",
+          brands: ['Concept', 'Campaign', 'AI production', 'SMM strategy', 'SMM management'],
+          brandsNote: 'Priced for the task',
+          bizLabel: '03 · For business',
+          bizTitle: 'I need an app',
+          bizText: "Web apps for any business — in your brand's style, from idea to launch.",
+          bizPills: ['Online booking', 'Client accounts', 'Payments', 'Admin panels'],
+          bizExample: 'Vulchyn Fit · a fitness studio app',
+          workLabel: 'FR.04 — Portfolio',
+          workTitle: 'Work',
+          filters: ['All', 'Photo', 'Video', 'AI', 'Web apps'],
+          cards: [
+            ['FR.07', 'DJ Balloon', 'French Night — AI film'],
+            ['FR.12', 'Vulchyn Fit', 'A fitness studio app'],
+            ['FR.19', 'Fitness coach', 'A creative shoot'],
+          ],
+          finalA: 'Your frame',
+          finalMark: 'is next.',
+          finalLine: 'Photo · Video · AI · SMM · Web apps',
+          cta: 'Link in bio',
+          url: 'dina-visuelle.netlify.app/en',
+          reply: 'I reply within 24 hours',
+        },
+      };
+      const params = new URLSearchParams(location.search);
+      const L = T[params.get('lang') === 'en' ? 'en' : 'uk'];
+      document.documentElement.lang = params.get('lang') === 'en' ? 'en' : 'uk';
+
+      const CIRCLE = 'M112 8 C 60 2, 10 18, 8 50 C 6 80, 60 96, 110 94 C 160 92, 196 76, 194 46 C 192 18, 150 4, 92 10';
+      const UNDER = 'M2 20 C 50 12, 110 24, 160 14 C 178 11, 192 15, 198 13';
+      const mk = (type, text, at) =>
+        `<span class="mk mk--${type}">${text}<svg viewBox="${type === 'circle' ? '0 0 200 100' : '0 0 200 30'}" preserveAspectRatio="none"><path data-fx="draw" data-at="${at}" d="${type === 'circle' ? CIRCLE : UNDER}" vector-effect="non-scaling-stroke"/></svg></span>`;
+      const img = (src, style, at = 0, extra = '') =>
+        `<div class="photo" data-fx="reveal" data-at="${at}" style="${style}"><img src="img/${src}.jpg" data-fx="zoom" ${extra}/></div>`;
+
+      /* ---------------- сцени: [початок, кінець, HTML] ---------------- */
+      const SCENES = [
+        [0, 3.7, `
+          <div class="photo" style="inset:0"><img src="img/hero.jpg" data-fx="zoom" data-from="1.14" style="object-position:50% 20%;filter:grayscale(1)"/></div>
+          <div style="position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,7,11,.6),rgba(5,7,11,.3) 60%,transparent),linear-gradient(180deg,rgba(5,7,11,.55),transparent 30%,transparent 50%,rgba(5,7,11,.85)),rgba(5,7,11,.45)"></div>
+          <div style="position:absolute;left:var(--pad);right:var(--pad);top:820px">
+            <p class="label" data-fx="type" data-at="0.15" data-dur="0.9" style="margin:0 0 6px">${L.caption[0]}</p>
+            <p class="label" data-fx="type" data-at="0.55" data-dur="1.0" style="margin:0 0 40px">${L.caption[1]}</p>
+            <h1 class="h" data-fx="reveal" data-at="0.35" style="font-size:150px">${L.titleA} ${mk('circle', L.titleMark, 1.0)}${L.titleB}</h1>
+          </div>
+          <div class="wordmark" data-fx="reveal" data-at="0.6">visuelle</div>
+        `],
+        [3.7, 7.1, `
+          ${img('portrait', 'left:var(--pad);top:250px;width:620px;height:775px', 0)}
+          <p class="label" data-fx="reveal" data-at="0.1" style="position:absolute;left:740px;top:262px;width:280px;line-height:1.5">${L.whoLabel}</p>
+          <div style="position:absolute;left:var(--pad);right:var(--pad);top:1085px">
+            <h2 class="h" data-fx="reveal" data-at="0.2" style="font-size:118px">${L.name}</h2>
+            <p data-fx="reveal" data-at="0.45" style="margin:22px 0 0;font-size:44px;color:var(--text)">${L.tagline}</p>
+            <p class="muted" data-fx="reveal" data-at="0.7" style="margin:14px 0 36px;font-size:38px;line-height:1.35">${L.whoText}</p>
+            <div class="pills">${L.skills.map((s, i) => `<span class="pill" data-fx="pop" data-at="${1.0 + i * 0.18}">${s}</span>`).join('')}</div>
+          </div>
+        `],
+        [7.1, 11.3, `
+          <div style="position:absolute;left:0;top:250px;width:1080px;height:640px">
+            <div data-fx="pan" data-at="0" style="position:absolute;top:0;left:0;display:flex;gap:18px;padding-left:var(--pad)">
+              ${['p1', 'p2', 'p3', 'p4', 'p5', 'p6'].map((p, i) => `<div class="photo" data-fx="reveal" data-at="${i * 0.12}" style="position:relative;width:440px;height:640px;flex:none"><img src="img/${p}.jpg"/><span class="mono" style="position:absolute;left:18px;bottom:14px;font-size:20px;color:var(--chrome);text-shadow:0 2px 12px #05070b">FR.S${String(i + 1).padStart(2, '0')}</span></div>`).join('')}
+            </div>
+          </div>
+          <div style="position:absolute;left:var(--pad);right:var(--pad);top:950px">
+            <p class="label" data-fx="reveal" data-at="0.2" style="margin:0 0 18px">${L.peopleLabel}</p>
+            <h2 class="h" data-fx="reveal" data-at="0.3" style="font-size:124px">${L.peopleTitle}</h2>
+            <p class="muted" data-fx="reveal" data-at="0.55" style="margin:20px 0 30px;font-size:38px">${L.peopleText}</p>
+            <div class="rows">${L.prices.map((r, i) => `<div class="row" data-fx="reveal" data-at="${0.9 + i * 0.22}"><span>${r[0]}</span><span class="mono">${r[1]}</span></div>`).join('')}</div>
+          </div>
+        `],
+        [11.3, 14.9, `
+          ${img('fn', 'right:0;top:250px;width:560px;height:700px', 0)}
+          <div style="position:absolute;left:var(--pad);top:300px;width:420px">
+            <p class="label" data-fx="reveal" data-at="0.1" style="margin:0 0 18px">${L.brandsLabel}</p>
+            <h2 class="h" data-fx="reveal" data-at="0.2" style="font-size:118px">${L.brandsTitle}</h2>
+          </div>
+          <div style="position:absolute;left:var(--pad);right:var(--pad);top:1000px">
+            <div class="rows">${L.brands.map((b, i) => `<div class="irow" data-fx="reveal" data-at="${0.45 + i * 0.22}"><span class="mono">${String(i + 1).padStart(2, '0')}</span><span class="n">${b}</span></div>`).join('')}</div>
+            <p class="mono" data-fx="reveal" data-at="1.8" style="margin:30px 0 0;font-size:26px;color:var(--ice);text-transform:none;letter-spacing:.04em">${L.brandsNote}</p>
+          </div>
+        `],
+        [14.9, 18.7, `
+          ${img('vf2', 'right:0;top:700px;width:470px;height:760px', 0, 'style="object-position:50% 30%"')}
+          <div style="position:absolute;left:var(--pad);right:var(--pad);top:270px">
+            <p class="label" data-fx="reveal" data-at="0.1" style="margin:0 0 18px">${L.bizLabel}</p>
+            <h2 class="h" data-fx="reveal" data-at="0.2" style="font-size:112px">${L.bizTitle}</h2>
+            <p class="muted" data-fx="reveal" data-at="0.45" style="margin:22px 0 0;font-size:34px;line-height:1.35;max-width:880px">${L.bizText}</p>
+          </div>
+          <div style="position:absolute;left:var(--pad);top:740px;width:450px">
+            <div class="pills" style="flex-direction:column;align-items:flex-start">${L.bizPills.map((s, i) => `<span class="pill" data-fx="pop" data-at="${0.8 + i * 0.18}">${s}</span>`).join('')}</div>
+            <div data-fx="reveal" data-at="1.7" style="margin-top:34px;padding:22px 26px;border:2px solid var(--line);font-family:var(--head);font-weight:500;text-transform:uppercase;font-size:38px;line-height:1.1">${L.bizExample}</div>
+          </div>
+        `],
+        [18.7, 22.1, `
+          <div style="position:absolute;left:var(--pad);right:var(--pad);top:290px">
+            <p class="label" data-fx="reveal" data-at="0.1" style="margin:0 0 18px">${L.workLabel}</p>
+            <h2 class="h" data-fx="reveal" data-at="0.2" style="font-size:150px">${L.workTitle}</h2>
+            <div class="pills" style="margin-top:44px">${L.filters.map((f, i) => `<span class="pill" data-fx="pop" data-at="${0.4 + i * 0.1}" data-on="${[0.4, 1.3, 1.9, 2.5, 3.0][i]}" data-off="${[1.3, 1.9, 2.5, 3.0, 9][i]}">${f}</span>`).join('')}</div>
+          </div>
+          ${[['fn', 0], ['vf', 1], ['tr', 2]].map(([p, i]) => `
+            <div class="card" data-fx="reveal" data-at="${0.7 + i * 0.2}" style="left:${76 + i * 316}px;top:${860 + i * 40}px;width:298px">
+              <div class="photo"><img src="img/${p}.jpg" data-fx="zoom"/></div>
+              <div class="meta"><b>${L.cards[i][0]}</b><span>${L.cards[i][1]}</span></div>
+              <div class="t">${L.cards[i][2]}</div>
+            </div>`).join('')}
+        `],
+        [22.1, 27, `
+          <div class="beam" style="left:50%;top:44%;width:1500px;--a:.2"></div>
+          <div style="position:absolute;left:var(--pad);right:var(--pad);top:470px;text-align:center">
+            <h2 class="h" data-fx="reveal" data-at="0.1" style="font-size:170px;line-height:.95">${L.finalA}<br/>${mk('underline', L.finalMark, 0.7)}</h2>
+            <p class="mono" data-fx="reveal" data-at="0.9" style="margin:80px 0 0;font-size:27px;color:var(--muted-2)">${L.finalLine}</p>
+            <div data-fx="reveal" data-at="1.3" style="margin-top:70px"><span class="btn">${L.cta} <span style="font-size:42px">↗</span></span></div>
+            <p class="mono" data-fx="reveal" data-at="1.6" style="margin:44px 0 0;font-size:34px;color:var(--ice);text-transform:none;letter-spacing:.04em">${L.url}</p>
+            <p class="mono" data-fx="reveal" data-at="1.9" style="margin:22px 0 0;font-size:24px;color:var(--muted-2);text-transform:none;letter-spacing:.04em">${L.reply}</p>
+          </div>
+          <div class="wordmark" data-fx="reveal" data-at="0.4">visuelle</div>
+        `],
+      ];
+      const DURATION = 26;
+      window.DURATION = DURATION;
+
+      const root = document.getElementById('scenes');
+      const scenes = SCENES.map(([s, e, html]) => {
+        const el = document.createElement('div');
+        el.className = 'scene';
+        el.innerHTML = html;
+        root.append(el);
+        return { s, e, el, items: [...el.querySelectorAll('[data-fx]')] };
+      });
+      // підготувати «друкування» тексту
+      document.querySelectorAll('[data-fx="type"]').forEach((p) => (p.dataset.full = p.textContent));
+
+      /* ---------------- рух ---------------- */
+      const clamp = (v) => Math.max(0, Math.min(1, v));
+      const ease = (t) => 1 - Math.pow(1 - t, 3); // як cubic-bezier(.22,.61,.36,1)
+      const X = 0.45; // тривалість переходу між сценами
+
+      function seek(t) {
+        // промені світла повільно пливуть
+        const b1 = document.getElementById('beam1');
+        const b2 = document.getElementById('beam2');
+        b1.style.left = 62 + 10 * Math.sin(t / 4) + '%';
+        b1.style.top = 34 + 6 * Math.cos(t / 5) + '%';
+        b2.style.left = 22 + 8 * Math.cos(t / 3.5) + '%';
+        b2.style.top = 76 + 5 * Math.sin(t / 4.5) + '%';
+        // зерно: стрибає кадрами, як на сайті
+        const k = Math.floor(t * 5) % 6;
+        const g = [[0, 0], [-3, 2], [2, -3], [-2, -1], [3, 3], [1, -2]][k];
+        document.getElementById('grain').style.transform = `translate(${g[0]}%, ${g[1]}%)`;
+
+        for (const sc of scenes) {
+          const vis = t >= sc.s - 0.001 && t < sc.e + X;
+          sc.el.style.display = vis ? '' : 'none';
+          if (!vis) continue;
+          const last = sc === scenes[scenes.length - 1];
+          const inP = sc.s === 0 ? 1 : ease(clamp((t - sc.s) / X));
+          const outP = last ? 0 : ease(clamp((t - sc.e) / X));
+          const o = inP * (1 - outP);
+          sc.el.style.opacity = o;
+          sc.el.style.filter = `blur(${(1 - inP) * 14 + outP * 18}px)`;
+          sc.el.style.transform = `translateX(${outP * -40}px)`;
+          const lt = t - sc.s; // час усередині сцени
+          const len = sc.e - sc.s + X;
+          for (const it of sc.items) {
+            const at = parseFloat(it.dataset.at || '0');
+            const fx = it.dataset.fx;
+            if (fx === 'reveal') {
+              const p = ease(clamp((lt - at) / 0.9));
+              it.style.opacity = p;
+              it.style.filter = `blur(${(1 - p) * 16}px)`;
+              it.style.transform = `translateX(${(1 - p) * -34}px)`;
+            } else if (fx === 'pop') {
+              const p = ease(clamp((lt - at) / 0.5));
+              it.style.opacity = p;
+              it.style.transform = `translateY(${(1 - p) * 20}px) scale(${0.92 + 0.08 * p})`;
+              it.style.filter = `blur(${(1 - p) * 8}px)`;
+              if (it.dataset.on) it.classList.toggle('on', lt >= +it.dataset.on && lt < +it.dataset.off);
+            } else if (fx === 'zoom') {
+              const from = parseFloat(it.dataset.from || '1.1');
+              it.style.transform = `scale(${from - (from - 1) * clamp(lt / len)})`;
+            } else if (fx === 'pan') {
+              it.style.transform = `translateX(${-clamp(lt / len) * 1250}px)`;
+            } else if (fx === 'type') {
+              const dur = parseFloat(it.dataset.dur || '1');
+              const full = it.dataset.full;
+              const n = Math.round(full.length * clamp((lt - at) / dur));
+              it.textContent = full.slice(0, n) + (n > 0 && n < full.length ? '▍' : '');
+              it.style.visibility = n > 0 ? 'visible' : 'hidden';
+            } else if (fx === 'draw') {
+              const p = ease(clamp((lt - at) / 1.2));
+              it.closest('svg').style.clipPath = `inset(-30% ${100 - p * 140}% -30% -30%)`;
+            }
+          }
+        }
+      }
+      window.seek = seek;
+      window.ready = document.fonts.ready.then(() =>
+        Promise.all([...document.images].map((i) => (i.complete ? 0 : new Promise((r) => (i.onload = i.onerror = r))))),
+      );
+
+      const tParam = params.get('t');
+      if (tParam !== null) seek(parseFloat(tParam));
+      else {
+        const t0 = performance.now();
+        const loop = () => {
+          seek(((performance.now() - t0) / 1000) % DURATION);
+          requestAnimationFrame(loop);
+        };
+        loop();
+      }
+    </script>
+  </body>
