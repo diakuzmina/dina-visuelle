@@ -1,0 +1,234 @@
+<!doctype html>
+<!--
+  Ріл «Діна як продюсерка» (9:16, 1080×1920), у стилі мудборд-рілу:
+  сітки 3×3 робіт, що спалахують по клітинці, і картки кроків. Усі події прив'язані до бітів треку.
+  Відкрити: producer.html?lang=uk|en; ?t=5.2 — кадр на 5.2 с; без t — програється (без звуку).
+  Рендер у MP4 зі звуком: node promo/producer/render.cjs uk|en (див. promo/README.md).
+-->
+<html lang="uk">
+  <head>
+    <meta charset="utf-8" />
+    <title>DINA VISUELLE — producer reel</title>
+    <style>
+      @import '../../node_modules/@fontsource/inter/500.css';
+      @import '../../node_modules/@fontsource/inter/700.css';
+      @import '../../node_modules/@fontsource/inter/800.css';
+      @font-face {
+        font-family: 'Marck Script';
+        src: url('fonts/marck-script-cyrillic-400-normal.woff2') format('woff2');
+        unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+      }
+      @font-face {
+        font-family: 'Marck Script';
+        src: url('fonts/marck-script-latin-400-normal.woff2') format('woff2');
+        unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+      }
+      :root {
+        --black: #050505;
+        --grey: #dcdcdc;
+        --ink: #0b0b0b;
+        --sans: 'Inter', sans-serif;
+        --script: 'Marck Script', cursive;
+        --pad: 76px;
+      }
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      html, body { background: #000; }
+      #stage {
+        position: relative; width: 1080px; height: 1920px; overflow: hidden;
+        background: var(--black); font-family: var(--sans); color: #fff;
+      }
+      .scene { position: absolute; inset: 0; display: none; }
+      .scene.black { background: var(--black); color: #fff; }
+      .scene.grey { background: var(--grey); color: var(--ink); }
+
+      /* сітка 3×3 */
+      .grid { position: absolute; inset: 0; display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); background: var(--black); }
+      .tile { overflow: hidden; visibility: hidden; }
+      .tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+      /* титулка */
+      .title { position: absolute; left: var(--pad); top: 290px; right: var(--pad); }
+      .title .w { display: block; font-weight: 700; font-size: 148px; line-height: 0.93; letter-spacing: -0.045em; visibility: hidden; }
+      .sign { font-family: var(--script); font-weight: 400; letter-spacing: 0; display: inline-block; font-size: 190px; line-height: 0.6; margin-left: 26px; vertical-align: -0.08em; }
+
+      /* картка кроку */
+      .step { position: absolute; left: var(--pad); right: var(--pad); top: 700px; }
+      .step .n { font-family: var(--script); font-size: 64px; line-height: 1; margin-bottom: 18px; }
+      .step h2 { font-weight: 800; font-size: 132px; line-height: 0.9; letter-spacing: -0.05em; }
+      .step p { margin-top: 34px; font-weight: 500; font-size: 36px; line-height: 1.3; letter-spacing: -0.01em; max-width: 800px; visibility: hidden; }
+
+      /* фінал */
+      .final { position: absolute; left: var(--pad); right: var(--pad); top: 420px; }
+      .final .w { display: block; font-weight: 800; font-size: 160px; line-height: 0.92; letter-spacing: -0.05em; visibility: hidden; }
+      .final .sign { margin: 40px 0 0 -8px; font-size: 220px; line-height: 1; display: block; }
+      .final .meta { margin-top: 54px; visibility: hidden; }
+      .final .role b { color: #fff; font-weight: 700; }
+      .final .role { font-weight: 500; font-size: 38px; line-height: 1.3; color: #d6d6d6; }
+      .final .svc { margin-top: 14px; font-weight: 500; font-size: 30px; color: #8a8a8a; letter-spacing: 0.01em; }
+      .final .cta { margin-top: 64px; display: inline-flex; align-items: center; gap: 18px; background: #fff; color: #000; border-radius: 999px; padding: 26px 46px; font-weight: 700; font-size: 40px; letter-spacing: -0.02em; visibility: hidden; }
+      .final .url { margin-top: 28px; font-weight: 500; font-size: 32px; color: #bdbdbd; visibility: hidden; }
+    </style>
+  </head>
+  <body>
+    <div id="stage"></div>
+    <script>
+      const params = new URLSearchParams(location.search);
+      const lang = params.get('lang') === 'en' ? 'en' : 'uk';
+      document.documentElement.lang = lang;
+
+      /* ---------- тексти ---------- */
+      const T = {
+        uk: {
+          title: [['Мистецтво', 4], ['кадру,', 5], ['який не', 6], ['гортають', 7]],
+          by: 'by', sign: 'Діна',
+          steps: [
+            ['знайти<br/>ідею', 'Концепт під твою мету: охоплення, заявки, продажі.'],
+            ['зібрати<br/>команду', 'Локація, стиль, світло, моделі. Я все організую.'],
+            ['зняти<br/>кадр', 'Фото, Reels і AI-відео. Від зйомки до монтажу.'],
+            ['змусити<br/>працювати', 'SMM-стратегія і ведення, щоб контент приводив клієнтів.'],
+          ],
+          final: ['Твій кадр', 'наступний.'],
+          role: '<b>Діна Кузьміна</b><br/>креативна продюсерка і Head&nbsp;of&nbsp;SMM',
+          svc: 'фото · відео · AI · SMM · вебзастосунки',
+          cta: 'Посилання в профілі',
+          url: 'dina-visuelle.netlify.app',
+        },
+        en: {
+          title: [['The art', 4], ['of the', 4.5], ['frame', 5], ['nobody', 6], ['scrolls', 7], ['past', 7.5]],
+          by: 'by', sign: 'Dina',
+          steps: [
+            ['find the<br/>idea', 'A concept built around your goal: reach, leads, sales.'],
+            ['build the<br/>team', 'Location, styling, light, models. I handle it all.'],
+            ['shoot the<br/>frame', 'Photo, Reels and AI video. From the shoot to the edit.'],
+            ['make it<br/>work', 'SMM strategy and management that turns content into clients.'],
+          ],
+          final: ['Your frame', 'is next.'],
+          role: '<b>Dina Kuzmina</b><br/>creative producer and Head&nbsp;of&nbsp;SMM',
+          svc: 'photo · video · AI · SMM · web apps',
+          cta: 'Link in bio',
+          url: 'dina-visuelle.netlify.app/en',
+        },
+      };
+      const L = T[lang];
+
+      /* ---------- біти треку (с від початку фрагмента; дроп — біт 16) ---------- */
+      const BEATS = [0.00,0.58,1.17,1.77,2.35,2.93,3.42,3.93,4.51,5.11,5.69,6.27,6.85,7.46,8.04,8.62,9.22,9.78,10.41,10.99,11.57,12.15,12.75,13.33,13.94,14.54,15.12,15.70,16.28,16.89,17.47,18.05,18.63,19.21,19.79,20.41,20.99,21.58,22.16,22.74,23.34,23.92,24.52,25.13,25.71,26.29,26.87,27.45,28.05,28.59,29.21,29.82,30.40,31.00,31.58,32.16,32.77,33.37,33.93,34.53,35.11,35.69,36.27,36.88,37.48];
+      const B = (k) => {
+        const i = Math.floor(k);
+        if (i >= BEATS.length - 1) return BEATS[BEATS.length - 1] + (k - BEATS.length + 1) * 0.585;
+        return BEATS[i] + (k - i) * (BEATS[i + 1] - BEATS[i]);
+      };
+      const END_BEAT = 57;
+      const DURATION = +B(END_BEAT).toFixed(2);
+      window.DURATION = DURATION;
+      window.AUDIO_START = 28.51; // секунда треку, з якої починається фрагмент
+
+      /* ---------- сітки робіт ---------- */
+      const GRIDS = [
+        ['iron-crown-dsc01551', 'afterlight-img-3863', 'french-night-frame-21', 'silver-chains-img-3841', 'pages-img-9141', 'green-room-dsc01316', 'red-lace-img-2185', 'concrete-img-2901', 'gym-noir-img-3406'],
+        ['french-night-frame-13', 'red-lace-img-2156', 'french-night-frame-3', 'dont-blink-cover', 'french-night-frame-8', 'red-lace-img-2168', 'french-night-2-cover', 'french-night-frame-18', 'french-night-cover'],
+        ['afterlight-img-3859', 'concrete-img-2869', 'afterlight-img-3866', 'gym-noir-scrl-0039', 'concrete-img-2886', 'afterlight-img-3867', 'concrete-img-2877', 'red-lace-img-2171', 'gym-noir-img-3392'],
+        ['iron-crown-dsc01579', 'silver-chains-img-3824', 'iron-crown-dsc01619', 'silver-chains-img-3838', 'trainer-portrait-cover', 'silver-chains-img-3828', 'iron-crown-dsc01642', 'gym-noir-dsc02581', 'silver-chains-img-3839'],
+        ['green-room-dsc01192', 'pages-img-9152', 'green-room-img-2467', 'choose-life-cover', 'pages-img-9197', 'inspire-motivate-dominate-cover', 'green-room-dsc01302', 'kinoproby-cover', 'dina-visuelle-reel-cover'],
+        ['vulchyn-fit-cover', 'offer-3000-cover', 'vulchyn-fit-screens', 'apollon-vulchyn-cover', 'trainer-portrait-photo', 'vulchyn-fit-reel-cover', 'french-night-frame-21', 'pages-img-9141', 'silver-chains-img-3841'],
+      ];
+      // порядок спалахів клітинок (індекси 0–8), щоб сітка наповнювалась «врозкид», як у мудборді
+      const ORDERS = [[4, 0, 8, 2, 6, 1, 7, 3, 5], [0, 4, 8, 6, 2, 3, 5, 1, 7], [1, 3, 5, 7, 4, 0, 8, 2, 6], [2, 6, 4, 0, 8, 5, 3, 7, 1], [3, 1, 5, 7, 0, 8, 4, 6, 2], [4, 2, 6, 0, 8, 3, 5, 1, 7]];
+
+      /* ---------- таймлайн (у бітах) ---------- */
+      // [від, до, тип, дані]
+      const PLAN = [
+        [0, 4, 'grid', { g: 0, every: 0.25 }],
+        [4, 12, 'title'],
+        [12, 16, 'grid', { g: 1, every: 0.375 }],
+        [16, 20, 'step', { i: 0 }],
+        [20, 24, 'grid', { g: 2, every: 0.375 }],
+        [24, 28, 'step', { i: 1 }],
+        [28, 32, 'grid', { g: 3, every: 0.375 }],
+        [32, 36, 'step', { i: 2 }],
+        [36, 40, 'grid', { g: 4, every: 0.375 }],
+        [40, 44, 'step', { i: 3 }],
+        [44, 48, 'grid', { g: 5, every: 0.375 }],
+        [48, END_BEAT + 1, 'final'],
+      ];
+
+      const stage = document.getElementById('stage');
+      const scenes = PLAN.map(([from, to, type, d = {}]) => {
+        const el = document.createElement('div');
+        el.className = 'scene ' + (type === 'step' ? 'grey' : 'black');
+        const ev = []; // [біт, елемент, ефект]
+        if (type === 'grid') {
+          const names = GRIDS[d.g];
+          el.innerHTML = `<div class="grid">${names.map((n) => `<div class="tile"><img src="img/${n}.jpg" alt=""></div>`).join('')}</div>`;
+          const tiles = el.querySelectorAll('.tile');
+          ORDERS[d.g].forEach((ti, k) => ev.push([from + k * d.every, tiles[ti], 'tile']));
+        } else if (type === 'title') {
+          el.innerHTML = `<div class="title">${L.title.map(([w]) => `<span class="w">${w}</span>`).join('')}<span class="w by">${L.by}<span class="sign">${L.sign}</span></span></div>`;
+          const ws = el.querySelectorAll('.w');
+          L.title.forEach(([, b], k) => ev.push([b, ws[k], 'show']));
+          ev.push([8, ws[ws.length - 1], 'show']);
+          ev.push([8.5, el.querySelector('.sign'), 'draw']);
+        } else if (type === 'step') {
+          const [h, p] = L.steps[d.i];
+          el.innerHTML = `<div class="step"><div class="n">0${d.i + 1}</div><h2>${h}</h2><p>${p}</p></div>`;
+          ev.push([from + 1, el.querySelector('p'), 'show']);
+        } else if (type === 'final') {
+          el.innerHTML = `<div class="final">
+            <span class="w">${L.final[0]}</span><span class="w">${L.final[1]}</span>
+            <span class="sign">${L.sign}</span>
+            <div class="meta"><div class="role">${L.role}</div><div class="svc">${L.svc}</div></div>
+            <div class="cta">${L.cta} <span>↗</span></div>
+            <div class="url">${L.url}</div></div>`;
+          const ws = el.querySelectorAll('.w');
+          ev.push([48, ws[0], 'show'], [49, ws[1], 'show'], [50, el.querySelector('.sign'), 'draw']);
+          ev.push([51.5, el.querySelector('.meta'), 'show'], [52.5, el.querySelector('.cta'), 'show'], [53, el.querySelector('.url'), 'show']);
+        }
+        stage.append(el);
+        return { from, to, el, ev };
+      });
+
+      const clamp = (v) => Math.max(0, Math.min(1, v));
+      const ease = (x) => 1 - Math.pow(1 - x, 3);
+
+      function seek(t) {
+        for (const sc of scenes) {
+          const vis = t >= B(sc.from) - 1e-4 && t < B(sc.to) - 1e-4;
+          sc.el.style.display = vis ? 'block' : 'none';
+          if (!vis) continue;
+          for (const [b, node, fx] of sc.ev) {
+            const lt = t - B(b);
+            const on = lt >= -1e-4;
+            if (fx === 'show') node.style.visibility = on ? 'visible' : 'hidden';
+            else if (fx === 'tile') {
+              node.style.visibility = on ? 'visible' : 'hidden';
+              const p = ease(clamp(lt / 0.45));
+              node.firstChild.style.transform = `scale(${1.12 - 0.12 * p})`;
+            } else if (fx === 'draw') {
+              // підпис «пишеться» зліва направо
+              const p = ease(clamp(lt / (B(b + 1.5) - B(b))));
+              node.style.clipPath = `inset(-40% ${100 - p * 100}% -40% -10%)`;
+            }
+          }
+        }
+        // фінал повільно гасне разом із музикою
+        const fade = clamp((t - (DURATION - 0.9)) / 0.9);
+        stage.style.filter = fade ? `brightness(${1 - fade})` : '';
+      }
+      window.seek = seek;
+      window.ready = document.fonts.ready
+        .then(() => document.fonts.load('190px "Marck Script"', L.sign))
+        .then(() => Promise.all([...document.images].map((i) => (i.complete ? 0 : new Promise((r) => (i.onload = i.onerror = r))))));
+
+      const tParam = params.get('t');
+      if (tParam !== null) window.ready.then(() => seek(parseFloat(tParam)));
+      else {
+        const t0 = performance.now();
+        const loop = () => {
+          seek(((performance.now() - t0) / 1000) % DURATION);
+          requestAnimationFrame(loop);
+        };
+        loop();
+      }
+    </script>
+  </body>
+</html>
