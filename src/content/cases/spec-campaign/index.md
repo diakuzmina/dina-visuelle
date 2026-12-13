@@ -1,15 +1,21 @@
 ---
-title: "Кампанія, якої ще не було"
+slug: "spec-campaign"
 frame: "FR.24"
-client: "Spec-кейс"
-tags: ["spec", "кампанія", "AI-візуали"]
+categories: ["ai"]
 cover: ""
-task: "[ЗАДАЧА КЕЙСУ: Spec-кейс]"
-insight: "[ІНСАЙТ КЕЙСУ: Spec-кейс]"
-idea: "[ІДЕЯ КЕЙСУ: Spec-кейс]"
-result: "[РЕЗУЛЬТАТ КЕЙСУ: Spec-кейс]"
+video: ""
+link: ""
 gallery: []
-markedFrame: 1
 visible: false
 order: 4
+uk:
+  title: "Кампанія, якої ще не було"
+  client: "Spec-кейс"
+  summary: ""
+  task: "[ЗАДАЧА КЕЙСУ]"
+  idea: "[ІДЕЯ КЕЙСУ]"
+  done: []
+  services: []
+en:
+  title: ""
 ---

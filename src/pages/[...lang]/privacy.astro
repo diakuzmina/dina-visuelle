@@ -1,8 +1,11 @@
 ---
 import Base from '@/layouts/Base.astro';
 import { render } from 'astro:content';
-import { getPage } from '@/lib/content';
-const page = await getPage('Privacy');
+import { getPage, langPaths, langFromUrl } from '@/lib/content';
+
+export const getStaticPaths = langPaths;
+const lang = langFromUrl(Astro.url);
+const page = await getPage('Privacy', lang);
 const { Content } = await render(page);
 ---
 

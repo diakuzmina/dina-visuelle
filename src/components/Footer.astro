@@ -1,8 +1,8 @@
 ---
-import Icon from '@/components/Icon.astro';
-import { getUi, getContacts, contactIcon } from '@/lib/content';
-const ui = await getUi();
-const contacts = await getContacts();
+import { getUi, getContacts, langFromUrl, localize } from '@/lib/content';
+const lang = langFromUrl(Astro.url);
+const ui = await getUi(lang);
+const contacts = await getContacts(lang);
 ---
 
 <footer class="footer">
@@ -14,27 +14,27 @@ const contacts = await getContacts();
       <span aria-hidden="true">·</span>
       <span>{contacts.cities.map((c) => c.name).join(', ')}</span>
     </p>
-    <ul class="footer__contacts">
+    <!-- усі контакти — дрібно; головний канал (Telegram) великим у блоці «Контакти» -->
+    <ul class="footer__contacts" aria-label={ui.footer2?.contactsLabel}>
       {
         contacts.items.map((c) => (
           <li>
             <a
-              class="ficon"
+              class="fcontact"
               href={c.url}
               target={c.url.startsWith('http') ? '_blank' : undefined}
               rel={c.url.startsWith('http') ? 'noopener' : undefined}
-              aria-label={`${c.label}: ${c.value}`}
-              title={`${c.label}: ${c.value}`}
               data-track="contact_click"
               data-track-label={c.label}
             >
-              <Icon name={contactIcon(c.url)} />
+              <span class="mono fcontact__label">{c.label}</span>
+              <span class="fcontact__value">{c.value}</span>
             </a>
           </li>
         ))
       }
     </ul>
-    <a class="footer__privacy mono" href={ui.footer.privacy.href}>{ui.footer.privacy.label}</a>
+    <a class="footer__privacy mono" href={localize(ui.footer.privacy.href, lang)}>{ui.footer.privacy.label}</a>
   </div>
 </footer>
 
@@ -61,25 +61,25 @@ const contacts = await getContacts();
     padding: 0;
     display: flex;
     flex-wrap: wrap;
-    gap: 0.75rem;
+    gap: 0 1.5rem;
   }
-  .ficon {
-    display: inline-grid;
-    place-items: center;
-    width: 48px;
-    height: 48px;
-    border: 1px solid var(--line);
-    border-radius: 50%;
-    font-size: 1.25rem;
+  .fcontact {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding-block: 0.6rem;
+    font-size: 0.82rem;
     color: var(--muted-2);
-    transition: color 0.4s var(--ease), border-color 0.4s var(--ease), box-shadow 0.4s var(--ease), transform 0.4s var(--ease);
+    transition: color 0.4s var(--ease);
   }
-  .ficon:hover,
-  .ficon:focus-visible {
+  .fcontact__label {
+    font-size: 0.62rem;
+    color: var(--muted);
+  }
+  .fcontact:hover,
+  .fcontact:focus-visible {
     color: var(--ice);
-    border-color: var(--ice);
-    box-shadow: 0 0 22px rgba(205, 222, 244, 0.18);
-    transform: translateY(-2px);
   }
   .footer__privacy {
     color: var(--muted);
@@ -88,7 +88,7 @@ const contacts = await getContacts();
     align-items: center;
     align-self: flex-start;
   }
-  @media (min-width: 1024px) {
+  @media (min-width: 1200px) {
     .footer__inner {
       flex-direction: row;
       align-items: center;

@@ -69,3 +69,29 @@ export const priceFor = (s: Service, hours: number) =>
 
 /** Відсоток передоплати (у базі — booking_settings; тут — резервне значення для збірки) */
 export const fallbackDepositPercent = Number((fallback as { depositPercent?: number }).depositPercent ?? 50);
+
+type UiPrices = {
+  price: { eurRate?: number };
+  services?: Record<string, { name?: string; durationLabel?: string; eur?: number; eurNextHour?: number }>;
+};
+
+/**
+ * Прайс потрібною мовою. Для англійської — назви з ui/en.json і ціни в євро
+ * (поле eur; якщо його нема — перерахунок за eurRate з округленням до 5 €).
+ */
+export function localizeServices(list: Service[], ui: UiPrices, lang: string): Service[] {
+  if (lang !== 'en') return list;
+  const rate = ui.price.eurRate || 43;
+  const conv = (uah: number) => (uah > 0 ? Math.ceil(uah / rate / 5) * 5 : 0);
+  return list.map((s) => {
+    const o = ui.services?.[s.slug] ?? {};
+    const first = o.eur ?? conv(s.priceFirstHour);
+    return {
+      ...s,
+      name: o.name || s.name,
+      durationLabel: o.durationLabel || s.durationLabel,
+      priceFirstHour: first,
+      priceNextHour: o.eurNextHour ?? (s.priceNextHour === s.priceFirstHour ? first : conv(s.priceNextHour)),
+    };
+  });
+}

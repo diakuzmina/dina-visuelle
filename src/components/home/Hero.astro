@@ -3,9 +3,12 @@ import Beam from '@/components/Beam.astro';
 import Mark from '@/components/Mark.astro';
 import Photo from '@/components/Photo.astro';
 import BookCta from '@/components/BookCta.astro';
-import { getUi } from '@/lib/content';
-const ui = await getUi();
+import { getUi, langFromUrl } from '@/lib/content';
+const lang = langFromUrl(Astro.url);
+const ui = await getUi(lang);
 const { hero } = Astro.props as { hero: any };
+// «Діна Кузьміна · креативна продюсерка · Head of SMM»: на телефоні ім'я — окремим рядком
+const [captionFirst, ...captionRest] = String(hero.caption).split(' · ');
 ---
 
 <section class="hero" aria-labelledby="hero-title">
@@ -17,7 +20,9 @@ const { hero } = Astro.props as { hero: any };
   <Beam x="18%" y="78%" size="44vmax" duration={14} delay={6} alpha={0.1} />
 
   <div class="hero__content container">
-    <p class="mono hero__caption">{hero.caption}</p>
+    <p class="mono hero__caption">
+      <span class="hero__cap1">{captionFirst}</span>{captionRest.length > 0 && <span class="hero__capsep" aria-hidden="true"> · </span>}<span class="hero__cap2">{captionRest.join(' · ')}</span>
+    </p>
     <h1 id="hero-title" class="hero__title trail">
       {hero.titleBefore} <Mark type="circle">{hero.titleMarked}</Mark>{hero.titleAfter}
     </h1>
@@ -28,6 +33,7 @@ const { hero } = Astro.props as { hero: any };
         {hero.secondaryCta.label}
       </a>
     </div>
+    <p class="mono hero__reply">{ui.actions.replyNote}</p>
   </div>
 
   <p class="hero__word wordmark" aria-hidden="true">{ui.brand.wordmark}</p>
@@ -84,6 +90,21 @@ const { hero } = Astro.props as { hero: any };
   .hero__caption {
     color: var(--ice);
     font-size: 0.7rem;
+  }
+  @media (max-width: 639px) {
+    .hero__cap1 {
+      display: block;
+    }
+    .hero__capsep {
+      display: none;
+    }
+  }
+  .hero__reply {
+    margin-top: -0.5rem;
+    font-size: 0.64rem;
+    text-transform: none;
+    letter-spacing: 0.04em;
+    color: var(--muted-2);
   }
   .hero__title {
     max-width: 14ch;

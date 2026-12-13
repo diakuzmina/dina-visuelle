@@ -2,8 +2,8 @@
 import Icon from '@/components/Icon.astro';
 /** Один лайтбокс на сторінку. Галереї: елемент [data-lb-group] з <script type="application/json" data-lb-data>
  *  і кнопками [data-lb-index]. Стрілки, клавіатура, свайп — у межах групи (серії). */
-import { getUi } from '@/lib/content';
-const ui = await getUi();
+import { getUi, langFromUrl } from '@/lib/content';
+const ui = await getUi(langFromUrl(Astro.url));
 ---
 
 <dialog class="lb" data-lb aria-label={ui.gallery.frame}>

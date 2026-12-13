@@ -1,38 +1,50 @@
 ---
+/** Картка кейсу в портфоліо: велика обкладинка (фото або кадр відео) → сторінка кейсу */
 import Icon from '@/components/Icon.astro';
 import Photo from './Photo.astro';
 import Mark from './Mark.astro';
-import { getUi } from '@/lib/content';
+import { getUi, caseText, langFromUrl, localize } from '@/lib/content';
 import type { CollectionEntry } from 'astro:content';
 interface Props {
   item: CollectionEntry<'cases'>;
   marked?: boolean;
 }
-const ui = await getUi();
+const lang = langFromUrl(Astro.url);
+const ui = await getUi(lang);
 const { item, marked = false } = Astro.props;
 const d = item.data;
+const t = caseText(item, lang);
+const catLabel = (k: string) => ui.work.filters.find((f) => f.key === k)?.label ?? k;
 const Wrap = marked ? Mark : Fragment;
 ---
 
 <Wrap {...(marked ? { type: 'circle', as: 'div', class: 'case-mark' } : {})}>
-  <article class="case">
+  <a class="case" href={localize(`/work/${item.id}/`, lang)} data-track="case_open" data-track-label={item.id}>
     <div class="case__cover">
-      <Photo src={d.cover} alt={d.title} placeholder={ui.placeholders.caseCover} sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" />
+      <Photo src={d.cover} alt={t.title} placeholder={ui.placeholders.caseCover} sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" />
+      {
+        d.video && (
+          <span class="case__play" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" /></svg>
+          </span>
+        )
+      }
     </div>
     <div class="case__meta mono">
       <span class="case__frame">{d.frame}</span>
-      <span>{d.client}</span>
+      <span>{t.client}</span>
     </div>
-    <h3 class="case__title">{d.title}</h3>
-    {d.tags.length > 0 && <p class="case__tags mono">{d.tags.join(' · ')}</p>}
-    <p class="case__tr">{d.task}</p>
-    <p class="case__tr case__res"><Icon name="arrow-right" class="case__arrow" /> {d.result}</p>
-  </article>
+    <h3 class="case__title">{t.title}</h3>
+    {d.categories.length > 0 && <p class="case__tags mono">{d.categories.map(catLabel).join(' · ')}</p>}
+    {t.summary && <p class="case__tr">{t.summary}</p>}
+    <p class="case__tr case__res mono">{ui.work.open} <Icon name="arrow-right" class="case__arrow" /></p>
+  </a>
 </Wrap>
 
 <style>
   .case {
     display: grid;
+    align-content: start;
     gap: 0.7rem;
     padding: 0.75rem 0.75rem 1.25rem;
     color: var(--text);
@@ -47,6 +59,7 @@ const Wrap = marked ? Mark : Fragment;
     transform: translateX(6px);
   }
   .case__cover {
+    position: relative;
     aspect-ratio: 4 / 5;
     overflow: hidden;
     background: var(--ph);
@@ -57,6 +70,24 @@ const Wrap = marked ? Mark : Fragment;
   .case:hover .case__cover :global(img) {
     transform: translateX(6px) scale(1.02);
     filter: blur(0.6px);
+  }
+  .case__play {
+    position: absolute;
+    right: 0.9rem;
+    bottom: 0.9rem;
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border: 1px solid rgba(220, 230, 242, 0.5);
+    border-radius: 50%;
+    background: rgba(5, 7, 11, 0.55);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+  .case__play svg {
+    width: 1.1rem;
+    fill: var(--chrome);
   }
   .case__meta {
     display: flex;
@@ -81,15 +112,16 @@ const Wrap = marked ? Mark : Fragment;
     color: var(--muted-2);
   }
   .case__res {
-    color: var(--text);
-  }
-  .case :global(.case__arrow) {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
     color: var(--ice);
-    margin-right: 0.3rem;
+    font-size: 0.7rem;
   }
   :global(.case-mark) {
     display: block;
     white-space: normal;
+    height: 100%;
   }
   :global(.case-mark > .mark__svg) {
     inset: -4% -9% !important;

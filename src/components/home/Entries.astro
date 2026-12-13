@@ -1,25 +1,88 @@
 ---
+/**
+ * Три шляхи: 01 для людей (з цінами «від …» з того самого прайсу, що й /prices),
+ * 02 для брендів (бриф), 03 для бізнесу (вебзастосунки + приклад + Telegram).
+ */
 import Icon from '@/components/Icon.astro';
+import { getUi, getContacts, telegramLink, formatPrice, langFromUrl, localize } from '@/lib/content';
+import { getServices, localizeServices } from '@/lib/services';
 const { entries } = Astro.props as { entries: any };
-const items = [
-  { ...entries.people, kind: 'people', track: 'book_click' },
-  { ...entries.brands, kind: 'brands', track: 'brief_cta_click' },
-];
+const lang = langFromUrl(Astro.url);
+const ui = await getUi(lang);
+const contacts = await getContacts(lang);
+const services = localizeServices(await getServices(), ui, lang);
+const people = entries.people;
+const brands = entries.brands;
+const biz = entries.business;
+const appText = (lang === 'en' ? contacts.telegramAppTextEn : '') || contacts.telegramAppText;
 ---
 
-<section class="entries" aria-label={`${entries.people.title} / ${entries.brands.title}`}>
-  {
-    items.map((e) => (
-      <a class:list={['entry', `entry--${e.kind}`]} href={e.cta.href} data-track={e.track} data-track-label="entries" data-reveal>
-        <span class="mono entry__label">{e.label}</span>
-        <span class="entry__title trail">{e.title}</span>
-        <span class="entry__text">{e.text}</span>
-        <span class="entry__cta mono">
-          {e.cta.label} <Icon name="arrow-right" />
-        </span>
+<section class="entries" aria-label={`${people.title} / ${brands.title} / ${biz.title}`}>
+  <div class="entry entry--people" data-reveal>
+    <span class="mono entry__label">{people.label}</span>
+    <h2 class="entry__title trail">{people.title}</h2>
+    <p class="entry__text">{people.text}</p>
+    {
+      services.length > 0 && (
+        <ul class="entry__prices">
+          {services.map((s) => (
+            <li>
+              <span>{s.name}</span>
+              <span class="mono entry__price">
+                {ui.price.from} {formatPrice(s.priceFirstHour, ui.price.currency)}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+    <a class="entry__cta mono" href={localize(people.cta.href, lang)} data-track="book_click" data-track-label="entries">
+      {people.cta.label} <Icon name="arrow-right" />
+    </a>
+  </div>
+
+  <div class="entry entry--brands" data-reveal>
+    <span class="mono entry__label">{brands.label}</span>
+    <h2 class="entry__title trail">{brands.title}</h2>
+    <p class="entry__text">{brands.text}</p>
+    <a class="entry__cta mono" href={brands.cta.href} data-track="brief_cta_click" data-track-label="entries">
+      {brands.cta.label} <Icon name="arrow-right" />
+    </a>
+  </div>
+
+  <div class="entry entry--business" data-reveal>
+    <span class="mono entry__label">{biz.label}</span>
+    <h2 class="entry__title trail">{biz.title}</h2>
+    <p class="entry__text">{biz.text}</p>
+    {
+      biz.points.length > 0 && (
+        <ul class="entry__points">
+          {biz.points.map((p: string) => (
+            <li class="pill">{p}</li>
+          ))}
+        </ul>
+      )
+    }
+    <div class="entry__example">
+      <span class="mono entry__exlabel">{biz.example.label}</span>
+      <span class="entry__exname">{biz.example.name}</span>
+      {biz.example.text && <span class="entry__extext">{biz.example.text}</span>}
+      <a class="entry__cta mono" href={biz.example.href} target="_blank" rel="noopener" data-track="app_example_click" data-track-label="vulchyn-fit">
+        {biz.example.cta} <Icon name="arrow-up-right" />
       </a>
-    ))
-  }
+    </div>
+    <a
+      class="btn btn--chrome entry__btn"
+      href={telegramLink(contacts.telegramUsername, appText)}
+      target="_blank"
+      rel="noopener"
+      data-track="telegram_click"
+      data-track-label="business"
+    >
+      {biz.cta} <Icon name="arrow-up-right" />
+    </a>
+    <p class="mono entry__reply">{ui.actions.replyNote}</p>
+  </div>
 </section>
 
 <style>
@@ -56,6 +119,7 @@ const items = [
     text-transform: uppercase;
     font-size: clamp(2.4rem, 6vw, 4.8rem);
     line-height: 1;
+    overflow-wrap: anywhere;
     transition: transform 0.6s var(--ease);
   }
   .entry:hover .entry__title {
@@ -70,13 +134,77 @@ const items = [
     min-height: 44px;
     display: inline-flex;
     align-items: center;
+    gap: 0.4rem;
+    align-self: flex-start;
   }
-  @media (min-width: 768px) {
+  .entry__prices {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--line);
+    max-width: 30rem;
+  }
+  .entry__prices li {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    padding-block: 0.55rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .entry__price {
+    color: var(--text);
+    white-space: nowrap;
+  }
+  .entry__points {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .entry__example {
+    display: grid;
+    gap: 0.3rem;
+    padding: 1rem 1.1rem 0.4rem;
+    border: 1px solid var(--line);
+    max-width: 30rem;
+  }
+  .entry__exlabel {
+    font-size: 0.64rem;
+    color: var(--muted);
+  }
+  .entry__exname {
+    font-family: var(--f-head);
+    font-weight: 500;
+    font-size: 1.4rem;
+    text-transform: uppercase;
+  }
+  .entry__extext {
+    font-size: 0.9rem;
+    color: var(--muted-2);
+  }
+  .entry__btn {
+    align-self: flex-start;
+  }
+  .entry__reply {
+    margin-top: -0.4rem;
+    font-size: 0.64rem;
+    text-transform: none;
+    letter-spacing: 0.04em;
+    color: var(--muted-2);
+  }
+  @media (min-width: 1024px) {
     .entries {
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(3, 1fr);
     }
-    .entry--brands {
+    .entry + .entry {
       border-left: 1px solid var(--line);
+    }
+    /* три колонки поруч: заголовки трохи менші, щоб довгі слова вміщались */
+    .entry__title {
+      font-size: clamp(2.2rem, 3.6vw, 4.2rem);
     }
   }
 </style>

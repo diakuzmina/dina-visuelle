@@ -2,8 +2,10 @@
 import Mark from '@/components/Mark.astro';
 import Beam from '@/components/Beam.astro';
 import BookCta from '@/components/BookCta.astro';
-import { getContacts } from '@/lib/content';
-const contacts = await getContacts();
+import { getContacts, getUi, langFromUrl } from '@/lib/content';
+const lang = langFromUrl(Astro.url);
+const contacts = await getContacts(lang);
+const ui = await getUi(lang);
 const { final } = Astro.props as { final: any };
 ---
 
@@ -17,6 +19,7 @@ const { final } = Astro.props as { final: any };
       <BookCta label={final.primaryCta.label} href={final.primaryCta.href} place="final" center />
       <a class="btn btn--ghost" href={final.secondaryCta.href} data-track="brief_cta_click" data-track-label="final">{final.secondaryCta.label}</a>
     </div>
+    <p class="mono final__reply">{ui.actions.replyNote}</p>
     <a class="final__ig mono" href={contacts.instagram.href} target="_blank" rel="noopener" data-track="contact_click" data-track-label="instagram_final">{contacts.instagram.label}</a>
   </div>
 </section>
@@ -39,6 +42,13 @@ const { final } = Astro.props as { final: any };
     justify-content: center;
     align-items: flex-start;
     gap: 0.75rem 1rem;
+  }
+  .final__reply {
+    margin-top: -1.5rem;
+    font-size: 0.64rem;
+    text-transform: none;
+    letter-spacing: 0.04em;
+    color: var(--muted-2);
   }
   .final__ig {
     min-height: 44px;

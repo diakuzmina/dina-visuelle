@@ -1,0 +1,360 @@
+---
+/**
+ * Сторінка кейсу: /work/<адреса> і /en/work/<адреса>.
+ * Дані — src/content/cases/<адреса>/index.md (адмінка → «Кейси»).
+ */
+import Icon from '@/components/Icon.astro';
+import { getImage } from 'astro:assets';
+import Base from '@/layouts/Base.astro';
+import Beam from '@/components/Beam.astro';
+import Photo from '@/components/Photo.astro';
+import Lightbox from '@/components/Lightbox.astro';
+import { getCases, getUi, caseText, langFromUrl, localize } from '@/lib/content';
+
+export async function getStaticPaths() {
+  const cases = await getCases();
+  return cases.flatMap((c, i) => {
+    const next = cases[(i + 1) % cases.length];
+    return [undefined, 'en'].map((lang) => ({ params: { lang, slug: c.id }, props: { item: c, next: next.id === c.id ? null : next } }));
+  });
+}
+
+const { item, next } = Astro.props;
+const lang = langFromUrl(Astro.url);
+const ui = await getUi(lang);
+const L = ui.caseLabels;
+const d = item.data;
+const t = caseText(item, lang);
+const nt = next ? caseText(next, lang) : null;
+const catLabel = (k: string) => ui.work.filters.find((f) => f.key === k)?.label ?? k;
+
+// візуали: обкладинка + галерея → лайтбокс
+const frames = [
+  ...(d.cover && !d.video ? [{ photo: d.cover, alt: t.title }] : []),
+  ...d.gallery.filter((f) => f.photo).map((f, i) => ({ photo: f.photo!, alt: f.alt || `${t.title}, ${ui.gallery.frame} ${i + 1}` })),
+];
+const big = await Promise.all(frames.map((f) => getImage({ src: f.photo, width: Math.min(2000, f.photo.width), format: 'webp', quality: 82 })));
+const lb = frames.map((f, i) => ({ src: big[i].src, alt: f.alt, cap: `${d.frame} · ${t.title}` }));
+const poster = d.video && d.cover ? (await getImage({ src: d.cover, width: Math.min(1080, d.cover.width), format: 'webp', quality: 80 })).src : undefined;
+const ogImage = d.cover ? (await getImage({ src: d.cover, width: 1200, height: 630, fit: 'cover', format: 'jpg', quality: 80 })).src : undefined;
+---
+
+<Base title={t.title} description={t.summary || t.task || undefined} image={ogImage}>
+  <section class="section page-head chead">
+    <Beam x="78%" y="30%" size="60vmax" duration={17} />
+    <div class="container">
+      <a class="mono chead__back" href={localize(L.back.href, lang)} data-reveal><Icon name="arrow-left" /> {L.back.label}</a>
+      <p class="mono chead__meta" data-reveal><span class="chead__frame">{d.frame}</span> · {t.client}</p>
+      <h1 class="display trail chead__title" data-reveal>{t.title}</h1>
+      {t.summary && <p class="mono page-head__sub" data-reveal>{t.summary}</p>}
+      {
+        d.categories.length > 0 && (
+          <ul class="chead__cats" data-reveal>
+            {d.categories.map((c) => (
+              <li class="pill">{catLabel(c)}</li>
+            ))}
+          </ul>
+        )
+      }
+    </div>
+  </section>
+
+  {
+    d.video && (
+      <section class="cvideo">
+        <div class="container">
+          <p class="mono cblock__label">{L.video}</p>
+          <div class="cvideo__frame" data-reveal>
+            <video src={d.video} poster={poster} controls playsinline preload="none" />
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <section class="section">
+    <div class="container cbody">
+      <dl class="facts">
+        <div class="fact" data-reveal>
+          <dt class="mono">{L.client}</dt>
+          <dd>{t.client}</dd>
+        </div>
+        {
+          t.task && (
+            <div class="fact" data-reveal>
+              <dt class="mono">{L.task}</dt>
+              <dd>{t.task}</dd>
+            </div>
+          )
+        }
+        {
+          t.insight && (
+            <div class="fact" data-reveal>
+              <dt class="mono">{L.insight}</dt>
+              <dd>{t.insight}</dd>
+            </div>
+          )
+        }
+        {
+          t.idea && (
+            <div class="fact" data-reveal>
+              <dt class="mono">{L.idea}</dt>
+              <dd>{t.idea}</dd>
+            </div>
+          )
+        }
+        {
+          t.done.length > 0 && (
+            <div class="fact" data-reveal>
+              <dt class="mono">{L.done}</dt>
+              <dd>
+                <ul class="done-list">
+                  {t.done.map((x) => (
+                    <li>{x}</li>
+                  ))}
+                </ul>
+              </dd>
+            </div>
+          )
+        }
+        {
+          t.services.length > 0 && (
+            <div class="fact" data-reveal>
+              <dt class="mono">{L.services}</dt>
+              <dd>
+                <ul class="chead__cats">
+                  {t.services.map((x) => (
+                    <li class="pill">{x}</li>
+                  ))}
+                </ul>
+              </dd>
+            </div>
+          )
+        }
+      </dl>
+      {
+        d.link && (
+          <a class="btn btn--ghost clink" href={d.link} target="_blank" rel="noopener" data-track="case_link" data-track-label={item.id} data-reveal>
+            {t.linkLabel || L.link} <Icon name="arrow-up-right" />
+          </a>
+        )
+      }
+    </div>
+  </section>
+
+  {
+    frames.length > 0 && (
+      <section class="section section--alt cgallery" data-lb-group>
+        <div class="container">
+          <p class="mono cblock__label">{L.gallery}</p>
+          <ul class:list={['cgrid', frames.length === 1 && 'cgrid--one']}>
+            {frames.map((f, i) => (
+              <li data-reveal>
+                <button class="cgrid__btn" type="button" data-lb-index={i} aria-label={f.alt}>
+                  <Photo src={f.photo} alt={f.alt} placeholder="" sizes={frames.length === 1 ? '100vw' : '(min-width: 1024px) 50vw, 100vw'} />
+                  <span class="mono cgrid__num" aria-hidden="true">
+                    {d.frame}.{String(i + 1).padStart(2, '0')}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <script type="application/json" data-lb-data set:html={JSON.stringify(lb)} />
+      </section>
+    )
+  }
+
+  <section class="section section--alt-2 ccta">
+    <Beam x="50%" y="40%" size="60vmax" duration={16} />
+    <div class="container ccta__inner">
+      <h2 class="h2 trail" data-reveal>{L.ctaTitle}</h2>
+      <a class="btn btn--chrome" href={localize(L.cta.href, lang)} data-track="brief_cta_click" data-track-label={`case_${item.id}`} data-reveal>{L.cta.label}</a>
+      <p class="mono ccta__reply" data-reveal>{ui.actions.replyNote}</p>
+    </div>
+  </section>
+
+  {
+    next && nt && (
+      <a class="cnext" href={localize(`/work/${next.id}/`, lang)}>
+        <span class="container cnext__inner">
+          <span class="mono cnext__label">{L.next}</span>
+          <span class="cnext__title">
+            {nt.title} <Icon name="arrow-right" />
+          </span>
+        </span>
+      </a>
+    )
+  }
+
+  {frames.length > 0 && <Lightbox />}
+</Base>
+
+<style>
+  .chead__back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 44px;
+    margin-bottom: 1.5rem;
+    color: var(--muted-2);
+  }
+  .chead__back:hover {
+    color: var(--ice);
+  }
+  .chead__meta {
+    margin-bottom: 1rem;
+    color: var(--muted-2);
+  }
+  .chead__frame {
+    color: var(--ice);
+  }
+  .chead__title {
+    max-width: 18ch;
+  }
+  .chead__cats {
+    list-style: none;
+    margin: 1.5rem 0 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .fact .chead__cats {
+    margin: 0;
+  }
+  .cblock__label {
+    color: var(--ice);
+    margin-bottom: 1.5rem;
+  }
+  .cvideo__frame {
+    max-width: 420px;
+    aspect-ratio: 9 / 16;
+    background: var(--ph);
+    border: 1px solid var(--line);
+  }
+  .cvideo__frame video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    background: #000;
+  }
+  .cbody {
+    display: grid;
+    gap: 2.5rem;
+  }
+  .facts {
+    margin: 0;
+    border-top: 1px solid var(--line);
+  }
+  .fact {
+    display: grid;
+    gap: 0.6rem 2rem;
+    padding-block: 1.6rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .fact dt {
+    color: var(--ice);
+  }
+  .fact dd {
+    margin: 0;
+    max-width: 62ch;
+    font-size: 1.05rem;
+    color: var(--muted-2);
+  }
+  .done-list {
+    margin: 0;
+    padding-left: 1.1rem;
+    display: grid;
+    gap: 0.4rem;
+  }
+  .clink {
+    justify-self: start;
+  }
+  .cgrid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 1rem;
+  }
+  .cgrid__btn {
+    position: relative;
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: var(--ph);
+    cursor: zoom-in;
+    overflow: hidden;
+  }
+  .cgrid__btn :global(img) {
+    height: auto;
+    transition: transform 0.7s var(--ease), filter 0.7s var(--ease);
+  }
+  .cgrid__btn:hover :global(img) {
+    transform: scale(1.02);
+  }
+  .cgrid__num {
+    position: absolute;
+    left: 0.75rem;
+    bottom: 0.6rem;
+    font-size: 0.62rem;
+    color: var(--chrome);
+    text-shadow: 0 1px 8px rgba(5, 7, 11, 0.9);
+  }
+  .ccta__inner {
+    display: grid;
+    justify-items: center;
+    text-align: center;
+    gap: 1.5rem;
+  }
+  .ccta__reply {
+    font-size: 0.64rem;
+    text-transform: none;
+    letter-spacing: 0.04em;
+    color: var(--muted-2);
+  }
+  .cnext {
+    display: block;
+    border-top: 1px solid var(--line);
+    color: var(--text);
+  }
+  .cnext__inner {
+    display: grid;
+    gap: 0.5rem;
+    padding-block: clamp(2rem, 5vw, 3.5rem);
+  }
+  .cnext__label {
+    color: var(--muted);
+  }
+  .cnext__title {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-family: var(--f-head);
+    font-weight: 700;
+    text-transform: uppercase;
+    font-size: clamp(1.8rem, 5vw, 3.4rem);
+    line-height: 1;
+    transition: transform 0.6s var(--ease), color 0.6s var(--ease);
+  }
+  .cnext:hover .cnext__title {
+    transform: translateX(10px);
+    color: var(--ice);
+  }
+  @media (min-width: 768px) {
+    .cgrid {
+      grid-template-columns: repeat(2, 1fr);
+      align-items: start;
+    }
+    .cgrid--one {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (min-width: 1024px) {
+    .fact {
+      grid-template-columns: 12rem 1fr;
+    }
+  }
+</style>

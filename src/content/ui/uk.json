@@ -1,5 +1,15 @@
 {
   "lang": "uk",
+  "meta": {
+    "title": "DINA VISUELLE — креативна продюсерка | фото, відео, SMM, вебзастосунки",
+    "description": "Діна Кузьміна — креативна продюсерка і Head of SMM. Фотосесії, Reels і AI-відео для людей, кампанії та SMM-стратегія для брендів, вебзастосунки для бізнесу. Київ · Івано-Франківськ.",
+    "ogLocale": "uk_UA"
+  },
+  "langSwitch": {
+    "label": "Мова сайту",
+    "uk": "UA",
+    "en": "EN"
+  },
   "brand": {
     "logo": "dina visuelle",
     "wordmark": "visuelle",
@@ -7,14 +17,39 @@
   },
   "nav": {
     "items": [
-      { "label": "Фото", "href": "/photo" },
-      { "label": "Відео", "href": "/video" },
-      { "label": "Ціни", "href": "/prices" },
-      { "label": "Для брендів", "href": "/#brief" },
-      { "label": "Про мене", "href": "/about" },
-      { "label": "Контакти", "href": "/#contacts" }
+      {
+        "label": "Роботи",
+        "href": "/#work"
+      },
+      {
+        "label": "Фото",
+        "href": "/photo"
+      },
+      {
+        "label": "Відео",
+        "href": "/video"
+      },
+      {
+        "label": "Ціни",
+        "href": "/prices"
+      },
+      {
+        "label": "Для брендів",
+        "href": "/#brief"
+      },
+      {
+        "label": "Про мене",
+        "href": "/about"
+      },
+      {
+        "label": "Контакти",
+        "href": "/#contacts"
+      }
     ],
-    "cta": { "label": "Записатися", "href": "/book" },
+    "cta": {
+      "label": "Записатися",
+      "href": "/book"
+    },
     "menuOpen": "Меню",
     "menuClose": "Закрити",
     "skipToContent": "Перейти до змісту"
@@ -22,13 +57,26 @@
   "footer": {
     "copyright": "©︎ 2026 DINA VISUELLE",
     "from": "з Києва",
-    "privacy": { "label": "Політика конфіденційності", "href": "/privacy" }
+    "privacy": {
+      "label": "Політика конфіденційності",
+      "href": "/privacy"
+    }
   },
   "actions": {
-    "book": { "label": "Записатися на зйомку", "href": "/book" },
-    "brief": { "label": "Заповнити бриф", "href": "/#brief" },
+    "book": {
+      "label": "Записатися на зйомку",
+      "href": "/book"
+    },
+    "brief": {
+      "label": "Заповнити бриф",
+      "href": "/#brief"
+    },
     "telegramHint": "або напиши в Telegram",
-    "prices": { "label": "Ціни", "href": "/prices" }
+    "prices": {
+      "label": "Ціни",
+      "href": "/prices"
+    },
+    "replyNote": "Відповідаю протягом 24 годин"
   },
   "gallery": {
     "more": "Ще кадри · +{n}",
@@ -48,10 +96,21 @@
     "task": "Задача",
     "insight": "Інсайт",
     "idea": "Ідея",
-    "gallery": "Контактний аркуш",
-    "result": "Результат",
+    "done": "Що зроблено",
+    "gallery": "Візуали",
+    "video": "Відео",
+    "services": "Використані послуги",
+    "link": "Подивитись проєкт",
+    "back": {
+      "label": "Усі роботи",
+      "href": "/#work"
+    },
     "next": "Наступний кейс",
-    "cta": { "label": "Хочу так само", "href": "/#brief" }
+    "ctaTitle": "Хочеш так само?",
+    "cta": {
+      "label": "Хочу так само",
+      "href": "/#brief"
+    }
   },
   "placeholders": {
     "hero": "[ФОТО: hero — Ч/Б кадр на весь екран]",
@@ -65,5 +124,40 @@
     "from": "від",
     "currency": "₴",
     "hourShort": "год"
-  }
+  },
+  "footer2": {
+    "contactsLabel": "Контакти"
+  },
+  "work": {
+    "filterLabel": "Фільтр робіт",
+    "filters": [
+      {
+        "key": "all",
+        "label": "Усі"
+      },
+      {
+        "key": "photo",
+        "label": "Фото"
+      },
+      {
+        "key": "video",
+        "label": "Відео"
+      },
+      {
+        "key": "ai",
+        "label": "AI"
+      },
+      {
+        "key": "smm",
+        "label": "SMM"
+      },
+      {
+        "key": "apps",
+        "label": "Вебзастосунки"
+      }
+    ],
+    "open": "Дивитися кейс",
+    "empty": "У цій категорії роботи скоро з'являться."
+  },
+  "services": {}
 }

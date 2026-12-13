@@ -24,12 +24,18 @@ export default async (req) => {
   if (!name || phone.replace(/\D/g, '').length < 9) return fail('contact_required');
   const email = str(b.email, 120);
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail('bad_email');
+  // запис з англійської версії: у коментарі (його видно в /studio і в Telegram) — мітка EN
+  // і сума в євро, яку бачив клієнт. Ціна в базі лишається в гривнях.
+  const lang = b.lang === 'en' ? 'en' : 'uk';
+  const shown = str(b.display, 40);
+  let comment = str(b.comment, 2000);
+  if (lang === 'en') comment = `[EN${shown ? ` · клієнт бачив ${shown}` : ''}]${comment ? ` ${comment}` : ''}`.slice(0, 2000);
 
   try {
     const [row] = await db()`
       select * from create_booking(${service}, ${hours}, ${day}::date, ${time}::time,
-                                   ${name}, ${phone}, ${str(b.telegram, 60)}, ${email}, ${str(b.comment, 2000)})`;
-    await Promise.allSettled([notifyTelegram(row), notifyClientEmail(row)]);
+                                   ${name}, ${phone}, ${str(b.telegram, 60)}, ${email}, ${comment})`;
+    await Promise.allSettled([notifyTelegram(row, { lang, shown }), notifyClientEmail(row, { lang, shown })]);
     return json({
       ok: true,
       number: Number(row.number),

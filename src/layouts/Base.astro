@@ -4,7 +4,7 @@ import { Font } from 'astro:assets';
 import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
 import Analytics from '@/components/Analytics.astro';
-import { getSite, getUi, getContacts } from '@/lib/content';
+import { getSite, getUi, getContacts, langFromUrl, localize, stripLang } from '@/lib/content';
 
 interface Props {
   title?: string;
@@ -17,15 +17,24 @@ interface Props {
 
 const { plain = false } = Astro.props;
 const noindex = Astro.props.noindex || plain;
+const lang = langFromUrl(Astro.url);
 const site = await getSite();
-const ui = await getUi();
-const title = Astro.props.title ? `${Astro.props.title} — ${ui.brand.name}` : site.title;
-const description = Astro.props.description ?? site.description;
+const ui = await getUi(lang);
+// назва й опис сайту — свої для кожної мови (ui/<мова>.json → meta)
+const title = Astro.props.title ? `${Astro.props.title} — ${ui.brand.name}` : ui.meta.title || site.title;
+const description = Astro.props.description ?? (ui.meta.description || site.description);
 const canonical = new URL(Astro.url.pathname, Astro.site);
+// та сама сторінка іншими мовами — для hreflang
+const basePath = stripLang(Astro.url.pathname);
+const alternates = [
+  { hreflang: 'uk', href: new URL(localize(basePath, 'uk'), Astro.site) },
+  { hreflang: 'en', href: new URL(localize(basePath, 'en'), Astro.site) },
+  { hreflang: 'x-default', href: new URL(localize(basePath, 'uk'), Astro.site) },
+];
 // картинка для соцмереж: своя для сторінки → з налаштувань сайту → стандартна
 const ogImage = new URL(Astro.props.image || site.ogImage || '/og-default.jpg', Astro.site);
-const isHome = Astro.url.pathname === '/';
-const contacts = isHome ? await getContacts() : null;
+const isHome = basePath === '/';
+const contacts = isHome ? await getContacts(lang) : null;
 // структуровані дані для Google (лише на головній)
 const jsonLd = contacts && {
   '@context': 'https://schema.org',
@@ -37,6 +46,7 @@ const jsonLd = contacts && {
   telephone: contacts.phone,
   email: contacts.email,
   areaServed: contacts.cities.map((c) => ({ '@type': 'City', name: c.name })),
+  inLanguage: lang,
   sameAs: contacts.items.map((i) => i.url).filter((u) => u.startsWith('https://')),
 };
 ---
@@ -51,11 +61,13 @@ const jsonLd = contacts && {
     <title>{title}</title>
     <meta name="description" content={description} />
     {noindex ? <meta name="robots" content="noindex, nofollow" /> : <link rel="canonical" href={canonical} />}
+    {!noindex && alternates.map((a) => <link rel="alternate" hreflang={a.hreflang} href={a.href} />)}
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <meta property="og:locale" content="uk_UA" />
+    <meta property="og:locale" content={ui.meta.ogLocale} />
+    <meta property="og:locale:alternate" content={lang === 'en' ? 'uk_UA' : 'en_US'} />
     <meta property="og:image" content={ogImage} />
     <meta property="og:site_name" content={ui.brand.name} />
     <meta name="twitter:image" content={ogImage} />

@@ -2,10 +2,12 @@
 import Icon from '@/components/Icon.astro';
 import SectionHead from '@/components/SectionHead.astro';
 import Beam from '@/components/Beam.astro';
-import { getPage, getContacts, telegramLink } from '@/lib/content';
+import { getPage, getContacts, getUi, telegramLink, langFromUrl, localize } from '@/lib/content';
 const { brief } = Astro.props as { brief: any };
-const { data: thanks } = await getPage('Thanks');
-const contacts = await getContacts();
+const lang = langFromUrl(Astro.url);
+const { data: thanks } = await getPage('Thanks', lang);
+const contacts = await getContacts(lang);
+const ui = await getUi(lang);
 const tg = telegramLink(contacts.telegramUsername);
 const num = (i: number) => String(i + 1).padStart(2, '0');
 ---
@@ -18,9 +20,10 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
       <SectionHead label={brief.label} title={brief.title}>
         {brief.intro && <p class="muted brief__lead">{brief.intro}</p>}
       </SectionHead>
+      <p class="mono brief__reply" data-reveal>{ui.actions.replyNote}</p>
       <p class="brief__aside" data-reveal>
         <span class="muted">{brief.asideText}</span>
-        <a href={brief.asideLink.href} class="mono" data-track="prices_click" data-track-label="brief_aside">{brief.asideLink.label}</a>
+        <a href={localize(brief.asideLink.href, lang)} class="mono" data-track="prices_click" data-track-label="brief_aside">{brief.asideLink.label}</a>
       </p>
     </div>
 
@@ -29,13 +32,15 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
       class="form"
       name="brief"
       method="POST"
-      action="/thanks/"
+      action={localize('/thanks/', lang)}
       data-netlify="true"
       netlify-honeypot="company_website"
       data-brief-form
       data-sending={brief.sending}
     >
       <input type="hidden" name="form-name" value="brief" />
+      <!-- мова сторінки, з якої прийшов бриф: у Netlify Forms видно, що клієнт англомовний -->
+      <input type="hidden" name="lang" value={lang} />
       <p class="visually-hidden" aria-hidden="true">
         <label>Не заповнюйте <input name="company_website" tabindex="-1" autocomplete="off" /></label>
       </p>
@@ -84,6 +89,7 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
 
       <div class="form__foot" data-reveal>
         <button class="btn btn--chrome" type="submit">{brief.submit}</button>
+        <p class="mono form__reply">{ui.actions.replyNote}</p>
         <p class="form__error" role="alert" hidden data-brief-error>{brief.error}</p>
         {brief.consent && <p class="mono form__consent">{brief.consent}</p>}
       </div>
@@ -161,6 +167,11 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
   .brief__grid {
     display: grid;
     gap: 2.5rem;
+  }
+  .brief__reply {
+    margin-bottom: 1rem;
+    text-transform: none;
+    color: var(--ice);
   }
   .brief__lead {
     max-width: 40ch;
@@ -285,6 +296,13 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
     gap: 1rem;
     justify-items: start;
     padding-top: 2rem;
+  }
+  .form__reply {
+    margin-top: -0.5rem;
+    font-size: 0.64rem;
+    text-transform: none;
+    letter-spacing: 0.04em;
+    color: var(--muted-2);
   }
   .form__consent {
     font-size: 0.64rem;

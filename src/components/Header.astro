@@ -1,14 +1,18 @@
 ---
-import { getUi } from '@/lib/content';
-const ui = await getUi();
+import { getUi, langFromUrl, localize, stripLang, LANGS } from '@/lib/content';
+const lang = langFromUrl(Astro.url);
+const ui = await getUi(lang);
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
-const isActive = (href: string) => !href.includes('#') && href !== '/' && path.startsWith(href);
+const home = localize('/', lang);
+const isActive = (href: string) => !href.includes('#') && href !== home && href !== '/' && path.startsWith(href.replace(/\/$/, ''));
+// перемикач мови веде на ту саму сторінку іншою мовою
+const basePath = stripLang(Astro.url.pathname);
 ---
 
 <header class="header" data-header>
   <a class="skip" href="#main">{ui.nav.skipToContent}</a>
   <div class="header__inner container">
-    <a class="logo" href="/" aria-label={ui.brand.name}>{ui.brand.logo}</a>
+    <a class="logo" href={home} aria-label={ui.brand.name}>{ui.brand.logo}</a>
 
     <nav class="nav" id="site-nav" aria-label={ui.nav.menuOpen} data-nav>
       <ul class="nav__list">
@@ -34,6 +38,27 @@ const isActive = (href: string) => !href.includes('#') && href !== '/' && path.s
       <a class="btn btn--chrome btn--sm nav__cta" href={ui.nav.cta.href} data-track="book_click" data-track-label="nav">
         {ui.nav.cta.label}
       </a>
+    </nav>
+
+    <nav class="langs mono" aria-label={ui.langSwitch.label}>
+      {
+        LANGS.map((l, i) => (
+          <>
+            {i > 0 && <span class="langs__sep" aria-hidden="true">|</span>}
+            <a
+              class="langs__link"
+              href={localize(basePath, l)}
+              hreflang={l}
+              lang={l}
+              aria-current={l === lang ? 'true' : undefined}
+              data-track="lang_switch"
+              data-track-label={l}
+            >
+              {ui.langSwitch[l]}
+            </a>
+          </>
+        ))
+      }
     </nav>
 
     <button
@@ -125,7 +150,7 @@ const isActive = (href: string) => !href.includes('#') && href !== '/' && path.s
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 1.5rem;
+    gap: 0.75rem;
   }
   .logo {
     font-family: var(--f-mark);
@@ -138,6 +163,33 @@ const isActive = (href: string) => !href.includes('#') && href !== '/' && path.s
     display: inline-flex;
     align-items: center;
     white-space: nowrap;
+  }
+
+  /* перемикач мови: видно завжди, і на телефоні, і на комп'ютері */
+  .langs {
+    display: flex;
+    align-items: center;
+    gap: 0.15rem;
+    margin-left: auto;
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+  .langs__link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    min-width: 32px;
+    padding-inline: 0.2rem;
+    color: var(--muted-2);
+  }
+  .langs__link:hover,
+  .langs__link[aria-current='true'] {
+    color: var(--ice);
+  }
+  .langs__sep {
+    color: var(--line);
   }
 
   /* мобільне меню (за замовчуванням) */
@@ -233,7 +285,14 @@ const isActive = (href: string) => !href.includes('#') && href !== '/' && path.s
     .burger {
       display: none;
     }
+    .header__inner {
+      gap: 1.5rem;
+    }
+    .langs {
+      margin-left: 0;
+    }
     .nav {
+      margin-left: auto;
       position: static;
       flex-direction: row;
       align-items: center;

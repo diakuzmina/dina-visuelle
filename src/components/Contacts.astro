@@ -1,12 +1,16 @@
 ---
 import Icon from '@/components/Icon.astro';
-import { getContacts, shootLine, contactIcon } from '@/lib/content';
+import { getContacts, getUi, shootLine, contactIcon, langFromUrl } from '@/lib/content';
 interface Props {
   label: string;
   title: string;
 }
 const { label, title } = Astro.props;
-const c = await getContacts();
+const lang = langFromUrl(Astro.url);
+const c = await getContacts(lang);
+const ui = await getUi(lang);
+// головний канал — перший контакт у налаштуваннях (Telegram); решта — дрібно у футері
+const main = c.items[0];
 ---
 
 <section class="section contacts" id="contacts">
@@ -16,28 +20,26 @@ const c = await getContacts();
       <h2 class="contacts__title trail">{title}</h2>
       <p class="mono contacts__from">{c.fromLine} · {shootLine(c)}</p>
     </div>
-    <ul class="clist">
-      {
-        c.items.map((it, i) => {
-          const ext = it.url.startsWith('http');
-          return (
-            <li data-reveal>
-              <a class="crow" href={it.url} target={ext ? '_blank' : undefined} rel={ext ? 'noopener' : undefined} data-track="contact_click" data-track-label={it.label}>
-                <span class="crow__meta">
-                  <span class="mono crow__label">{String(i + 1).padStart(2, '0')} · {it.label}</span>
-                  <span class="crow__note">{it.note}</span>
-                </span>
-                <span class="crow__value">
-                  <span class="crow__icon"><Icon name={contactIcon(it.url)} /></span>
-                  <span class="crow__text">{it.value}</span>
-                </span>
-                <Icon name="arrow-up-right" class="crow__arrow" />
-              </a>
-            </li>
-          );
-        })
-      }
-    </ul>
+    {
+      main && (
+        <ul class="clist">
+          <li data-reveal>
+            <a class="crow" href={main.url} target={main.url.startsWith('http') ? '_blank' : undefined} rel={main.url.startsWith('http') ? 'noopener' : undefined} data-track="contact_click" data-track-label={main.label}>
+              <span class="crow__meta">
+                <span class="mono crow__label">01 · {main.label}</span>
+                <span class="crow__note">{main.note}</span>
+              </span>
+              <span class="crow__value">
+                <span class="crow__icon"><Icon name={contactIcon(main.url)} /></span>
+                <span class="crow__text">{main.value}</span>
+              </span>
+              <Icon name="arrow-up-right" class="crow__arrow" />
+            </a>
+          </li>
+        </ul>
+      )
+    }
+    <p class="mono contacts__reply" data-reveal>{ui.actions.replyNote}</p>
   </div>
 </section>
 
@@ -56,6 +58,11 @@ const c = await getContacts();
   .contacts__from {
     text-transform: none;
     color: var(--muted-2);
+  }
+  .contacts__reply {
+    margin-top: 1.25rem;
+    text-transform: none;
+    color: var(--muted);
   }
   .clist {
     list-style: none;

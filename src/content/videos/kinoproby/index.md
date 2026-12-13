@@ -1,5 +1,6 @@
 ---
 title: "Кінопроби"
+titleEn: "Screen test"
 group: reels
 cover: "./cover.jpg"
 file: ""

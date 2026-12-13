@@ -1,20 +1,71 @@
 {
   "fromLine": "Я з Києва",
+  "fromLineEn": "Based in Kyiv",
   "shootPrefix": "знімаю в",
+  "shootPrefixEn": "shooting in",
   "cities": [
-    { "name": "Київ", "locative": "Києві" },
-    { "name": "Івано-Франківськ", "locative": "Івано-Франківську" }
+    {
+      "name": "Київ",
+      "locative": "Києві",
+      "nameEn": "Kyiv"
+    },
+    {
+      "name": "Івано-Франківськ",
+      "locative": "Івано-Франківську",
+      "nameEn": "Ivano-Frankivsk"
+    }
   ],
   "telegramUsername": "irememberstars",
   "telegramBookingText": "ЗЙОМКА",
+  "telegramBookingTextEn": "PHOTOSHOOT",
+  "telegramAppText": "Привіт! Хочу обговорити застосунок для бізнесу.",
+  "telegramAppTextEn": "Hi! I'd like to discuss a web app for my business.",
   "email": "dianne.kuzmina@gmail.com",
   "phone": "+380 93 747 07 09",
-  "instagram": { "label": "@dina.visuelle", "href": "https://www.instagram.com/dina.visuelle/" },
+  "instagram": {
+    "label": "@dina.visuelle",
+    "href": "https://www.instagram.com/dina.visuelle/"
+  },
   "items": [
-    { "label": "Telegram", "note": "пиши або дзвони · відповім найшвидше", "value": "@irememberstars", "url": "https://t.me/irememberstars" },
-    { "label": "Телефон", "note": "дзвінок", "value": "+380 93 747 07 09", "url": "tel:+380937470709" },
-    { "label": "Пошта", "note": "для брендів і договорів", "value": "dianne.kuzmina@gmail.com", "url": "mailto:dianne.kuzmina@gmail.com" },
-    { "label": "Instagram · фото", "note": "роботи і бекстейдж", "value": "@dina.visuelle", "url": "https://www.instagram.com/dina.visuelle/" },
-    { "label": "Instagram · особистий", "note": "про мене і процес", "value": "@diakuzmina", "url": "https://www.instagram.com/diakuzmina/" }
+    {
+      "label": "Telegram",
+      "note": "головний канал · пиши або дзвони · відповім найшвидше",
+      "value": "@irememberstars",
+      "url": "https://t.me/irememberstars",
+      "labelEn": "Telegram",
+      "noteEn": "main channel · fastest reply"
+    },
+    {
+      "label": "Телефон",
+      "note": "дзвінок",
+      "value": "+380 93 747 07 09",
+      "url": "tel:+380937470709",
+      "labelEn": "Phone",
+      "noteEn": "call"
+    },
+    {
+      "label": "Пошта",
+      "note": "для брендів і договорів",
+      "value": "dianne.kuzmina@gmail.com",
+      "url": "mailto:dianne.kuzmina@gmail.com",
+      "labelEn": "Email",
+      "noteEn": "for brands and contracts"
+    },
+    {
+      "label": "Instagram · фото",
+      "note": "роботи і бекстейдж",
+      "value": "@dina.visuelle",
+      "url": "https://www.instagram.com/dina.visuelle/",
+      "labelEn": "Instagram · photo",
+      "noteEn": "work and behind the scenes"
+    },
+    {
+      "label": "Instagram · особистий",
+      "note": "про мене і процес",
+      "value": "@diakuzmina",
+      "url": "https://www.instagram.com/diakuzmina/",
+      "labelEn": "Instagram · personal",
+      "noteEn": "about me and the process"
+    }
   ]
 }

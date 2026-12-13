@@ -6,8 +6,9 @@ import { z } from 'astro/zod';
  * Увесь контент сайту живе в src/content і редагується через /admin (Decap CMS).
  * Конфіг адмінки: public/admin/config.yml — поля там і тут мають збігатися.
  *
- * Мови: тексти лежать у теках/файлах з кодом мови (uk). Для англійської
- * з'являться поруч en-файли — компоненти вже беруть мову параметром.
+ * Мови: українська (uk, адреси без префікса) і англійська (en, адреси /en/…).
+ * Тексти лежать у теках/файлах з кодом мови: ui/uk.json + ui/en.json, pages/uk + pages/en,
+ * experience/uk + experience/en, courses/uk + courses/en. У кейсах обидві мови — в одному файлі.
  */
 
 /* ---------- допоміжні схеми ---------- */
@@ -33,6 +34,9 @@ const ui = defineCollection({
   loader: glob({ pattern: '*.json', base: './src/content/ui' }),
   schema: z.object({
     lang: z.string(),
+    /** title / description / og:locale цієї мовної версії сайту */
+    meta: z.object({ title: z.string(), description: z.string(), ogLocale: z.string() }),
+    langSwitch: z.object({ label: z.string(), uk: z.string(), en: z.string() }),
     brand: z.object({ logo: z.string(), wordmark: z.string(), name: z.string() }),
     nav: z.object({
       items: z.array(link),
@@ -47,6 +51,14 @@ const ui = defineCollection({
       brief: link,
       telegramHint: z.string(),
       prices: link,
+      replyNote: z.string(),
+    }),
+    footer2: z.object({ contactsLabel: z.string() }).optional(),
+    work: z.object({
+      filterLabel: z.string(),
+      filters: z.array(z.object({ key: z.enum(['all', 'photo', 'video', 'ai', 'smm', 'apps']), label: z.string() })),
+      open: z.string(),
+      empty: z.string(),
     }),
     gallery: z.object({
       more: z.string(),
@@ -62,9 +74,14 @@ const ui = defineCollection({
       task: z.string(),
       insight: z.string(),
       idea: z.string(),
+      done: z.string(),
       gallery: z.string(),
-      result: z.string(),
+      video: z.string(),
+      services: z.string(),
+      link: z.string(),
+      back: link,
       next: z.string(),
+      ctaTitle: z.string(),
       cta: link,
     }),
     placeholders: z.object({
@@ -75,7 +92,20 @@ const ui = defineCollection({
       caseFrame: z.string(),
       videoCover: z.string(),
     }),
-    price: z.object({ from: z.string(), currency: z.string(), hourShort: z.string() }),
+    price: z.object({
+      from: z.string(),
+      currency: z.string(),
+      hourShort: z.string(),
+      /** лише en: скільки гривень у євро — для послуг, яким ще не вписали ціну в євро */
+      eurRate: z.number().optional(),
+    }),
+    /** лише en: назви послуг англійською і ціни в євро (ключ — slug послуги з /studio) */
+    services: z
+      .record(
+        z.string(),
+        z.object({ name: text, durationLabel: text, eur: z.number().optional(), eurNextHour: z.number().optional() }),
+      )
+      .default({}),
   }),
 });
 
@@ -85,14 +115,23 @@ const contacts = defineCollection({
   loader: glob({ pattern: 'contacts.json', base: './src/content/settings' }),
   schema: z.object({
     fromLine: z.string(),
+    fromLineEn: text,
     shootPrefix: z.string(),
-    cities: z.array(z.object({ name: z.string(), locative: z.string() })),
+    shootPrefixEn: text,
+    cities: z.array(z.object({ name: z.string(), locative: z.string(), nameEn: text })),
     telegramUsername: z.string(),
     telegramBookingText: z.string(),
+    telegramBookingTextEn: text,
+    /** готовий текст повідомлення з кнопки «Обговорити застосунок» */
+    telegramAppText: text,
+    telegramAppTextEn: text,
     email: z.string(),
     phone: z.string(),
     instagram: link,
-    items: z.array(z.object({ label: z.string(), note: z.string(), value: z.string(), url: z.string() })),
+    /** перший контакт (Telegram) — головний: великий у блоці «Контакти»; решта — дрібно у футері */
+    items: z.array(
+      z.object({ label: z.string(), note: z.string(), value: z.string(), url: z.string(), labelEn: text, noteEn: text }),
+    ),
   }),
 });
 
@@ -119,34 +158,54 @@ const series = defineCollection({
   schema: ({ image }) =>
     z.object({
       title: z.string(),
+      titleEn: text,
       code: z.string(),
       description: text,
+      descriptionEn: text,
       visible: z.boolean().default(true),
       order: z.number().default(100),
       ctaText: text,
+      ctaTextEn: text,
       ctaTarget: z.enum(['prices', 'brief', 'telegram']).default('prices'),
       frames: z.preprocess((v) => v ?? [], z.array(frame(image))),
       cover: photo(image),
     }),
 });
 
+/** Категорії портфоліо — за ними працюють фільтри в розділі «Роботи» */
+export const CASE_CATEGORIES = ['photo', 'video', 'ai', 'smm', 'apps'] as const;
+
+const list = z.preprocess((v) => v ?? [], z.array(z.string()));
+const caseTexts = z.object({
+  title: z.string(),
+  client: z.string(),
+  summary: text,
+  task: text,
+  insight: text,
+  idea: text,
+  done: list,
+  services: list,
+  linkLabel: text,
+});
+
+/** Кейс = тека src/content/cases/<адреса>/ з index.md і фото. Адреса теки = адреса сторінки /work/<адреса> */
 const cases = defineCollection({
   loader: glob({ pattern: '*/index.md', base: './src/content/cases', generateId: ({ entry }) => entry.split('/')[0] }),
   schema: ({ image }) =>
     z.object({
-      title: z.string(),
       frame: z.string(),
-      client: z.string(),
-      tags: z.array(z.string()).default([]),
+      categories: z.array(z.enum(CASE_CATEGORIES)).default([]),
       cover: photo(image),
-      task: text,
-      insight: text,
-      idea: text,
-      result: text,
+      /** відео кейсу: файл /video-files/….mp4 */
+      video: z.preprocess(emptyToUndef, z.string().optional()),
+      /** посилання на живий проєкт (наприклад, застосунок) */
+      link: z.preprocess(emptyToUndef, z.string().optional()),
       gallery: z.preprocess((v) => v ?? [], z.array(frame(image))),
-      markedFrame: z.number().int().min(1).default(1),
       visible: z.boolean().default(true),
       order: z.number().default(100),
+      uk: caseTexts,
+      /** англійська версія; порожні поля беруться з української */
+      en: z.preprocess((v) => v ?? {}, caseTexts.partial()),
     }),
 });
 
@@ -155,6 +214,7 @@ const videos = defineCollection({
   schema: ({ image }) =>
     z.object({
       title: z.string(),
+      titleEn: text,
       group: z.enum(['reels', 'ai', 'brands']),
       cover: photo(image),
       file: z.preprocess(emptyToUndef, z.string().optional()),
@@ -193,6 +253,7 @@ const pageHome = page('home', ({ image }) => ({
     photo: photo(image),
     photoAlt: text,
     photoFocus: z.enum(['top', 'center', 'bottom']).default('top'),
+    /** рядок над слоганом; « · » розділяє частини (на телефоні перша — окремим рядком) */
     caption: z.string(),
     titleBefore: z.string(),
     titleMarked: z.string(),
@@ -204,6 +265,14 @@ const pageHome = page('home', ({ image }) => ({
   entries: z.object({
     people: z.object({ label: z.string(), title: z.string(), text: z.string(), cta: link }),
     brands: z.object({ label: z.string(), title: z.string(), text: z.string(), cta: link }),
+    business: z.object({
+      label: z.string(),
+      title: z.string(),
+      text: z.string(),
+      points: z.array(z.string()).default([]),
+      example: z.object({ label: z.string(), name: z.string(), text: text, href: z.string(), cta: z.string() }),
+      cta: z.string(),
+    }),
   }),
   manifesto: z.object({
     label: z.string(),
@@ -212,7 +281,7 @@ const pageHome = page('home', ({ image }) => ({
     after: z.string(),
     theses: z.array(z.object({ title: z.string(), text: z.string() })),
   }),
-  cases: z.object({ label: z.string(), title: z.string(), limit: z.number().default(4) }),
+  cases: z.object({ label: z.string(), title: z.string(), intro: text }),
   conceptDrop: z.object({
     enabled: z.boolean().default(true),
     label: z.string(),
@@ -297,6 +366,8 @@ const pageAbout = page('about', ({ image }) => ({
   firstName: z.string(),
   lastName: z.string(),
   lead: z.string(),
+  /** другий абзац під першим (наприклад, про досвід Head of SMM) */
+  note: text,
   roles: z.array(z.string()),
   skills: z.object({ title: z.string(), items: z.array(z.object({ title: z.string(), text: z.string() })) }),
   experience: z.object({ title: z.string(), currentLabel: z.string(), industriesLabel: z.string(), industries: z.string() }),

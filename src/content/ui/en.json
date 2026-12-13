@@ -1,0 +1,193 @@
+{
+  "lang": "en",
+  "meta": {
+    "title": "DINA VISUELLE — Creative Producer | photo, video, SMM, web apps",
+    "description": "Dina Kuzmina — creative producer and Head of SMM. Photoshoots, Reels and AI video for people, campaigns and social media strategy for brands, web apps for business. Kyiv · Ivano-Frankivsk · remote worldwide.",
+    "ogLocale": "en_US"
+  },
+  "langSwitch": {
+    "label": "Site language",
+    "uk": "UA",
+    "en": "EN"
+  },
+  "brand": {
+    "logo": "dina visuelle",
+    "wordmark": "visuelle",
+    "name": "DINA VISUELLE"
+  },
+  "nav": {
+    "items": [
+      {
+        "label": "Work",
+        "href": "/en/#work"
+      },
+      {
+        "label": "Photo",
+        "href": "/en/photo"
+      },
+      {
+        "label": "Video",
+        "href": "/en/video"
+      },
+      {
+        "label": "Prices",
+        "href": "/en/prices"
+      },
+      {
+        "label": "For brands",
+        "href": "/en/#brief"
+      },
+      {
+        "label": "About",
+        "href": "/en/about"
+      },
+      {
+        "label": "Contact",
+        "href": "/en/#contacts"
+      }
+    ],
+    "cta": {
+      "label": "Book",
+      "href": "/en/book"
+    },
+    "menuOpen": "Menu",
+    "menuClose": "Close",
+    "skipToContent": "Skip to content"
+  },
+  "footer": {
+    "copyright": "©︎ 2026 DINA VISUELLE",
+    "from": "from Kyiv",
+    "privacy": {
+      "label": "Privacy policy",
+      "href": "/en/privacy"
+    }
+  },
+  "actions": {
+    "book": {
+      "label": "Book a shoot",
+      "href": "/en/book"
+    },
+    "brief": {
+      "label": "Fill in the brief",
+      "href": "/en/#brief"
+    },
+    "telegramHint": "or message me on Telegram",
+    "prices": {
+      "label": "Prices",
+      "href": "/en/prices"
+    },
+    "replyNote": "I reply within 24 hours"
+  },
+  "footer2": {
+    "contactsLabel": "Contact"
+  },
+  "work": {
+    "filterLabel": "Filter work",
+    "filters": [
+      {
+        "key": "all",
+        "label": "All"
+      },
+      {
+        "key": "photo",
+        "label": "Photo"
+      },
+      {
+        "key": "video",
+        "label": "Video"
+      },
+      {
+        "key": "ai",
+        "label": "AI"
+      },
+      {
+        "key": "smm",
+        "label": "SMM"
+      },
+      {
+        "key": "apps",
+        "label": "Web apps"
+      }
+    ],
+    "open": "View case",
+    "empty": "New work in this category is on its way."
+  },
+  "gallery": {
+    "more": "More frames · +{n}",
+    "less": "Show less",
+    "frame": "frame",
+    "lightboxClose": "Close",
+    "lightboxPrev": "Previous frame",
+    "lightboxNext": "Next frame"
+  },
+  "video": {
+    "play": "Play",
+    "close": "Close video",
+    "openOriginal": "Open on Instagram"
+  },
+  "caseLabels": {
+    "client": "Client",
+    "task": "Brief",
+    "insight": "Insight",
+    "idea": "Idea",
+    "done": "What was done",
+    "gallery": "Visuals",
+    "video": "Video",
+    "services": "Services",
+    "link": "View project",
+    "back": {
+      "label": "All work",
+      "href": "/en/#work"
+    },
+    "next": "Next case",
+    "ctaTitle": "Want something like this?",
+    "cta": {
+      "label": "I want this too",
+      "href": "/en/#brief"
+    }
+  },
+  "placeholders": {
+    "hero": "[PHOTO: hero]",
+    "portrait": "[PHOTO: portrait]",
+    "model": "[PHOTO: Dina as a model]",
+    "caseCover": "[PHOTO: case cover 4:5]",
+    "caseFrame": "[PHOTO: case frame]",
+    "videoCover": ""
+  },
+  "price": {
+    "from": "from",
+    "currency": "€",
+    "hourShort": "h",
+    "eurRate": 43
+  },
+  "services": {
+    "individual": {
+      "name": "Individual",
+      "durationLabel": "1 hour",
+      "eur": 70,
+      "eurNextHour": 70
+    },
+    "couple": {
+      "name": "Couple",
+      "durationLabel": "1 hour",
+      "eur": 80,
+      "eurNextHour": 80
+    },
+    "event": {
+      "name": "Event",
+      "durationLabel": "1 hour",
+      "eur": 70,
+      "eurNextHour": 70
+    },
+    "reels": {
+      "name": "Reels",
+      "durationLabel": "up to 1 min",
+      "eur": 45
+    },
+    "ai-video": {
+      "name": "AI video",
+      "durationLabel": "up to 1 min",
+      "eur": 45
+    }
+  }
+}

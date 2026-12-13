@@ -4,12 +4,15 @@ import Base from '@/layouts/Base.astro';
 import Beam from '@/components/Beam.astro';
 import Mark from '@/components/Mark.astro';
 import BookCta from '@/components/BookCta.astro';
-import { getPage, getUi, formatPrice } from '@/lib/content';
-import { getServices } from '@/lib/services';
+import { getPage, getUi, formatPrice, langPaths, langFromUrl, localize } from '@/lib/content';
+import { getServices, localizeServices } from '@/lib/services';
 
-const { data: p } = await getPage('Prices');
-const ui = await getUi();
-const services = await getServices();
+export const getStaticPaths = langPaths;
+const lang = langFromUrl(Astro.url);
+
+const { data: p } = await getPage('Prices', lang);
+const ui = await getUi(lang);
+const services = localizeServices(await getServices(), ui, lang);
 ---
 
 <Base title={p.seoTitle || p.title} description={p.seoDescription || undefined}>
@@ -84,7 +87,7 @@ const services = await getServices();
   <aside class="strip">
     <div class="container strip__inner">
       <p class="strip__text">{p.brandsStrip.text}</p>
-      <a class="btn btn--ghost" href={p.brandsStrip.cta.href} data-track="brief_cta_click" data-track-label="prices_strip">{p.brandsStrip.cta.label} <Icon name="arrow-right" /></a>
+      <a class="btn btn--ghost" href={localize(p.brandsStrip.cta.href, lang)} data-track="brief_cta_click" data-track-label="prices_strip">{p.brandsStrip.cta.label} <Icon name="arrow-right" /></a>
     </div>
   </aside>
 </Base>

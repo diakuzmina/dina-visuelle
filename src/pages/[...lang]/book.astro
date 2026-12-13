@@ -2,13 +2,16 @@
 import Icon from '@/components/Icon.astro';
 import Base from '@/layouts/Base.astro';
 import Beam from '@/components/Beam.astro';
-import { getPage, getUi, getContacts, telegramLink, formatPrice } from '@/lib/content';
-import { getServices, fallbackDepositPercent } from '@/lib/services';
+import { getPage, getUi, getContacts, telegramLink, formatPrice, langPaths, langFromUrl, localize } from '@/lib/content';
+import { getServices, localizeServices, fallbackDepositPercent } from '@/lib/services';
 
-const { data: p } = await getPage('Book');
-const ui = await getUi();
-const contacts = await getContacts();
-const services = await getServices();
+export const getStaticPaths = langPaths;
+const lang = langFromUrl(Astro.url);
+
+const { data: p } = await getPage('Book', lang);
+const ui = await getUi(lang);
+const contacts = await getContacts(lang);
+const services = localizeServices(await getServices(), ui, lang);
 
 // усе, що потрібно скрипту, — одним JSON: тексти з book.md, прайс на момент збірки
 const boot = {
@@ -16,7 +19,18 @@ const boot = {
   form: p.form,
   errors: p.errors,
   success: p.success,
+  lang,
+  locale: lang === 'en' ? 'en-GB' : 'uk-UA',
+  eurRate: ui.price.eurRate,
+  tzNote: lang === 'en' ? '(Kyiv time)' : '',
   currency: ui.price.currency,
+  // англійська версія: назви й ціни в євро поверх свіжого прайсу з бази
+  override:
+    lang === 'en'
+      ? Object.fromEntries(
+          services.map((s) => [s.slug, { name: s.name, duration_label: s.durationLabel, price_first_hour: s.priceFirstHour, price_next_hour: s.priceNextHour }]),
+        )
+      : null,
   fromWord: ui.price.from,
   telegram: telegramLink(contacts.telegramUsername),
   depositPercent: fallbackDepositPercent,
@@ -144,7 +158,7 @@ const boot = {
           </label>
           <label class="consent">
             <input type="checkbox" name="consent" required />
-            <span>{p.form.consent} <a href="/privacy" aria-label={p.form.consent}><Icon name="arrow-up-right" /></a></span>
+            <span>{p.form.consent} <a href={localize('/privacy', lang)} aria-label={p.form.consent}><Icon name="arrow-up-right" /></a></span>
           </label>
           <p class="form__error" role="alert" data-book-error hidden></p>
           <div class="panel__nav">
@@ -206,8 +220,9 @@ const boot = {
     tpl.replace(/\{(\w+)\}/g, (_, k) => String(v[k] ?? ''));
 
   const money = (n: number) => `${new Intl.NumberFormat('uk-UA').format(n).replace(/\s/g, '\u00a0')}\u00a0${B.currency}`;
+  const LOCALE: string = B.locale;
   const hoursLabel = (h: number) => {
-    const n = String(h).replace('.', ',');
+    const n = B.lang === 'en' ? String(h) : String(h).replace('.', ',');
     if (!Number.isInteger(h)) return `${n} ${L.hourFew}`;
     const m10 = h % 10, m100 = h % 100;
     const w = m10 === 1 && m100 !== 11 ? L.hourOne : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? L.hourFew : L.hourMany;
@@ -318,11 +333,11 @@ const boot = {
   // ---------- крок 2: календар ----------
   const kyivToday = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Kyiv' }).format(new Date()); // YYYY-MM-DD
   const monthName = (m: string) => {
-    const t = new Intl.DateTimeFormat('uk-UA', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${m}-01T12:00:00Z`));
+    const t = new Intl.DateTimeFormat(LOCALE, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${m}-01T12:00:00Z`));
     return t.charAt(0).toUpperCase() + t.slice(1).replace(/\s*р\.$/, '');
   };
   const fmtDay = (d: string) =>
-    new Intl.DateTimeFormat('uk-UA', { weekday: 'short', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${d}T12:00:00Z`));
+    new Intl.DateTimeFormat(LOCALE, { weekday: 'short', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${d}T12:00:00Z`));
   const shiftMonth = (m: string, n: number) => {
     const [y, mo] = m.split('-').map(Number);
     const d = new Date(Date.UTC(y, mo - 1 + n, 1));
@@ -457,6 +472,9 @@ const boot = {
           telegram: v('telegram'),
           email: v('email'),
           comment: v('comment'),
+          lang: B.lang,
+          // для англомовних клієнтів — сума, яку вони бачили (у євро): піде тобі в Telegram
+          display: B.lang === 'en' ? money(priceFor(s, s.bookable ? st.hours : 1)) : '',
           consent: true,
           website: v('website'),
         }),
@@ -471,6 +489,13 @@ const boot = {
       }
       if (!res.ok || !data.ok) throw new Error(data.error || res.status);
       track('booking_submit', { service: s.slug, value: String(data.total ?? '') });
+      if (B.lang === 'en') {
+        // запис у базі в гривнях; клієнту показуємо суми в євро
+        const total = priceFor(s, s.bookable ? st.hours : 1);
+        data.total = total;
+        data.deposit = Math.ceil((total * depositPercent) / 100);
+        data.service = s.name;
+      }
       showDone(data);
     } catch {
       showErr(B.errors.generic);
@@ -490,7 +515,7 @@ const boot = {
     $('[data-done-title]').textContent = request ? S.requestTitle : S.title;
     $('[data-done-when]').textContent = request
       ? ''
-      : `${new Intl.DateTimeFormat('uk-UA', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Kyiv' }).format(new Date(d.startsAt!))} · ${hoursLabel(d.hours ?? 1)} · ${money(d.total)}`;
+      : `${new Intl.DateTimeFormat(LOCALE, { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Kyiv' }).format(new Date(d.startsAt!))}${B.tzNote ? ` ${B.tzNote}` : ''} · ${hoursLabel(d.hours ?? 1)} · ${money(d.total)}`;
     $('[data-done-text]').textContent = fill(request ? S.requestText : S.text, { amount: money(d.deposit) });
     const tg = new URL(B.telegram);
     tg.searchParams.set('text', fill(S.telegramText, { number: d.number }));
@@ -506,9 +531,14 @@ const boot = {
     .then((r) => (r.ok ? r.json() : Promise.reject()))
     .then((d) => {
       if (Array.isArray(d.services) && d.services.length) {
-        const changed = JSON.stringify(d.services.map((x: Svc) => [x.slug, x.name, x.price_first_hour, x.duration_label, x.is_from, x.hourly, x.bookable])) !==
-          JSON.stringify(services.map((x) => [x.slug, x.name, x.price_first_hour, x.duration_label, x.is_from, x.hourly, x.bookable]));
-        services = d.services;
+        const rate = B.eurRate || 43;
+        const eur = (n: number) => (n > 0 ? Math.ceil(n / rate / 5) * 5 : 0);
+        const fresh: Svc[] = B.override
+          ? d.services.map((x: Svc) => ({ ...x, ...(B.override[x.slug] ?? { price_first_hour: eur(x.price_first_hour), price_next_hour: eur(x.price_next_hour) }) }))
+          : d.services;
+        const sig = (l: Svc[]) => JSON.stringify(l.map((x) => [x.slug, x.name, x.price_first_hour, x.duration_label, x.is_from, x.hourly, x.bookable]));
+        const changed = sig(fresh) !== sig(services);
+        services = fresh;
         depositPercent = d.depositPercent ?? depositPercent;
         if (st.svc) st.svc = services.find((s) => s.slug === st.svc!.slug) ?? null;
         if (changed) renderServices();

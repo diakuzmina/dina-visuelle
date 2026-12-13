@@ -6,17 +6,25 @@ import Beam from '@/components/Beam.astro';
 import Mark from '@/components/Mark.astro';
 import Photo from '@/components/Photo.astro';
 import Lightbox from '@/components/Lightbox.astro';
-import { getPage, getUi, getContacts, getSeries, getGallerySettings, telegramLink } from '@/lib/content';
+import { getPage, getUi, getContacts, getSeries, getGallerySettings, telegramLink, langPaths, langFromUrl, localize } from '@/lib/content';
 
-const { data: p } = await getPage('Photo');
-const ui = await getUi();
-const contacts = await getContacts();
+export const getStaticPaths = langPaths;
+const lang = langFromUrl(Astro.url);
+
+const { data: p } = await getPage('Photo', lang);
+const ui = await getUi(lang);
+const contacts = await getContacts(lang);
 const { visibleFrames } = await getGallerySettings();
-const series = await getSeries();
+// англійська версія: назви, описи й кнопки серій з полів …En (якщо порожні — українські)
+const series = (await getSeries()).map((s) =>
+  lang === 'en'
+    ? { ...s, data: { ...s.data, title: s.data.titleEn || s.data.title, description: s.data.descriptionEn || s.data.description, ctaText: s.data.ctaTextEn || s.data.ctaText } }
+    : s,
+);
 
 const ctaHref = {
-  prices: ui.actions.prices.href,
-  brief: ui.actions.brief.href,
+  prices: localize(ui.actions.prices.href, lang),
+  brief: localize(ui.actions.brief.href, lang),
   telegram: telegramLink(contacts.telegramUsername, contacts.telegramBookingText),
 };
 

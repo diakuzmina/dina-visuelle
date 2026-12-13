@@ -2,13 +2,15 @@
 import Icon from '@/components/Icon.astro';
 import Base from '@/layouts/Base.astro';
 import Beam from '@/components/Beam.astro';
-import { getPage, getContacts, telegramLink } from '@/lib/content';
-const { data: p } = await getPage('Thanks');
-const contacts = await getContacts();
+import { getPage, getContacts, telegramLink, langPaths, langFromUrl, localize } from '@/lib/content';
+
+export const getStaticPaths = langPaths;
+const lang = langFromUrl(Astro.url);
+const { data: p } = await getPage('Thanks', lang);
+const contacts = await getContacts(lang);
 ---
 
-<Base title={p.seoTitle || p.title}>
-  <meta slot="head" name="robots" content="noindex" />
+<Base title={p.seoTitle || p.title} noindex>
   <section class="section page-head thanks">
     <Beam x="50%" y="40%" size="70vmax" duration={17} />
     <div class="container thanks__inner">
@@ -16,7 +18,7 @@ const contacts = await getContacts();
       <p class="muted thanks__text" data-reveal>{p.text}</p>
       <div class="thanks__actions" data-reveal>
         <a class="btn btn--chrome" href={telegramLink(contacts.telegramUsername)} target="_blank" rel="noopener" data-track="telegram_click" data-track-label="thanks">{p.telegram} <Icon name="arrow-up-right" /></a>
-        <a class="btn btn--ghost" href={p.back.href}>{p.back.label}</a>
+        <a class="btn btn--ghost" href={localize(p.back.href, lang)}>{p.back.label}</a>
       </div>
     </div>
   </section>

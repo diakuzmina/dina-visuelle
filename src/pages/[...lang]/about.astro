@@ -4,13 +4,20 @@ import Beam from '@/components/Beam.astro';
 import Mark from '@/components/Mark.astro';
 import Photo from '@/components/Photo.astro';
 import BookCta from '@/components/BookCta.astro';
-import { getPage, getUi, getContacts, getExperience, getCourses, shootLine } from '@/lib/content';
+import { getPage, getUi, getContacts, getExperience, getCourses, shootLine, langPaths, langFromUrl, localize } from '@/lib/content';
 
-const { data: p } = await getPage('About');
-const ui = await getUi();
-const contacts = await getContacts();
-const experience = await getExperience();
-const courses = await getCourses();
+export const getStaticPaths = langPaths;
+const lang = langFromUrl(Astro.url);
+
+const { data: p } = await getPage('About', lang);
+const ui = await getUi(lang);
+const contacts = await getContacts(lang);
+const experience = await getExperience(lang);
+const courses = await getCourses(lang);
+// фото спільні для обох мов
+const ukP = lang === 'uk' ? p : (await getPage('About', 'uk')).data;
+const portrait = p.portrait || ukP.portrait;
+const modelPhoto = p.model.photo || ukP.model.photo;
 ---
 
 <Base title={p.seoTitle || p.title} description={p.seoDescription || undefined}>
@@ -18,11 +25,12 @@ const courses = await getCourses();
     <Beam x="75%" y="35%" size="60vmax" duration={17} />
     <div class="container about-hero__grid">
       <div class="about-hero__photo" data-reveal>
-        <Photo src={p.portrait} alt={p.portraitAlt} placeholder={ui.placeholders.portrait} sizes="(min-width: 1024px) 40vw, 100vw" eager />
+        <Photo src={portrait} alt={p.portraitAlt} placeholder={ui.placeholders.portrait} sizes="(min-width: 1024px) 40vw, 100vw" eager />
       </div>
       <div class="about-hero__body">
         <h1 class="display trail" data-reveal>{p.firstName} <Mark type="underline">{p.lastName}</Mark></h1>
         <p class="about-hero__lead" data-reveal>{p.lead}</p>
+        {p.note && <p class="about-hero__note" data-reveal>{p.note}</p>}
         <p class="mono about-hero__cities" data-reveal>{contacts.fromLine} · {shootLine(contacts)}</p>
         <ul class="roles" data-reveal>
           {p.roles.map((r) => <li class="pill">{r}</li>)}
@@ -114,13 +122,13 @@ const courses = await getCourses();
     <Beam x="30%" y="40%" size="60vmax" duration={16} />
     <div class="container model__grid">
       <div class="model__photo" data-reveal>
-        <Photo src={p.model.photo} alt={p.model.photoAlt} placeholder={ui.placeholders.model} sizes="(min-width: 1024px) 45vw, 100vw" />
+        <Photo src={modelPhoto} alt={p.model.photoAlt} placeholder={ui.placeholders.model} sizes="(min-width: 1024px) 45vw, 100vw" />
       </div>
       <div class="model__body" data-reveal>
         <blockquote class="model__poem trail">{p.model.poemLine}</blockquote>
         <div class="model__actions">
           <BookCta label={p.model.primaryCta.label} href={p.model.primaryCta.href} place="about" />
-          <a class="btn btn--ghost" href={p.model.secondaryCta.href} data-track="brief_cta_click" data-track-label="about">{p.model.secondaryCta.label}</a>
+          <a class="btn btn--ghost" href={localize(p.model.secondaryCta.href, lang)} data-track="brief_cta_click" data-track-label="about">{p.model.secondaryCta.label}</a>
         </div>
       </div>
     </div>
@@ -144,6 +152,10 @@ const courses = await getCourses();
   .about-hero__lead {
     font-size: clamp(1.1rem, 2vw, 1.4rem);
     max-width: 40ch;
+    color: var(--muted-2);
+  }
+  .about-hero__note {
+    max-width: 46ch;
     color: var(--muted-2);
   }
   .about-hero__cities {

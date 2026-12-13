@@ -3,11 +3,14 @@ import Icon from '@/components/Icon.astro';
 import Base from '@/layouts/Base.astro';
 import Beam from '@/components/Beam.astro';
 import Photo from '@/components/Photo.astro';
-import { getPage, getUi, getVideos } from '@/lib/content';
+import { getPage, getUi, getVideos, langPaths, langFromUrl } from '@/lib/content';
 
-const { data: p } = await getPage('Video');
-const ui = await getUi();
-const videos = await getVideos();
+export const getStaticPaths = langPaths;
+const lang = langFromUrl(Astro.url);
+
+const { data: p } = await getPage('Video', lang);
+const ui = await getUi(lang);
+const videos = (await getVideos()).map((v) => (lang === 'en' && v.data.titleEn ? { ...v, data: { ...v.data, title: v.data.titleEn } } : v));
 
 /** Посилання → адреса для вбудовування у вікні */
 function embedFor(url?: string) {

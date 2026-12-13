@@ -1,8 +1,8 @@
 ---
 import Icon from '@/components/Icon.astro';
 import Photo from '@/components/Photo.astro';
-import { getUi } from '@/lib/content';
-const ui = await getUi();
+import { getUi, langFromUrl } from '@/lib/content';
+const ui = await getUi(langFromUrl(Astro.url));
 const { about, roles } = Astro.props as { about: any; roles: string[] };
 ---
 
@@ -14,7 +14,7 @@ const { about, roles } = Astro.props as { about: any; roles: string[] };
     <div class="teaser__body" data-reveal>
       <p class="mono teaser__label">{about.label}</p>
       <h2 class="h2 trail">{about.name}<br /><span class="teaser__tag">{about.tagline}</span></h2>
-      <p class="teaser__text">{about.text}</p>
+      {String(about.text).split(/\n+/).filter(Boolean).map((t: string) => <p class="teaser__text">{t}</p>)}
       <ul class="roles">
         {roles.map((r) => <li class="pill">{r}</li>)}
       </ul>

@@ -1,15 +1,17 @@
 ---
 /** Головна дія для людей: «Записатися на зйомку» + дрібно «або напиши в Telegram». */
-import { getUi, getContacts, telegramLink } from '@/lib/content';
+import { getUi, getContacts, telegramLink, langFromUrl, localize } from '@/lib/content';
 interface Props {
   label?: string;
   href?: string;
   place: string;
   center?: boolean;
 }
-const ui = await getUi();
-const contacts = await getContacts();
-const { label = ui.actions.book.label, href = ui.actions.book.href, place, center = false } = Astro.props;
+const lang = langFromUrl(Astro.url);
+const ui = await getUi(lang);
+const contacts = await getContacts(lang);
+const { label = ui.actions.book.label, place, center = false } = Astro.props;
+const href = localize(Astro.props.href ?? ui.actions.book.href, lang);
 ---
 
 <div class:list={['bookcta', center && 'bookcta--center']}>
