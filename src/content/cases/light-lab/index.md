@@ -3,7 +3,7 @@ slug: "light-lab"
 frame: "FR.15"
 categories: ["apps"]
 cover: "./cover.jpg"
-video: ""
+video: "/video-files/light-lab-reel.mp4"
 link: "https://getlightlab.app"
 gallery:
   - photo: "./studio-gels.jpg"
