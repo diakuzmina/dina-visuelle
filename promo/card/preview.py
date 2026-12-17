@@ -14,7 +14,8 @@ for i in (1, 2):
 try:
     import cv2
     q = cv2.resize(np.asarray(ims[1])[:, :, ::-1], None, fx=.2, fy=.2, interpolation=cv2.INTER_AREA)
-    print('QR:', cv2.QRCodeDetector().detectAndDecode(q)[0])
+    d = cv2.QRCodeDetector()
+    print('QR:', d.detectAndDecode(q)[0] or d.detectAndDecode(255 - q)[0] + ' (inverted)')
 except ImportError:
     pass
 n = ims[0].size[0]; b = round(2 / 59 * n)
