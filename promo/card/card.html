@@ -2,10 +2,10 @@
 <html lang="uk">
   <head>
     <meta charset="utf-8" />
-    <title>DINA VISUELLE — візитка 50×50</title>
+    <title>DINA VISUELLE — візитка 55×55</title>
     <!--
-      Квадратна візитка 50×50 мм, виліт 2 мм з кожного боку → документ 54×54 мм.
-      Сцена 1080×1080 px: 1 мм = 20 px. Безпечна зона — 3 мм всередину від лінії обрізу (5 мм від краю документа = 100 px).
+      Квадратна візитка 55×55 мм, виліт 2 мм з кожного боку → документ 59×59 мм.
+      Сцена 1080×1080 px: 1 мм ≈ 18,3 px. Безпечна зона — 3 мм всередину від лінії обрізу (5 мм від краю документа ≈ 92 px).
       ?side=front|back
       ?layer=full  — усе разом (превʼю)
       ?layer=bg    — растр ефектів: фото, світіння, шлейфи, зерно (текст прозорий, тіні лишаються)
@@ -34,11 +34,11 @@
         --head: 'Oswald', sans-serif;
         --mono: 'JetBrains Mono', monospace;
         --mark: 'Unbounded', sans-serif;
-        --safe: 100px;
+        --safe: 92px;
       }
       * { box-sizing: border-box; }
       html, body { margin: 0; background: transparent; }
-      @page { size: 54mm 54mm; margin: 0; }
+      @page { size: 59mm 59mm; margin: 0; }
       .stage {
         position: relative;
         width: 1080px;
@@ -200,15 +200,15 @@
       body.vec .t { text-shadow: none !important; }
       body.vec .qr-tile { background: transparent; box-shadow: none; }
 
-      /* друк: сцена 1080 px → 54 мм */
-      body.print .stage { zoom: 0.188976; }
-      body.print .page { width: 54mm; height: 54mm; overflow: hidden; position: relative; break-after: page; }
+      /* друк: сцена 1080 px → 59 мм */
+      body.print .stage { zoom: 0.206474; }
+      body.print .page { width: 59mm; height: 59mm; overflow: hidden; position: relative; break-after: page; }
       body.print .page:last-child { break-after: auto; }
-      body.print .bgimg { position: absolute; inset: 0; width: 54mm; height: 54mm; }
+      body.print .bgimg { position: absolute; inset: 0; width: 59mm; height: 59mm; }
 
       .guides { position: absolute; inset: 0; pointer-events: none; z-index: 99; }
-      .guides .trim { position: absolute; inset: 40px; outline: 2px solid #ff2d55; }
-      .guides .safezone { position: absolute; inset: 100px; outline: 2px dashed #22d3ee; }
+      .guides .trim { position: absolute; inset: 36.6px; outline: 2px solid #ff2d55; }
+      .guides .safezone { position: absolute; inset: 91.5px; outline: 2px dashed #22d3ee; }
     </style>
   </head>
   <body>
@@ -237,24 +237,21 @@
       `;
 
       const back = `
-        <div class="beam fx" style="left:74%;top:30%;width:950px;--a:.2"></div>
-        <div class="beam fx" style="left:10%;top:98%;width:800px;--a:.1"></div>
-        <div class="smear fx" style="left:93%;opacity:.4"></div>
+        <div class="beam fx" style="left:50%;top:42%;width:1000px;--a:.22"></div>
+        <div class="beam fx" style="left:50%;top:104%;width:900px;--a:.1"></div>
         <div class="grain fx" style="opacity:.25"></div>
         ${corners}
 
-        <div class="abs wordmark t" style="left:136px;top:136px;font-size:50px">dina visuelle</div>
+        <div class="abs wordmark t" style="left:0;right:0;top:132px;font-size:50px;text-align:center">dina visuelle</div>
 
-        <div class="qr-tile" style="left:556px;top:136px;width:400px;height:400px;padding:48px">
+        <div class="qr-tile" style="left:320px;top:236px;width:440px;height:440px;padding:52px">
           <div class="qr-corners fx"><i></i><i></i><i></i><i></i></div>
           <img src="img/qr.svg" alt="" />
         </div>
-        <div class="abs mono t" style="left:136px;top:494px;color:var(--ice)">Скануй ↗</div>
 
-        <div class="abs cta t" style="left:132px;top:640px">Запишись на <span style="position:relative">зйомку<svg class="mark fx" style="left:0;top:96%;width:100%;height:30px" viewBox="0 0 330 30" preserveAspectRatio="none"><path d="M4 16 C 70 6, 170 4, 326 10 M 24 25 C 120 17, 220 16, 306 20" /></svg></span></div>
+        <div class="abs cta t" style="left:0;right:0;top:728px;font-size:80px;text-align:center">Запишись на <span style="position:relative">зйомку<svg class="mark fx" style="left:0;top:96%;width:100%;height:30px" viewBox="0 0 330 30" preserveAspectRatio="none"><path d="M4 16 C 70 6, 170 4, 326 10 M 24 25 C 120 17, 220 16, 306 20" /></svg></span></div>
 
-        <div class="abs mono t" style="left:136px;top:862px;text-transform:none;letter-spacing:.04em"><span style="color:var(--ice)">TG</span>&nbsp; @irememberstars</div>
-        <div class="abs mono t" style="left:136px;top:922px;text-transform:none;letter-spacing:.04em"><span style="color:var(--ice)">IG</span>&nbsp; @dina.visuelle</div>
+        <div class="abs mono t" style="left:0;right:0;top:872px;text-align:center;text-transform:none;letter-spacing:.04em;line-height:1.35"><span style="color:var(--ice)">TG</span>&nbsp;@irememberstars<br><span style="color:var(--ice)">IG</span>&nbsp;@dina.visuelle</div>
       `;
 
       const html = `<div class="stage">${side === 'back' ? back : front}${

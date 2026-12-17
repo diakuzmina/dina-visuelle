@@ -1,9 +1,9 @@
-# Виставляє точний формат 54×54 мм (MediaBox/BleedBox) і лінію обрізу 50×50 (TrimBox).
+# Виставляє точний формат 59×59 мм (MediaBox/BleedBox) і лінію обрізу 55×55 (TrimBox).
 # python3 boxes.py in.pdf out.pdf [--from-top]
 import sys, pypdf
 from pypdf.generic import RectangleObject
 MM = 72 / 25.4
-DOC, BLEED = 54 * MM, 2 * MM
+DOC, BLEED = 59 * MM, 2 * MM
 src, dst = sys.argv[1], sys.argv[2]
 r = pypdf.PdfReader(src); w = pypdf.PdfWriter()
 for p in r.pages:
