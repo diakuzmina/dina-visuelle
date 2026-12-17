@@ -130,7 +130,8 @@
         position: absolute;
         inset: 0;
         background:
-          linear-gradient(180deg, rgba(5, 7, 11, 0.55) 0%, rgba(5, 7, 11, 0) 22%, rgba(5, 7, 11, 0) 42%, rgba(5, 7, 11, 0.7) 74%, rgba(5, 7, 11, 0.94) 100%),
+          linear-gradient(180deg, rgba(5, 7, 11, 0.55) 0%, rgba(5, 7, 11, 0) 20%, rgba(5, 7, 11, 0.05) 36%, rgba(5, 7, 11, 0.72) 52%, rgba(5, 7, 11, 0.9) 66%, rgba(5, 7, 11, 0.97) 100%),
+          linear-gradient(90deg, rgba(5, 7, 11, 0.45) 0%, rgba(5, 7, 11, 0) 70%),
           radial-gradient(120% 90% at 50% 30%, transparent 55%, rgba(5, 7, 11, 0.6) 100%);
       }
 
@@ -225,33 +226,36 @@
         <div class="shade fx"></div>
         <div class="smear fx" style="left:90%"></div>
         <div class="smear-core fx" style="left:90%"></div>
-        <div class="beam fx" style="left:30%;top:86%;width:900px;--a:.16"></div>
         <div class="grain fx"></div>
         ${corners}
 
         <div class="abs wordmark t" style="left:136px;top:136px;font-size:50px">dina visuelle</div>
 
-        <div class="abs mono t" style="left:136px;top:584px;color:var(--ice)">Креативна продюсерка</div>
-        <div class="abs name t" style="left:132px;top:640px;font-size:140px">Діна<br>Кузьміна</div>
-        <div class="abs mono t muted" style="left:136px;top:922px;font-size:40px;letter-spacing:.06em">Фото · Відео · AI · SMM · Web</div>
+        <div class="abs mono t" style="left:136px;top:584px;color:var(--chrome)">Креативна продюсерка</div>
+        <div class="abs name t" style="left:132px;top:640px;font-size:140px;text-shadow:-10px 0 14px rgba(220,230,242,.18), 0 2px 16px rgba(5,7,11,.7)">Діна<br>Кузьміна</div>
+        <div class="abs mono t" style="left:136px;top:922px;font-size:40px;letter-spacing:.06em;color:var(--muted-2)">Фото · Відео · AI · SMM · Web</div>
       `;
 
       const back = `
-        <div class="beam fx" style="left:50%;top:42%;width:1000px;--a:.22"></div>
-        <div class="beam fx" style="left:50%;top:104%;width:900px;--a:.1"></div>
-        <div class="grain fx" style="opacity:.25"></div>
+        <div class="beam fx" style="left:50%;top:42%;width:900px;--a:.14"></div>
+        <div class="grain fx" style="opacity:.2"></div>
         ${corners}
 
-        <div class="abs wordmark t" style="left:0;right:0;top:132px;font-size:50px;text-align:center">dina visuelle</div>
+        <div class="abs wordmark t" style="left:0;right:0;top:150px;font-size:46px;text-align:center;text-shadow:none">dina visuelle</div>
 
-        <div class="qr-tile" style="left:320px;top:236px;width:440px;height:440px;padding:52px">
-          <div class="qr-corners fx"><i></i><i></i><i></i><i></i></div>
+        <div class="qr-tile" style="left:330px;top:256px;width:420px;height:420px;padding:50px;border-radius:18px;box-shadow:0 0 40px rgba(220,230,242,.16)">
           <img src="img/qr.svg" alt="" />
         </div>
 
-        <div class="abs cta t" style="left:0;right:0;top:728px;font-size:80px;text-align:center">Запишись на <span style="position:relative">зйомку<svg class="mark fx" style="left:0;top:96%;width:100%;height:30px" viewBox="0 0 330 30" preserveAspectRatio="none"><path d="M4 16 C 70 6, 170 4, 326 10 M 24 25 C 120 17, 220 16, 306 20" /></svg></span></div>
+        <div class="abs cta t" style="left:0;right:0;top:732px;font-size:68px;letter-spacing:.04em;text-align:center;text-shadow:none">Запишись на зйомку</div>
+        <div class="rule fx" style="left:490px;width:100px;top:834px;background:var(--chrome);opacity:.6"></div>
 
-        <div class="abs mono t" style="left:0;right:0;top:872px;text-align:center;text-transform:none;letter-spacing:.04em;line-height:1.35"><span style="color:var(--ice)">TG</span>&nbsp;@irememberstars<br><span style="color:var(--ice)">IG</span>&nbsp;@dina.visuelle</div>
+        <div class="abs t" style="left:0;right:0;top:868px;display:flex;justify-content:center">
+          <div class="mono" style="display:grid;grid-template-columns:auto auto;column-gap:22px;row-gap:16px;text-transform:none;letter-spacing:.04em;font-size:38px">
+            <span style="color:var(--ice)">TG</span><span>@irememberstars</span>
+            <span style="color:var(--ice)">IG</span><span>@dina.visuelle</span>
+          </div>
+        </div>
       `;
 
       const html = `<div class="stage">${side === 'back' ? back : front}${
