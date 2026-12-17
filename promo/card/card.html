@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="utf-8" />
+    <title>DINA VISUELLE — візитка 50×50</title>
+    <!--
+      Квадратна візитка 50×50 мм, виліт 2 мм з кожного боку → документ 54×54 мм.
+      Сцена 1080×1080 px: 1 мм = 20 px. Безпечна зона — 3 мм всередину від лінії обрізу (5 мм від краю документа = 100 px).
+      ?side=front|back
+      ?layer=full  — усе разом (превʼю)
+      ?layer=bg    — растр ефектів: фото, світіння, шлейфи, зерно (текст прозорий, тіні лишаються)
+      ?layer=vec   — лише чистий векторний текст і QR поверх растру bg (для друкованого PDF)
+      ?guides=1    — показати лінії обрізу й безпечну зону
+    -->
+    <style>
+      @import '../../node_modules/@fontsource/oswald/500.css';
+      @import '../../node_modules/@fontsource/oswald/700.css';
+      @import '../../node_modules/@fontsource/inter/400.css';
+      @import '../../node_modules/@fontsource/jetbrains-mono/400.css';
+      @import '../../node_modules/@fontsource/jetbrains-mono/500.css';
+      @import '../../node_modules/@fontsource/unbounded/800.css';
+
+      :root {
+        --bg: #05070b;
+        --text: #e8eef5;
+        --muted: #8e9bae;
+        --muted-2: #a3afbf;
+        --ice: #bfd3ee;
+        --chrome: #dce6f2;
+        --line: rgba(220, 230, 242, 0.28);
+        --glow: drop-shadow(0 0 7px rgba(220, 230, 242, 0.75));
+        --trail: -16px 0 18px rgba(220, 230, 242, 0.28), -40px 0 36px rgba(220, 230, 242, 0.12);
+        --trail-strong: -14px 0 16px rgba(220, 230, 242, 0.36), -36px 0 34px rgba(220, 230, 242, 0.2), -80px 0 64px rgba(220, 230, 242, 0.1);
+        --head: 'Oswald', sans-serif;
+        --mono: 'JetBrains Mono', monospace;
+        --mark: 'Unbounded', sans-serif;
+        --safe: 100px;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; background: transparent; }
+      @page { size: 54mm 54mm; margin: 0; }
+      .stage {
+        position: relative;
+        width: 1080px;
+        height: 1080px;
+        overflow: hidden;
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--mono);
+        -webkit-font-smoothing: antialiased;
+      }
+      .abs { position: absolute; }
+      .mono {
+        font-family: var(--mono);
+        font-weight: 500;
+        font-size: 42px; /* ≈ 6 pt */
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        line-height: 1;
+      }
+      .muted { color: var(--muted-2); }
+
+      /* ---------- спільні ефекти ---------- */
+      .beam {
+        position: absolute;
+        aspect-ratio: 1;
+        translate: -50% -50%;
+        background: radial-gradient(closest-side, rgba(205, 222, 244, var(--a, 0.16)), transparent 68%);
+        filter: blur(30px);
+      }
+      .grain {
+        position: absolute;
+        inset: 0;
+        background: url(img/grain.png) 0 0 / 1080px 1080px;
+        mix-blend-mode: soft-light;
+        opacity: 0.35;
+      }
+      .smear {
+        position: absolute;
+        top: -60px;
+        bottom: -60px;
+        width: 150px;
+        translate: -50% 0;
+        background: linear-gradient(180deg, transparent 0%, rgba(232, 240, 250, 0.55) 30%, rgba(232, 240, 250, 0.85) 62%, rgba(232, 240, 250, 0.25) 88%, transparent 100%);
+        filter: blur(34px);
+        mix-blend-mode: screen;
+      }
+      .smear-core {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        width: 4px;
+        translate: -50% 0;
+        background: linear-gradient(180deg, transparent 4%, rgba(240, 246, 252, 0.9) 40%, #fff 64%, transparent 96%);
+        filter: blur(1.5px) drop-shadow(0 0 10px rgba(230, 240, 252, 0.9));
+        mix-blend-mode: screen;
+      }
+      .corners { position: absolute; inset: var(--safe); }
+      .corners i { position: absolute; width: 58px; height: 58px; border: 0 solid var(--chrome); filter: var(--glow); }
+      .corners i:nth-child(1) { left: 0; top: 0; border-width: 4px 0 0 4px; }
+      .corners i:nth-child(2) { right: 0; top: 0; border-width: 4px 4px 0 0; }
+      .corners i:nth-child(3) { left: 0; bottom: 0; border-width: 0 0 4px 4px; }
+      .corners i:nth-child(4) { right: 0; bottom: 0; border-width: 0 4px 4px 0; }
+      .wordmark {
+        font-family: var(--mark);
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        line-height: 1;
+        color: var(--text);
+        text-shadow: var(--trail);
+      }
+      .name {
+        font-family: var(--head);
+        font-weight: 700;
+        text-transform: uppercase;
+        line-height: 0.9;
+        letter-spacing: 0.01em;
+        color: var(--text);
+        text-shadow: var(--trail-strong);
+      }
+      .rule { position: absolute; height: 2px; background: var(--line); }
+
+      /* ---------- лице ---------- */
+      .photo {
+        position: absolute;
+        inset: 0;
+        background: url(img/front-photo.jpg) 50% 0 / cover no-repeat;
+      }
+      .shade {
+        position: absolute;
+        inset: 0;
+        background:
+          linear-gradient(180deg, rgba(5, 7, 11, 0.55) 0%, rgba(5, 7, 11, 0) 22%, rgba(5, 7, 11, 0) 42%, rgba(5, 7, 11, 0.7) 74%, rgba(5, 7, 11, 0.94) 100%),
+          radial-gradient(120% 90% at 50% 30%, transparent 55%, rgba(5, 7, 11, 0.6) 100%);
+      }
+
+      /* ---------- зворот ---------- */
+      .svc { list-style: none; margin: 0; padding: 0; }
+      .svc li {
+        display: flex;
+        align-items: baseline;
+        gap: 22px;
+        padding: 16px 0 13px;
+        border-top: 2px solid var(--line);
+      }
+      .svc li:last-child { border-bottom: 2px solid var(--line); }
+      .svc b {
+        font-family: var(--mono);
+        font-weight: 500;
+        font-size: 42px;
+        letter-spacing: 0.06em;
+        color: var(--ice);
+        width: 54px;
+        flex: none;
+      }
+      .svc span {
+        font-family: var(--head);
+        font-weight: 500;
+        font-size: 46px; /* ≈ 6,5 pt */
+        white-space: nowrap;
+        letter-spacing: 0.03em;
+        text-transform: uppercase;
+        line-height: 1;
+        color: var(--text);
+      }
+      .qr-tile {
+        position: absolute;
+        width: 372px;
+        height: 372px;
+        padding: 46px; /* тиха зона ≈ 3,6 модуля */
+        border-radius: 22px;
+        background: linear-gradient(180deg, #f3f7fb 0%, var(--chrome) 55%, #c9d6e6 100%);
+        box-shadow: 0 0 46px rgba(220, 230, 242, 0.34), 0 0 120px rgba(220, 230, 242, 0.14);
+      }
+      .qr-tile img { display: block; width: 100%; height: 100%; }
+      .qr-corners { position: absolute; inset: -22px; }
+      .qr-corners i { position: absolute; width: 40px; height: 40px; border: 0 solid var(--chrome); filter: var(--glow); }
+      .qr-corners i:nth-child(1) { left: 0; top: 0; border-width: 4px 0 0 4px; }
+      .qr-corners i:nth-child(2) { right: 0; top: 0; border-width: 4px 4px 0 0; }
+      .qr-corners i:nth-child(3) { left: 0; bottom: 0; border-width: 0 0 4px 4px; }
+      .qr-corners i:nth-child(4) { right: 0; bottom: 0; border-width: 0 4px 4px 0; }
+      .cta {
+        font-family: var(--head);
+        font-weight: 700;
+        font-size: 84px; /* ≈ 12 pt */
+        text-transform: uppercase;
+        line-height: 1;
+        letter-spacing: 0.01em;
+        color: var(--text);
+        text-shadow: var(--trail-strong);
+        white-space: nowrap;
+      }
+      .mark { position: absolute; overflow: visible; fill: none; stroke: var(--chrome); stroke-width: 6; stroke-linecap: round; filter: var(--glow); }
+
+      /* ---------- шари ---------- */
+      body.bg .t, body.bg .t * { color: transparent !important; }
+      body.bg .qr-tile img { visibility: hidden; }
+      body.vec .stage { background: transparent; }
+      body.vec .fx { display: none !important; }
+      body.vec .t { text-shadow: none !important; }
+      body.vec .qr-tile { background: transparent; box-shadow: none; }
+
+      /* друк: сцена 1080 px → 54 мм */
+      body.print .stage { zoom: 0.188976; }
+      body.print .page { width: 54mm; height: 54mm; overflow: hidden; position: relative; break-after: page; }
+      body.print .page:last-child { break-after: auto; }
+      body.print .bgimg { position: absolute; inset: 0; width: 54mm; height: 54mm; }
+
+      .guides { position: absolute; inset: 0; pointer-events: none; z-index: 99; }
+      .guides .trim { position: absolute; inset: 40px; outline: 2px solid #ff2d55; }
+      .guides .safezone { position: absolute; inset: 100px; outline: 2px dashed #22d3ee; }
+    </style>
+  </head>
+  <body>
+    <script>
+      const p = new URLSearchParams(location.search);
+      const side = p.get('side') || 'front';
+      const layer = p.get('layer') || 'full';
+      document.body.classList.add(layer);
+
+      const corners = '<div class="corners fx"><i></i><i></i><i></i><i></i></div>';
+
+      const front = `
+        <div class="photo fx"></div>
+        <div class="shade fx"></div>
+        <div class="smear fx" style="left:90%"></div>
+        <div class="smear-core fx" style="left:90%"></div>
+        <div class="beam fx" style="left:30%;top:86%;width:900px;--a:.16"></div>
+        <div class="grain fx"></div>
+        ${corners}
+
+        <div class="abs wordmark t" style="left:136px;top:136px;font-size:50px">dina visuelle</div>
+
+        <div class="abs mono t" style="left:136px;top:584px;color:var(--ice)">Креативна продюсерка</div>
+        <div class="abs name t" style="left:132px;top:640px;font-size:140px">Діна<br>Кузьміна</div>
+        <div class="abs mono t muted" style="left:136px;top:922px;font-size:40px;letter-spacing:.06em">Фото · Відео · AI · SMM · Web</div>
+      `;
+
+      const back = `
+        <div class="beam fx" style="left:74%;top:30%;width:950px;--a:.2"></div>
+        <div class="beam fx" style="left:10%;top:98%;width:800px;--a:.1"></div>
+        <div class="smear fx" style="left:93%;opacity:.4"></div>
+        <div class="grain fx" style="opacity:.25"></div>
+        ${corners}
+
+        <div class="abs wordmark t" style="left:136px;top:136px;font-size:50px">dina visuelle</div>
+
+        <div class="qr-tile" style="left:556px;top:136px;width:400px;height:400px;padding:48px">
+          <div class="qr-corners fx"><i></i><i></i><i></i><i></i></div>
+          <img src="img/qr.svg" alt="" />
+        </div>
+        <div class="abs mono t" style="left:136px;top:494px;color:var(--ice)">Скануй ↗</div>
+
+        <div class="abs cta t" style="left:132px;top:640px">Запишись на <span style="position:relative">зйомку<svg class="mark fx" style="left:0;top:96%;width:100%;height:30px" viewBox="0 0 330 30" preserveAspectRatio="none"><path d="M4 16 C 70 6, 170 4, 326 10 M 24 25 C 120 17, 220 16, 306 20" /></svg></span></div>
+
+        <div class="abs mono t" style="left:136px;top:862px;text-transform:none;letter-spacing:.04em"><span style="color:var(--ice)">TG</span>&nbsp; @irememberstars</div>
+        <div class="abs mono t" style="left:136px;top:922px;text-transform:none;letter-spacing:.04em"><span style="color:var(--ice)">IG</span>&nbsp; @dina.visuelle</div>
+      `;
+
+      const html = `<div class="stage">${side === 'back' ? back : front}${
+        p.get('guides') ? '<div class="guides"><div class="trim"></div><div class="safezone"></div></div>' : ''
+      }</div>`;
+
+      if (layer === 'print') {
+        // обидві сторінки: растр ефектів + векторний текст поверх
+        document.body.classList.add('vec');
+        document.body.innerHTML = ['front', 'back']
+          .map((s) => {
+            const src = s === 'back' ? back : front;
+            return `<div class="page"><img class="bgimg" src="out/bg-${s}.png"><div class="stage" style="position:absolute;left:0;top:0">${src}</div></div>`;
+          })
+          .join('');
+      } else {
+        document.body.innerHTML = html;
+      }
+      window.ready = Promise.all([
+        document.fonts.ready,
+        ...[...document.images].map((i) => i.decode().catch(() => {})),
+      ]).then(() => true);
+    </script>
+  </body>
+</html>
