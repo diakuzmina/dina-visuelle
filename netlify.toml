@@ -2,6 +2,9 @@
 [build]
   command = "npm run build"
   publish = "dist"
+  # Економія кредитів: якщо з минулого деплою змінились лише promo/ (візитки, ролики)
+  # чи файли-інструкції та .gitignore, збірку пропускаємо. Код 0 = пропустити, інший = збирати.
+  ignore = "git diff --quiet \"$CACHED_COMMIT_REF\" \"$COMMIT_REF\" -- . ':(exclude)promo' ':(exclude)PLACEHOLDERS.md' ':(exclude)ІНСТРУКЦІЯ.md' ':(exclude).gitignore'"
 
 [functions]
   directory = "netlify/functions"
