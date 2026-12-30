@@ -5,7 +5,7 @@ group: apps
 cover: "./cover.jpg"
 file: "/video-files/vulchyn-fit-reel.mp4"
 url: ""
-duration: "0:33"
+duration: "0:27"
 visible: true
 order: 3
 ---
